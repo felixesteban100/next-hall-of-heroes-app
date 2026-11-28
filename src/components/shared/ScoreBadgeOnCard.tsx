@@ -38,8 +38,6 @@ export default function ScoreBadgeOnCard({
         textStr.length > 3 ? "38" :
             textStr.length > 2 ? "42" : "48";
 
-    console.log(textStr.length)
-
     return (
         <AnimatePresence>
             {conditionToRender && (

@@ -8,26 +8,26 @@ import { usePathname } from "next/navigation";
 function LayoutContent({ children }: { children: React.ReactNode }) {
     const pathname = usePathname();
 
-    const isLockedRoute = [
+    const lockedRoutes = [
         "/characters",
         "/powers",
         "/universes",
         "/random",
         "/teams",
         "/matchup",
-    ].includes(pathname);
+    ];
+
+    const isLockedRoute = lockedRoutes.some(
+        (route) => pathname === route || pathname.startsWith(`${route}/`)
+    );
 
     return (
         <div
-            className={`
+            className="
                 relative isolate flex min-h-[100dvh] w-full
                 max-w-full flex-col lg:flex-row
                 overflow-x-clip bg-background
-                ${isLockedRoute
-                    ? "h-[100dvh] overflow-y-hidden sm:h-auto sm:min-h-[100dvh] sm:overflow-y-visible"
-                    : ""
-                }
-            `}
+            "
         >
             {/* Background effects */}
             <div
@@ -55,12 +55,12 @@ function LayoutContent({ children }: { children: React.ReactNode }) {
 
             <main
                 className={`
-        relative min-w-0 w-full flex-1 flex flex-col
-        ${isLockedRoute
-                        ? "max-w-5xl mx-auto py-0 px-4 sm:px-6 lg:px-8 md:py-6 min-h-0 mt-4"
-                        : ""
+                    relative min-w-0 w-full flex-1 flex flex-col
+                    ${isLockedRoute
+                        ? "max-w-5xl mx-auto py-0 px-4 sm:px-6 lg:px-8 md:py-6 mt-4"
+                        : "px-4 sm:px-6 lg:px-8 py-6"
                     }
-    `}
+                `}
                 data-page-content
             >
                 {children}

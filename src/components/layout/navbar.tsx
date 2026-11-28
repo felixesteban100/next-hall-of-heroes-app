@@ -16,15 +16,16 @@ export function Navbar() {
             <header className="lg:hidden sticky top-0 z-40 flex h-14 items-center justify-between border-b border-border/50 bg-background/90 px-4 backdrop-blur-xl">
                 <button
                     onClick={() => setMobileOpen(true)}
-                    className="rounded-lg p-2 hover:bg-accent transition-colors"
+                    className="rounded-lg p-2 hover:bg-accent transition-colors flex gap-2 items-center"
                     aria-label="Open navigation"
                 >
                     <PanelLeftOpen className="h-5 w-5" />
+                    <span className="font-bold tracking-tight">
+                        Hall of Heroes
+                    </span>
                 </button>
 
-                <span className="font-bold tracking-tight">
-                    Hall of Heroes
-                </span>
+
 
                 {/* <ModeToggle /> */}
             </header>
