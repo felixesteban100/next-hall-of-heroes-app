@@ -105,7 +105,7 @@ export function HeroSection({ characters }: { characters: FloatingChar[] }) {
             className="relative min-h-[90vh] flex flex-col items-center justify-center overflow-hidden px-4 pt-16 pb-20"
         >
             {/* Deep space background */}
-            <div className="absolute inset-0 bg-background" />
+            <div className="absolute inset-0 " />
 
             {/* Radial glow behind title */}
             <div className="absolute inset-0 flex items-center justify-center pointer-events-none">

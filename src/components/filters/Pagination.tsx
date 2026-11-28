@@ -30,7 +30,7 @@ export function PaginationPages({ currentPage, totalPages }: { currentPage: numb
     )
 
     return (
-        <Pagination className="mb-4">
+        <Pagination className="w-full justify-center my-4">
             <PaginationContent>
                 {/* previous page */}
                 {currentPage > 1 && (

@@ -38,6 +38,8 @@ export default function ScoreBadgeOnCard({
         textStr.length > 3 ? "38" :
             textStr.length > 2 ? "42" : "48";
 
+    console.log(textStr.length)
+
     return (
         <AnimatePresence>
             {conditionToRender && (
@@ -160,7 +162,7 @@ export default function ScoreBadgeOnCard({
                                 fontSize={svgFontSize}
                                 fontWeight="900"
                                 letterSpacing="-2"
-                                textLength={textStr.length > 3 ? "80" : "50"}
+                                textLength={textStr.length > 2 ? "80" : "50"}
                                 lengthAdjust="spacingAndGlyphs"
                                 style={{
                                     filter: "drop-shadow(0px 1px 2px rgba(0,0,0,0.8))",

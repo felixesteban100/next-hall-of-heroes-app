@@ -1,9 +1,21 @@
+
 "use client";
 
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Users, UsersRoundCollaboration, Globe2, Zap, Sparkles, Swords, Dices } from "lucide-react";
+
+import {
+    Users,
+    UsersRound,
+    Globe2,
+    Zap,
+    Sparkles,
+    Swords,
+    Dices,
+    Home,
+} from "lucide-react";
+
 import { useParamLoading } from "./ParamLoadingContext";
 
 const ROUTE_KEYS: Record<string, string> = {
@@ -12,37 +24,48 @@ const ROUTE_KEYS: Record<string, string> = {
     "/universes": "lastParams_universes",
     "/powers": "lastParams_powers",
     "/matchup": "lastParams_matchup",
-    "/random": "lastParams_random"
+    "/random": "lastParams_random",
 };
 
 const navLinks = [
+    { name: "Dashboard", href: "/", icon: Home },
     { name: "Characters", href: "/characters", icon: Users },
-    { name: "Teams", href: "/teams", icon: UsersRoundCollaboration },
+    { name: "Teams", href: "/teams", icon: UsersRound },
     { name: "Universes", href: "/universes", icon: Globe2 },
     { name: "Powers", href: "/powers", icon: Zap },
     { name: "Random", href: "/random", icon: Dices },
     { name: "Matchup", href: "/matchup", icon: Swords },
 ];
 
-export function NavbarActiveLinks() {
+type NavbarActiveLinksProps = {
+    collapsed?: boolean;
+    onNavigate?: () => void;
+};
+
+export function NavbarActiveLinks({
+    collapsed = false,
+    onNavigate,
+}: NavbarActiveLinksProps) {
     const pathname = usePathname();
     const searchParams = useSearchParams();
+
     const [savedParams, setSavedParams] = useState<Record<string, string>>({});
     const { navigateRoute } = useParamLoading();
 
-    // Sync localStorage
     useEffect(() => {
         const loaded: Record<string, string> = {};
+
         for (const [route, key] of Object.entries(ROUTE_KEYS)) {
             const stored = localStorage.getItem(key);
             if (stored) loaded[route] = stored;
         }
+
         setSavedParams(loaded);
     }, []);
 
     useEffect(() => {
-        const matchedBaseRoute = Object.keys(ROUTE_KEYS).find((route) =>
-            pathname == route
+        const matchedBaseRoute = Object.keys(ROUTE_KEYS).find(
+            (route) => pathname === route
         );
 
         if (!matchedBaseRoute) return;
@@ -52,14 +75,21 @@ export function NavbarActiveLinks() {
 
         if (currentQuery) {
             localStorage.setItem(key, currentQuery);
+
             setSavedParams((prev) => {
                 if (prev[matchedBaseRoute] === currentQuery) return prev;
-                return { ...prev, [matchedBaseRoute]: currentQuery };
+
+                return {
+                    ...prev,
+                    [matchedBaseRoute]: currentQuery,
+                };
             });
         } else {
             localStorage.removeItem(key);
+
             setSavedParams((prev) => {
                 if (!prev[matchedBaseRoute]) return prev;
+
                 const next = { ...prev };
                 delete next[matchedBaseRoute];
                 return next;
@@ -72,66 +102,97 @@ export function NavbarActiveLinks() {
         return stored ? `${href}?${stored}` : href;
     }
 
-    const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>, targetHref: string) => {
+    const handleLinkClick = (
+        e: React.MouseEvent<HTMLAnchorElement>,
+        targetHref: string
+    ) => {
         const fullHref = buildHref(targetHref);
-        const currentFull = pathname + (searchParams.toString() ? `?${searchParams.toString()}` : "");
+
+        const currentFull =
+            pathname +
+            (searchParams.toString()
+                ? `?${searchParams.toString()}`
+                : "");
 
         if (currentFull === fullHref) {
             e.preventDefault();
+            onNavigate?.();
             return;
         }
 
-        // Trigger the loading overlay via navigateRoute
         e.preventDefault();
+        onNavigate?.();
         navigateRoute(fullHref);
     };
 
     return (
-        /* ⚡ overflow-x-auto allows smooth horizontal swipe scrolling on mobile without pushing layout */
-        <div className="w-full overflow-x-auto no-scrollbar py-1">
-            {/* Brand / Logo Link */}
-            <nav className="flex items-center gap-1 sm:gap-2 min-w-max">
-                <Link
-                    href="/"
-                    className="flex items-center gap-2 shrink-0 font-bold text-base sm:text-lg hover:opacity-90 transition-opacity"
-                    onClick={(e) => handleLinkClick(e, "/")}
-                >
-                    <div className="p-1.5 rounded-lg bg-primary/10 text-primary">
-                        <Sparkles className="w-5 h-5" />
-                    </div>
-                    <span className="bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text text-transparent hidden lg:inline">
-                        Hall of Heroes
-                    </span>
-                </Link>
-                {navLinks.map((link) => {
-                    const Icon = link.icon;
-                    const isActive = pathname.startsWith(link.href);
-                    const fullHref = buildHref(link.href);
+        <nav className="space-y-1">
+            <p
+                className={`mb-3 px-3 text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground/60 ${collapsed ? "text-center" : ""
+                    }`}
+            >
+                {collapsed ? "•••" : "Main Menu"}
+            </p>
 
-                    return (
-                        <Link
-                            key={link.href}
-                            href={fullHref}
-                            title={`${link.name} page`}
-                            onClick={(e) => handleLinkClick(e, link.href)}
-                            className={`relative flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all touch-manipulation select-none shrink-0 ${isActive
-                                ? "text-primary bg-primary/10 sm:bg-transparent font-semibold"
-                                : "text-muted-foreground hover:text-foreground hover:bg-accent/50 active:bg-accent"
+            {navLinks.map((link) => {
+                const Icon = link.icon;
+
+                const isActive =
+                    link.href === "/"
+                        ? pathname === "/"
+                        : pathname === link.href ||
+                        pathname.startsWith(`${link.href}/`);
+
+                const fullHref = buildHref(link.href);
+
+                return (
+                    <Link
+                        key={link.href}
+                        href={fullHref}
+                        title={collapsed ? link.name : undefined}
+                        onClick={(e) =>
+                            handleLinkClick(e, link.href)
+                        }
+                        className={`
+                            group relative flex items-center gap-3
+                            rounded-xl px-3 py-3
+                            text-sm font-medium
+                            transition-all duration-200
+                            ${isActive
+                                ? "bg-primary/10 text-primary shadow-sm"
+                                : "text-muted-foreground hover:bg-accent/70 hover:text-foreground"
+                            }
+                            ${collapsed ? "justify-center" : ""}
+                        `}
+                    >
+                        {isActive && (
+                            <span className="absolute left-0 top-2 bottom-2 w-[3px] rounded-full bg-primary" />
+                        )}
+
+                        <Icon
+                            size={20}
+                            strokeWidth={isActive ? 2.5 : 1.8}
+                            className={`shrink-0 transition-transform duration-200 ${isActive
+                                    ? "text-primary"
+                                    : "group-hover:scale-110"
                                 }`}
-                        >
-                            <Icon
-                                className={`w-4 h-4 shrink-0 ${isActive ? "text-primary" : "text-muted-foreground"
-                                    }`}
-                            />
-                            <span className="whitespace-nowrap hidden md:block">{link.name}</span>
+                        />
 
-                            {isActive && (
-                                <span className="hidden sm:block absolute bottom-0 left-2 right-2 h-[2px] bg-primary rounded-full" />
-                            )}
-                        </Link>
-                    );
-                })}
-            </nav>
-        </div>
+                        {!collapsed && (
+                            <span className="truncate">
+                                {link.name}
+                            </span>
+                        )}
+
+                        {!collapsed && isActive && (
+                            <Sparkles
+                                size={13}
+                                className="ml-auto shrink-0 text-primary/70"
+                            />
+                        )}
+                    </Link>
+                );
+            })}
+        </nav>
     );
 }

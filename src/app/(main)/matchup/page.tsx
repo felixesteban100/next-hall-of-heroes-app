@@ -111,7 +111,7 @@ export default async function ComparePage({ searchParams }: { searchParams: Sear
                     <DynamicBracketView characters={sanitize(characters)} />
                 </>
             ) : (
-                <>
+                <div className="space-y-4">
                     <section className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] gap-4 items-center  overflow-visible">
                         <TeamSelectorCard
                             title={entityAName}
@@ -132,18 +132,20 @@ export default async function ComparePage({ searchParams }: { searchParams: Sear
                         />
                     </section>
 
-                    <CharacterComparatorView
-                        mode={mode}
-                        idsA={idsA}
-                        idsB={idsB}
-                        teamA={teamA}
-                        teamB={teamB}
-                        entitiesA={entitiesA}
-                        entitiesB={entitiesB}
-                        entityAName={entityAName}
-                        entityBName={entityBName}
-                    />
-                </>
+                    <div className="flex flex-col items-center justify-between gap-3 ">
+                        <CharacterComparatorView
+                            mode={mode}
+                            idsA={idsA}
+                            idsB={idsB}
+                            teamA={teamA}
+                            teamB={teamB}
+                            entitiesA={entitiesA}
+                            entitiesB={entitiesB}
+                            entityAName={entityAName}
+                            entityBName={entityBName}
+                        />
+                    </div>
+                </div>
             )}
         </div>
     );

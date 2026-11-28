@@ -61,7 +61,7 @@ export function SwipeGrid({
     totalPages,
     type,
     emptyMessage = "No items found.",
-    desktopGridClassName = "hidden sm:grid sm:grid-cols-2 md:grid-cols-3 gap-8 items-start mt-3 h-full",
+    desktopGridClassName = "hidden sm:grid sm:grid-cols-2 md:grid-cols-3 gap-8 items-start mt-3",
 }: SwipeGridProps) {
     const { pushParams } = useParamLoading()
     const [activeIndex, setActiveIndex] = useState(0);
@@ -260,7 +260,7 @@ export function SwipeGrid({
 
     // ── Desktop grid ──────────────────────────────────────────────────────────
     return (
-        <div className={`${desktopGridClassName} py-4 overflow-visible`}>
+        <div className={`${desktopGridClassName} w-full min-w-0 py-4 overflow-visible`}>
             {items.map((item) => (
                 <div key={item.id} className="w-auto h-[25rem] shrink-0 relative">
                     <EntityCard {...getCardProps(item, type)} href={getItemHref(item, type)} />

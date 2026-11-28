@@ -102,7 +102,7 @@ export default async function CharactersPage({ searchParams }: { searchParams: S
     // };
 
     return (
-        <div className="">
+        <div >
             <EntityFilterBar
                 type="character"
                 sortOptions={[
@@ -124,7 +124,7 @@ export default async function CharactersPage({ searchParams }: { searchParams: S
                 emptyMessage="No characters found."
             />
 
-            <div className="hidden md:flex justify-center py-4">
+            <div className="hidden md:flex justify-center">
                 <PaginationPages
                     currentPage={page}
                     totalPages={Math.ceil(totalCharacters / pageSize)}

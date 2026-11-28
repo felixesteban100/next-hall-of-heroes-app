@@ -1,26 +1,131 @@
+
 "use client";
 
-import { Suspense } from "react";
+import { useState, Suspense } from "react";
 import { NavbarActiveLinks } from "./NavbarActiveLinks";
 import { ModeToggle } from "./toggle-mode";
+import { PanelLeftClose, PanelLeftOpen, X } from "lucide-react";
 
-/* the navbar is not sticking  */
 export function Navbar() {
+    const [collapsed, setCollapsed] = useState(false);
+    const [mobileOpen, setMobileOpen] = useState(false);
+
     return (
-        <header className="sticky top-0 z-40 w-full border-b border-border/40 bg-background/80 backdrop-blur-md touch-manipulation">
-            <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 flex h-16 items-center justify-between gap-2 sm:gap-4">
-                {/* Navigation Links Scroll Container */}
-                <div className="flex-1 overflow-x-auto no-scrollbar py-1 min-w-0">
-                    <Suspense fallback={<div className="h-8 w-full bg-muted/40 animate-pulse rounded-lg" />}>
-                        <NavbarActiveLinks />
+        <>
+            {/* Mobile top bar */}
+            <header className="lg:hidden sticky top-0 z-40 flex h-14 items-center justify-between border-b border-border/50 bg-background/90 px-4 backdrop-blur-xl">
+                <button
+                    onClick={() => setMobileOpen(true)}
+                    className="rounded-lg p-2 hover:bg-accent transition-colors"
+                    aria-label="Open navigation"
+                >
+                    <PanelLeftOpen className="h-5 w-5" />
+                </button>
+
+                <span className="font-bold tracking-tight">
+                    Hall of Heroes
+                </span>
+
+                {/* <ModeToggle /> */}
+            </header>
+
+            {/* Mobile backdrop */}
+            {mobileOpen && (
+                <button
+                    aria-label="Close navigation"
+                    onClick={() => setMobileOpen(false)}
+                    className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm lg:hidden"
+                />
+            )}
+
+            {/* Sidebar */}
+            <aside
+                className={`
+    fixed inset-y-0 left-0 z-[60]
+    flex flex-col
+    border-r border-border/50
+    bg-background/95 backdrop-blur-xl
+    transition-all duration-300 ease-in-out
+    lg:sticky lg:top-0 lg:z-40 lg:h-[100dvh] lg:shrink-0
+    ${collapsed ? "lg:w-[76px]" : "lg:w-64"}
+    ${mobileOpen
+                        ? "w-64 translate-x-0"
+                        : "w-64 -translate-x-full lg:translate-x-0"
+                    }
+`}
+            >
+                {/* Brand */}
+                <div className="flex h-16 items-center justify-between border-b border-border/50 px-4">
+                    <div className="flex items-center gap-3 overflow-hidden">
+                        <div className="shrink-0 rounded-xl bg-primary/10 p-2 text-primary">
+                            <span className="text-xl">✦</span>
+                        </div>
+
+                        {!collapsed && (
+                            <span className="whitespace-nowrap font-bold text-lg tracking-tight">
+                                Hall of Heroes
+                            </span>
+                        )}
+                    </div>
+
+                    {/* Desktop collapse */}
+                    <button
+                        onClick={() => setCollapsed(!collapsed)}
+                        className="hidden lg:block rounded-lg p-2 text-muted-foreground hover:bg-accent hover:text-foreground"
+                        aria-label="Toggle sidebar"
+                    >
+                        {collapsed
+                            ? <PanelLeftOpen size={18} />
+                            : <PanelLeftClose size={18} />
+                        }
+                    </button>
+
+                    {/* Mobile close */}
+                    <button
+                        onClick={() => setMobileOpen(false)}
+                        className="lg:hidden rounded-lg p-2 text-muted-foreground hover:bg-accent"
+                        aria-label="Close navigation"
+                    >
+                        <X size={18} />
+                    </button>
+                </div>
+
+                {/* Navigation */}
+                <div className="flex-1 overflow-y-auto px-3 py-5">
+                    <Suspense
+                        fallback={
+                            <div className="space-y-3">
+                                {[1, 2, 3, 4, 5, 6].map((item) => (
+                                    <div
+                                        key={item}
+                                        className="h-11 animate-pulse rounded-xl bg-muted/40"
+                                    />
+                                ))}
+                            </div>
+                        }
+                    >
+                        <NavbarActiveLinks
+                            collapsed={collapsed}
+                            onNavigate={() => setMobileOpen(false)}
+                        />
                     </Suspense>
                 </div>
 
-                {/* Action Tools: Mode Toggle */}
-                <div className="flex items-center gap-2 shrink-0">
-                    <ModeToggle />
+                {/* Sidebar footer */}
+                <div className="border-t border-border/50 p-4">
+                    <div className={`flex items-center ${collapsed ? "justify-center" : "justify-between"}`}>
+                        {!collapsed && (
+                            <div className="min-w-0">
+                                <p className="text-xs font-semibold">Appearance</p>
+                                <p className="text-[11px] text-muted-foreground">
+                                    Customize your experience
+                                </p>
+                            </div>
+                        )}
+                        <ModeToggle />
+                    </div>
                 </div>
-            </div>
-        </header>
+            </aside>
+        </>
     );
 }
