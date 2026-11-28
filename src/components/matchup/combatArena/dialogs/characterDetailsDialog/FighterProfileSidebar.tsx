@@ -78,6 +78,7 @@ export default function FighterProfileSidebar({
                         entity={fighter.original}
                         score={fighter.overall}
                         side="front"
+                        animate={false}
                     />
                     {fighter.image ? (
                         <CharacterImage

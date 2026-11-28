@@ -136,6 +136,7 @@ function geThematicMixProperties(thematicMix: string) {
         // background: thematicMix,
         background: `color-mix(in srgb, ${thematicMix} 70%, var(--background) 30%)`,
         borderColor: `color-mix(in srgb, ${thematicMix} 80%, var(--foreground) 20%)`,
+        // borderColor: `black`,
         // text: `contrast-color(${thematicMix})`,
         // color: `color-mix(in srgb, ${thematicMix} 50%, ${`contrast-color(${thematicMix})`} 50%)`,
         color: `color-mix(in srgb, ${thematicMix} 50%, var(--foreground) 50%)`,

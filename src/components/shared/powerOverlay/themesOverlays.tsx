@@ -12,7 +12,8 @@ import {
     AtomIcon,
     CirclePile,
     CircleDashed,
-    Dices
+    Dices,
+    CopyPlus
 } from "lucide-react";
 import { ThemeKey } from "./PowerOverlay";
 import { Ninjutsu } from "./Ninjutsu";
@@ -89,6 +90,7 @@ export const getThemeDetails = (
 const THEME_CONFIGS: Record<ThemeKey, ThemeConfigEntry> = {
     ninjutsu: { icon: Ninjutsu, color: "text-orange-400 [--ninjutsu-fill:white]", animation: { ...rainbowAnimation, /* rotate: [-8, 8, -8], */ scale: [1, 1.1, 1] } },
     probability: { icon: Dices, color: "text-red-400", animation: { ...rainbowAnimation, rotate: [-8, 8, -8], scale: [1, 1.1, 1] } },
+    duplication: { icon: CopyPlus, color: "text-foreground", animation: { ...rainbowAnimation, scale: [1, 1.1, 1] } },
     mystic: { icon: Wand2, color: "text-purple-400", animation: rainbowAnimation },
     temporal: { icon: Clock, color: "text-amber-400", animation: rainbowAnimation },
     cosmic: { icon: Orbit, color: "text-indigo-400", animation: rainbowAnimation },

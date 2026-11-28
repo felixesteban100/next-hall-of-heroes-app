@@ -856,6 +856,11 @@ export class CombatEngine {
     const events: CombatEvent[] = [];
     let focusWasConsumed = false;
 
+    const pendingStatusEffects: {
+      target: CombatFighter;
+      effects: Power;
+    }[] = [];
+
     for (const [index, selectedTarget] of validTargets.entries()) {
       const damageMultiplier = index === 0 ? 1 : 0.75;
 
@@ -996,30 +1001,62 @@ export class CombatEngine {
       });
 
       // Apply status effects after the attack and damage resolution.
+      // const appliedEffects = this.applyPowerStatusEffects(
+      //   actor,
+      //   selectedTarget,
+      //   effectsForTarget
+      // );
+
+      // for (const { fighter, status } of appliedEffects) {
+      //   if (fighter.isAlive) {
+      //     events.push({
+      //       id: this.nextEventId(),
+      //       type: "status_applied",
+      //       actorId: actor.id,
+      //       targetIds: [fighter.id],
+      //       power,
+      //       status,
+      //       hpBefore: fighter.currentHp,
+      //       hpAfter: fighter.currentHp,
+      //       text: `${actor.name} uses [${power.name}] and applies ${status.name} to ${fighter.name}!`,
+      //       side: actor.side,
+      //       attackerName: actor.name,
+      //       defenderName: fighter.name,
+      //       powerName: power.name,
+      //     });
+      //   }
+      // }
+
+      pendingStatusEffects.push({
+        target: selectedTarget,
+        effects: effectsForTarget,
+      });
+    }
+
+    // Apply all status effects only after every target has been attacked.
+    for (const { target, effects } of pendingStatusEffects) {
       const appliedEffects = this.applyPowerStatusEffects(
         actor,
-        selectedTarget,
-        effectsForTarget
+        target,
+        effects
       );
 
       for (const { fighter, status } of appliedEffects) {
-        if (fighter.isAlive) {
-          events.push({
-            id: this.nextEventId(),
-            type: "status_applied",
-            actorId: actor.id,
-            targetIds: [fighter.id],
-            power,
-            status,
-            hpBefore: fighter.currentHp,
-            hpAfter: fighter.currentHp,
-            text: `${actor.name} uses [${power.name}] and applies ${status.name} to ${fighter.name}!`,
-            side: actor.side,
-            attackerName: actor.name,
-            defenderName: fighter.name,
-            powerName: power.name,
-          });
-        }
+        events.push({
+          id: this.nextEventId(),
+          type: "status_applied",
+          actorId: actor.id,
+          targetIds: [fighter.id],
+          power,
+          status,
+          hpBefore: fighter.currentHp,
+          hpAfter: fighter.currentHp,
+          text: `${actor.name} uses [${power.name}] and applies ${status.name} to ${fighter.name}!`,
+          side: actor.side,
+          attackerName: actor.name,
+          defenderName: fighter.name,
+          powerName: power.name,
+        });
       }
     }
 

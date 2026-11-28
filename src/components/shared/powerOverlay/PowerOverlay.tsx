@@ -72,6 +72,7 @@ function playOverlaySound(themeKey: ThemeKey, action: CombatActionType) {
         cursedEnergy: "/sounds/shadow.mp3",
         probability: "/sounds/temporal.mp3",
         ninjutsu: "/sounds/ninjutsu.mp3",
+        duplication: "/sounds/cosmic.mp3",
         none: action === "attack" ? "/sounds/combat.mp3" : "/sounds/cosmic.mp3",
     };
 
@@ -110,7 +111,7 @@ export type ThemeKey =
     | "wind" | "earth" | "radiation" | "blood" | "web" | "omnitrix" | "speed" | "breathing" | "detective" | "snake"
     | "defend" | "heal" | "revive" | "genius" | "fourthWall" | "energy" | "claws" | "sword" | "firearms" | "animal"
     | "invisible" | "intangible" | "stealth" | "mist" | "heatVision" | "absorb" | "shockwave" | "insect"
-    | "probability" | "none";
+    | "probability" | "duplication" | "none";
 
 export function getThemeKey(action: CombatActionType, powerName?: string): ThemeKey {
     if (action === "defend") return "defend";
@@ -129,6 +130,7 @@ export function getThemeKey(action: CombatActionType, powerName?: string): Theme
     /* energy absorption */
     /* energy projection */
     /* weapon proficiency???  */
+    if (/\b(replic|duplic)/.test(n)) return "duplication";
     if (/\b(heal|rege)/.test(n)) return "heal";
     if (/\b(immor)/.test(n)) return "revive";
     if (/\b(dura|defense)/.test(n)) return "defend";
