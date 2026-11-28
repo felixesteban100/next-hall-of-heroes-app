@@ -1035,28 +1035,30 @@ export class CombatEngine {
 
     // Apply all status effects only after every target has been attacked.
     for (const { target, effects } of pendingStatusEffects) {
-      const appliedEffects = this.applyPowerStatusEffects(
-        actor,
-        target,
-        effects
-      );
+      if (target.isAlive) {
+        const appliedEffects = this.applyPowerStatusEffects(
+          actor,
+          target,
+          effects
+        );
 
-      for (const { fighter, status } of appliedEffects) {
-        events.push({
-          id: this.nextEventId(),
-          type: "status_applied",
-          actorId: actor.id,
-          targetIds: [fighter.id],
-          power,
-          status,
-          hpBefore: fighter.currentHp,
-          hpAfter: fighter.currentHp,
-          text: `${actor.name} uses [${power.name}] and applies ${status.name} to ${fighter.name}!`,
-          side: actor.side,
-          attackerName: actor.name,
-          defenderName: fighter.name,
-          powerName: power.name,
-        });
+        for (const { fighter, status } of appliedEffects) {
+          events.push({
+            id: this.nextEventId(),
+            type: "status_applied",
+            actorId: actor.id,
+            targetIds: [fighter.id],
+            power,
+            status,
+            hpBefore: fighter.currentHp,
+            hpAfter: fighter.currentHp,
+            text: `${actor.name} uses [${power.name}] and applies ${status.name} to ${fighter.name}!`,
+            side: actor.side,
+            attackerName: actor.name,
+            defenderName: fighter.name,
+            powerName: power.name,
+          });
+        }
       }
     }
 
