@@ -51,6 +51,7 @@ export function CommandPanel({
         handleSelectPower,
         handleChooseHybridRole,
         handleDefend,
+        getPowerDamagePreview,
     } = useCommandPanel({ onClose });
 
     if (!state || !state.isPlayerTurn || state.winner) return null;
@@ -101,39 +102,6 @@ export function CommandPanel({
                     />
                 )}
 
-                {/* ACTIVE STATUS EFFECTS */}
-                {/* make this scrollable with a limited height */}
-                {/* show all the quialities of the character here not just the applied statuses but for example if it can revive and everything else */}
-                {/* {compact && (
-                    <div className="mb-2 rounded-lg border border-white/10 bg-background/50 p-2">
-                        <p className="mb-1.5 text-[9px] font-semibold uppercase tracking-wider text-muted-foreground">
-                            Active Status Effects
-                        </p>
-
-                        {activeStatuses.length > 0 ? (
-                            <div className="flex flex-wrap gap-1.5">
-                                {activeStatuses.map((status) => (
-                                    <span
-                                        key={status.id}
-                                        className="inline-flex items-center gap-1 rounded-md border border-border bg-card px-2 py-1 text-[10px] font-medium"
-                                        title={`${status.name} — ${status.duration} turns remaining`}
-                                    >
-                                        {status.name}
-
-                                        <span className="text-muted-foreground">
-                                            {status.duration}T
-                                        </span>
-                                    </span>
-                                ))}
-                            </div>
-                        ) : (
-                            <p className="text-[10px] text-muted-foreground">
-                                No active status effects
-                            </p>
-                        )}
-                    </div>
-                )} */}
-
                 {/* Command content */}
                 <div
                     className={cn(
@@ -164,6 +132,7 @@ export function CommandPanel({
                             availableHeight={availableHeight}
                             // hasHealingTargets={healingTargets.length > 0}
                             getPowerCost={getPowerCost}
+                            getPowerDamagePreview={getPowerDamagePreview}
                             isHealingPower={isHealingPower}
                             getValidTargets={getValidTargets}
                             onSelectPower={handleSelectPower}

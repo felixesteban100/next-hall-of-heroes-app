@@ -5,6 +5,7 @@ import { HeartPulse, Zap } from "lucide-react";
 import type { Power, PowerRole } from "@/types";
 import type { CombatFighter } from "@/lib/matchup/combat/types/types";
 import { combatRoleConfig } from "@/lib/matchup/combat/utils/combatRole";
+import type { PowerDamagePreview } from "./useCommandPanel";
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -21,6 +22,7 @@ type Props = {
     ) => CombatFighter[];
     onSelectPower: (power: Power) => void;
     onBack: () => void;
+    getPowerDamagePreview: (power: Power) => PowerDamagePreview | null;
 };
 
 export function CommandPanelPowerSelection({
@@ -34,6 +36,7 @@ export function CommandPanelPowerSelection({
     getValidTargets,
     onSelectPower,
     onBack,
+    getPowerDamagePreview,
 }: Props) {
     return (
         <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-hidden">
@@ -96,6 +99,7 @@ export function CommandPanelPowerSelection({
                             const isHeal = isHealingPower(power);
                             const isUtility = power.combatRole === "Utility";
                             const isDefensive = power.combatRole === "Defensive";
+                            const damagePreview = getPowerDamagePreview(power);
 
                             const hasStatusEffects =
                                 (power.statusEffects?.length ?? 0) > 0;
@@ -207,6 +211,35 @@ export function CommandPanelPowerSelection({
                                             <span>
                                                 {power.targetType ?? "Single Target"}
                                             </span>
+
+                                            {damagePreview && (
+                                                <div className="mt-1 flex flex-wrap items-center gap-x-1 text-[9px]">
+                                                    <span className="font-bold text-rose-400">
+                                                        {damagePreview.minDamage === damagePreview.maxDamage
+                                                            ? `${damagePreview.minDamage}`
+                                                            : `${damagePreview.minDamage}–${damagePreview.maxDamage}`}
+                                                        {" DMG"}
+                                                    </span>
+
+                                                    {damagePreview.focusBonus > 0 && (
+                                                        <span className="font-medium text-emerald-400">
+                                                            (
+                                                            +{Math.round(damagePreview.focusBonus * 100)}% Focus:{" "}
+                                                            {damagePreview.boostedMinDamage === damagePreview.boostedMaxDamage
+                                                                ? damagePreview.boostedMinDamage
+                                                                : `${damagePreview.boostedMinDamage}–${damagePreview.boostedMaxDamage}`}
+                                                            {" total"}
+                                                            )
+                                                        </span>
+                                                    )}
+
+                                                    {power.combatRole === "Hybrid / Versatile" && (
+                                                        <span className="text-muted-foreground">
+                                                            · If Offensive
+                                                        </span>
+                                                    )}
+                                                </div>
+                                            )}
                                         </div>
 
                                         {missingUtilityEffects && (

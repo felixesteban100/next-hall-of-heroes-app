@@ -653,13 +653,37 @@ export class CombatEngine {
           continue;
         }
 
-        const appliedEffects =
+        // const appliedEffects =
+        //   power.statusEffects !== undefined
+        //     ? this.applyPowerStatusEffects(actor, target, power)
+        //     : this.applyPowerStatusEffects(actor, target, {
+        //       ...power,
+        //       statusEffects: [{ type: "focus", duration: 2, value: 0.4 }],
+        //     });
+
+        const appliedEffects = this.applyPowerStatusEffects(
+          actor,
+          target,
           power.statusEffects !== undefined
-            ? this.applyPowerStatusEffects(actor, target, power)
-            : this.applyPowerStatusEffects(actor, target, {
+            ? power
+            : {
               ...power,
-              statusEffects: [{ type: "focus", duration: 2, value: 0.4 }],
-            });
+              statusEffects: [{
+                type: "focus",
+                duration: 2,
+                value: 0.4,
+              }],
+            }
+        );
+
+        // Give fallback Focus effects the actual power's display name.
+        if (power.statusEffects === undefined) {
+          for (const { status } of appliedEffects) {
+            if (status.type === "focus") {
+              status.name = power.name;
+            }
+          }
+        }
 
         const filteredEffects = appliedEffects.filter(({ fighter, status }) => {
           if (fighter.id !== actor.id) return true;
@@ -676,13 +700,19 @@ export class CombatEngine {
               id: this.nextEventId(),
               type: "status_applied",
               power,
-              hpBefore: target.currentHp,
+              hpBefore: fighter.currentHp,
               hpAfter: fighter.currentHp,
               actorId: actor.id,
               targetIds: [fighter.id],
               status,
-              text: `${fighter.name} gained ${status.name}!`,
+              text:
+                `${actor.name} activates [${power.name}] and grants ` +
+                `${fighter.name} the ${status.name} effect! ` +
+                `(${status.duration} turns remaining)`,
               side: actor.side,
+              attackerName: actor.name,
+              defenderName: fighter.name,
+              powerName: power.name,
             });
           }
         }

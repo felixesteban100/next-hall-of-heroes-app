@@ -4,6 +4,14 @@ import { useCombatContext } from "../context/CombatContext";
 import type { CombatFighter } from "@/lib/matchup/combat/types/types";
 import { isItHealingPower } from "@/lib/matchup/combat/utils/isItHealingPower";
 
+export type PowerDamagePreview = {
+    minDamage: number;
+    maxDamage: number;
+    focusBonus: number;
+    boostedMinDamage: number;
+    boostedMaxDamage: number;
+};
+
 type Step = "action" | "power" | "hybrid-role" | "target";
 
 type UseCommandPanelOptions = {
@@ -111,6 +119,66 @@ export function useCommandPanel({ onClose }: UseCommandPanelOptions = {}) {
         });
     }, [state, actor]);
 
+    const getPowerDamagePreview = useCallback(
+        (power: Power): PowerDamagePreview | null => {
+            if (!actor) return null;
+
+            // Only powers that can enter the offensive damage branch.
+            if (
+                power.combatRole !== "Offensive" &&
+                power.combatRole !== "Hybrid / Versatile"
+            ) {
+                return null;
+            }
+
+            const attackScore = Math.min(
+                100,
+                Math.max(0, power.score ?? 50)
+            );
+
+            const fatiguePenalty = (actor.fatigue / 100) * 0.15;
+
+            // Same formula as CombatEngine.calculateDamage().
+            const calculatePreviewDamage = (randomScore: number) => {
+                const baseDamage =
+                    actor.overall * 0.90 +
+                    attackScore * 0.08 +
+                    randomScore * 0.02;
+
+                return Math.max(
+                    1,
+                    Math.round(baseDamage * (1 - fatiguePenalty))
+                );
+            };
+
+            // Random score ranges from 0 to 100.
+            const minDamage = calculatePreviewDamage(0);
+            const maxDamage = calculatePreviewDamage(100);
+
+            // Same Focus calculation as resolvePower().
+            const focusBonus = actor.status
+                .filter(
+                    (status) =>
+                        status.type === "focus" &&
+                        status.duration > 0
+                )
+                .reduce((total, status) => total + status.value, 0);
+
+            return {
+                minDamage,
+                maxDamage,
+                focusBonus,
+                boostedMinDamage: Math.round(
+                    minDamage * (1 + focusBonus)
+                ),
+                boostedMaxDamage: Math.round(
+                    maxDamage * (1 + focusBonus)
+                ),
+            };
+        },
+        [actor]
+    );
+
     const isUtilityPower = useCallback(
         (power: Power | null, role?: PowerRole | null) =>
             role === "Utility" || power?.combatRole === "Utility",
@@ -130,7 +198,6 @@ export function useCommandPanel({ onClose }: UseCommandPanelOptions = {}) {
         //     name.includes("immort")
         // );
     }, []);
-
 
     const getValidTargets = useCallback(
         (power: Power | null, role?: PowerRole | null) => {
@@ -470,5 +537,6 @@ export function useCommandPanel({ onClose }: UseCommandPanelOptions = {}) {
         handleSelectPower,
         handleChooseHybridRole,
         handleDefend,
+        getPowerDamagePreview
     };
 }
