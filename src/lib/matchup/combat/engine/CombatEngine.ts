@@ -1788,18 +1788,17 @@ export class CombatEngine {
       };
     }
 
-    // Protection is calculated using HP and all shields
-    // active immediately before this attack.
+    // Each shield is worth the target's HP before the attack.
     const totalProtection = target.currentHp * shieldCount;
 
-    // Every damaging attack consumes exactly ONE shield.
+    // Every attack consumes exactly ONE shield.
     const consumedShield = shields[0];
 
     target.status = target.status.filter(
       (status) => status !== consumedShield
     );
 
-    // Only damage exceeding total protection reaches HP.
+    // Damage exceeding the combined protection reaches HP.
     const actualDamage = Math.max(
       0,
       incomingDamage - totalProtection
