@@ -56,7 +56,7 @@ function LayoutContent({ children }: { children: React.ReactNode }) {
             <main
                 className={`
                     relative min-w-0 w-full flex-1 flex flex-col
-                    ${isLockedRoute
+                    ${isLockedRoute && pathname !== "/"
                         ? "max-w-5xl mx-auto py-0 px-4 sm:px-6 lg:px-8 md:py-6 mt-4"
                         : "px-4 sm:px-6 lg:px-8 py-6"
                     }
