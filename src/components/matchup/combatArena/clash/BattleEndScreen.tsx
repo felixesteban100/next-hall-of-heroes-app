@@ -23,7 +23,7 @@ export function BattleEndScreen({
     meta: BattleMetadata | undefined;
 }) {
     return (
-        <div className="mx-auto flex h-full min-h-0 w-full min-w-0 max-w-xl flex-col gap-2 overflow-y-auto overflow-x-hidden px-2 pb-2 pt-16 [scrollbar-width:none] sm:gap-3 sm:px-3">
+        <div className="mx-auto flex h-full min-h-0 w-full min-w-0 max-w-xl flex-col gap-2 overflow-y-auto overflow-x-hidden px-2 pb-2 [scrollbar-width:none] sm:gap-3 sm:px-3">
             <BattleEndSummary isVictory={isVictory} event={event} meta={meta} />
 
             {/* ── Collapsible sections ── */}
@@ -34,7 +34,7 @@ export function BattleEndScreen({
                     transition={{ delay: 0.16 }}
                     className="relative z-10 flex min-w-0 flex-col gap-2"
                 >
-                    <Accordion type="single" collapsible className="flex w-full flex-col gap-2">
+                    <Accordion defaultValue="overview" type="single" collapsible={false} className="flex w-full flex-col gap-2">
                         {/* Overview */}
                         <AccordionItem
                             value="overview"

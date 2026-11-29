@@ -1,28 +1,16 @@
 
 import type { ClashCardProps } from "./types";
-import type { CombatEventType } from "@/lib/matchup/combat/types/types";
-
 import RoundTransition from "./RoundTransition";
 import EventCard from "./EventCard";
 import FighterClash from "./FighterClash";
 import { BattleEndScreen } from "./BattleEndScreen";
 
 export default function ClashCard(props: ClashCardProps) {
-    const {
-        event,
-        fighters,
-        allChars,
-        teamAChars,
-        playerSide,
-    } = props;
+    const { event, fighters, allChars, teamAChars, playerSide, } = props;
 
-    if (!event) {
-        return null;
-    }
+    if (!event) { return null; }
 
-    const eventType: CombatEventType = event.type;
-
-    switch (eventType) {
+    switch (event.type) {
         case "battle_end":
             return (
                 <BattleEndScreen

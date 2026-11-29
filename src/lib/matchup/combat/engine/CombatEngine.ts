@@ -640,89 +640,9 @@ export class CombatEngine {
 
     // UTILITY — STATUS EFFECTS
     if (role === "Utility") {
-      // const selectedTargets = [...new Set(targetIds)];
-
-      // const events: CombatEvent[] = [];
-
-      // let selfEffectsApplied = false;
-
-      // for (const targetId of selectedTargets) {
-      //   const target = this.state.fighters.find((fighter) => fighter.id === targetId);
-
-      //   if (!target || !target.isAlive || target.side !== actor.side) {
-      //     continue;
-      //   }
-
-      //   // const appliedEffects =
-      //   //   power.statusEffects !== undefined
-      //   //     ? this.applyPowerStatusEffects(actor, target, power)
-      //   //     : this.applyPowerStatusEffects(actor, target, {
-      //   //       ...power,
-      //   //       statusEffects: [{ type: "focus", duration: 2, value: 0.4 }],
-      //   //     });
-
-      //   const appliedEffects = this.applyPowerStatusEffects(
-      //     actor,
-      //     target,
-      //     power.statusEffects !== undefined
-      //       ? power
-      //       : {
-      //         ...power,
-      //         statusEffects: [{
-      //           type: "focus",
-      //           duration: 2,
-      //           value: 0.4,
-      //         }],
-      //       }
-      //   );
-
-      //   // Give fallback Focus effects the actual power's display name.
-      //   if (power.statusEffects === undefined) {
-      //     for (const { status } of appliedEffects) {
-      //       if (status.type === "focus") {
-      //         status.name = power.name;
-      //       }
-      //     }
-      //   }
-
-      //   const filteredEffects = appliedEffects.filter(({ fighter, status }) => {
-      //     if (fighter.id !== actor.id) return true;
-
-      //     if (selfEffectsApplied) return false;
-
-      //     selfEffectsApplied = true;
-      //     return true;
-      //   });
-
-      //   for (const { fighter, status } of filteredEffects) {
-      //     if (fighter.isAlive) {
-      //       events.push({
-      //         id: this.nextEventId(),
-      //         type: "status_applied",
-      //         power,
-      //         hpBefore: fighter.currentHp,
-      //         hpAfter: fighter.currentHp,
-      //         actorId: actor.id,
-      //         targetIds: [fighter.id],
-      //         status,
-      //         text:
-      //           `${actor.name} activates [${power.name}] and grants ` +
-      //           `${fighter.name} the ${status.name} effect! ` +
-      //           `(${status.duration} turns remaining)`,
-      //         side: actor.side,
-      //         attackerName: actor.name,
-      //         defenderName: fighter.name,
-      //         powerName: power.name,
-      //       });
-      //     }
-      //   }
-      // }
-
       const selectedTargets = [...new Set(targetIds)];
 
       const events: CombatEvent[] = [];
-
-      let selfEffectsApplied = false;
 
       // Every Utility power must include at least one Focus effect.
       const hasFocusEffect = power.statusEffects?.some(
@@ -755,7 +675,8 @@ export class CombatEngine {
         const appliedEffects = this.applyPowerStatusEffects(
           actor,
           target,
-          powerWithFocus
+          powerWithFocus,
+          true
         );
 
         // Give the automatically added Focus the actual power's display name.
@@ -767,16 +688,7 @@ export class CombatEngine {
           }
         }
 
-        const filteredEffects = appliedEffects.filter(({ fighter }) => {
-          if (fighter.id !== actor.id) return true;
-
-          if (selfEffectsApplied) return false;
-
-          selfEffectsApplied = true;
-          return true;
-        });
-
-        for (const { fighter, status } of filteredEffects) {
+        for (const { fighter, status } of appliedEffects) {
           if (fighter.isAlive) {
             events.push({
               id: this.nextEventId(),
@@ -817,10 +729,20 @@ export class CombatEngine {
 
         if (!target) continue;
 
-        // const hpBefore = target.currentHp;
+        // Every Control power must include at least one Stun effect.
+        const hasStunEffect = power.statusEffects?.some(
+          (effect) => effect.type === "stun"
+        );
 
-        // Preserve the original Stun behavior for older powers that don't have statusEffects metadata.
-        const powerWithEffects: Power = power.statusEffects?.length ? power : { ...power, statusEffects: [{ type: "stun", duration: 2, value: 1 }] };
+        const stunEffect: PowerStatusEffect = { type: "stun", duration: 2, value: 1 };
+
+        const powerWithEffects: Power = {
+          ...power,
+          statusEffects: [
+            ...(power.statusEffects ?? []),
+            ...(hasStunEffect ? [] : [stunEffect]),
+          ],
+        }
 
         const appliedEffects = this.applyPowerStatusEffects(actor, target, powerWithEffects);
 
@@ -950,6 +872,7 @@ export class CombatEngine {
     }
 
     // OFFENSIVE — MULTI-TARGET
+    //#region
     const selectedTargets = [...new Set(targetIds)];
 
     const validTargets = selectedTargets
@@ -1191,6 +1114,8 @@ export class CombatEngine {
     }
 
     return events;
+    //#endregion
+
   }
 
   private resolveDefend(actor: CombatFighter): CombatEvent {
@@ -1665,7 +1590,8 @@ export class CombatEngine {
   private applyPowerStatusEffects(
     actor: CombatFighter,
     target: CombatFighter,
-    power: Power
+    power: Power,
+    selfAsSelectedTarget = false
   ): { fighter: CombatFighter; status: StatusEffect }[] {
     const definitions = power.statusEffects ?? [];
 
@@ -1675,11 +1601,14 @@ export class CombatEngine {
     }[] = [];
 
     for (const definition of definitions) {
-      const recipient = resolveStatusEffectRecipient(
-        definition.type,
-        actor,
-        target
-      );
+      const recipient = selfAsSelectedTarget &&
+        STATUS_EFFECT_RECIPIENTS[definition.type] === "self"
+        ? target
+        : resolveStatusEffectRecipient(
+          definition.type,
+          actor,
+          target
+        );
 
       if (!recipient) continue;
 

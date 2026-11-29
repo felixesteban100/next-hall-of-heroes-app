@@ -148,7 +148,7 @@ export default function CombatHistoryDialog({
                 </div>
 
                 {/* Event Content */}
-                <div className="min-h-0 w-full flex-1 overflow-hidden">
+                <div className="min-h-0 w-full flex-1 overflow-y-auto overflow-x-hidden overscroll-contain">
                     {dialogEvent && (
                         <ClashCard
                             event={dialogEvent}

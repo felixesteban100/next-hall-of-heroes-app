@@ -24,7 +24,6 @@ import {
 } from "./constants/roleStyles";
 
 import type { CombatFighter } from "@/lib/matchup/combat/types/types";
-import { useEffect } from "react";
 
 export default function FighterClash({
     event,
@@ -189,24 +188,12 @@ export default function FighterClash({
         rotate: 0,
     };
 
-    const leftMotionProfile = getFighterMotionProfile(
-        powerRole,
-        leftIsAttacker,
-        leftIsTeamA,
-        isDefend
-    );
+    const leftMotionProfile = getFighterMotionProfile(powerRole, leftIsAttacker, leftIsTeamA, isDefend);
 
-    const rightMotionProfile = getFighterMotionProfile(
-        powerRole,
-        rightIsAttacker,
-        rightIsTeamA,
-        isDefend
-    );
-
+    const rightMotionProfile = getFighterMotionProfile(powerRole, rightIsAttacker, rightIsTeamA, isDefend);
 
     return (
-        <div className="flex h-full min-h-0 w-full flex-col items-center justify-center gap-3 overflow-hidden px-2 py-3 sm:gap-4 sm:px-4">
-
+        <div className=" flex h-full min-h-0 w-full flex-col items-center justify-start gap-3 overflow-x-hidden overflow-y-auto overscroll-contain px-2 py-3 sm:gap-4 sm:px-4 ">
             {/* Event Header */}
             <div className="flex w-full max-w-2xl flex-col items-center gap-1 text-center">
                 <div
@@ -245,8 +232,7 @@ export default function FighterClash({
 
 
             {/* Combat Scene */}
-            <div className="grid w-full max-w-5xl min-w-0 grid-cols-2 items-start gap-8 md:grid-cols-[minmax(0,1fr)_minmax(180px,220px)_minmax(0,1fr)] md:items-center md:gap-4">
-
+            <div className=" grid w-full max-w-5xl min-w-0 shrink-0 grid-cols-2 items-start gap-8 md:grid-cols-[minmax(0,1fr)_minmax(180px,220px)_minmax(0,1fr)] md:items-center md:gap-4 ">
                 {/* Left Fighter */}
                 <div className="col-start-1 row-start-1 flex min-w-0 justify-center">
                     <AnimatePresence mode="wait">
@@ -447,7 +433,7 @@ export default function FighterClash({
                                 </div>
 
                                 {/* Description */}
-                                <p className="w-full whitespace-normal  text-center text-[11px] font-medium leading-relaxed text-foreground/90 sm:text-xs">
+                                <p className="w-full whitespace-pre-wrap break-words text-center text-[11px] font-medium leading-relaxed text-foreground/90 sm:text-xs">
                                     {event.text}
                                 </p>
                             </div>
