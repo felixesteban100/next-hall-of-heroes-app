@@ -1,5 +1,5 @@
 import type { CombatState, CombatFighter, CombatAction, CombatEvent, Side, Row, StatusEffect, BattleMetadata, FighterTelemetry, StatusEffectType, TeamOrderType } from "../types/types";
-import type { CharacterWithJoinTeamUniversePowerEnemies, Power, PowerRole } from "@/types";
+import type { CharacterWithJoinTeamUniversePowerEnemies, Power, PowerRole, PowerStatusEffect } from "@/types";
 import { isRealPower } from "@/lib/matchup/cinematicCombatView";
 import { resolveStatusEffectRecipient } from "../helpers/statusEffectRecipients";
 import { STATUS_EFFECT_RECIPIENTS } from "@/lib/matchup/combat/helpers/statusEffectRecipients";
@@ -640,44 +640,126 @@ export class CombatEngine {
 
     // UTILITY — STATUS EFFECTS
     if (role === "Utility") {
+      // const selectedTargets = [...new Set(targetIds)];
+
+      // const events: CombatEvent[] = [];
+
+      // let selfEffectsApplied = false;
+
+      // for (const targetId of selectedTargets) {
+      //   const target = this.state.fighters.find((fighter) => fighter.id === targetId);
+
+      //   if (!target || !target.isAlive || target.side !== actor.side) {
+      //     continue;
+      //   }
+
+      //   // const appliedEffects =
+      //   //   power.statusEffects !== undefined
+      //   //     ? this.applyPowerStatusEffects(actor, target, power)
+      //   //     : this.applyPowerStatusEffects(actor, target, {
+      //   //       ...power,
+      //   //       statusEffects: [{ type: "focus", duration: 2, value: 0.4 }],
+      //   //     });
+
+      //   const appliedEffects = this.applyPowerStatusEffects(
+      //     actor,
+      //     target,
+      //     power.statusEffects !== undefined
+      //       ? power
+      //       : {
+      //         ...power,
+      //         statusEffects: [{
+      //           type: "focus",
+      //           duration: 2,
+      //           value: 0.4,
+      //         }],
+      //       }
+      //   );
+
+      //   // Give fallback Focus effects the actual power's display name.
+      //   if (power.statusEffects === undefined) {
+      //     for (const { status } of appliedEffects) {
+      //       if (status.type === "focus") {
+      //         status.name = power.name;
+      //       }
+      //     }
+      //   }
+
+      //   const filteredEffects = appliedEffects.filter(({ fighter, status }) => {
+      //     if (fighter.id !== actor.id) return true;
+
+      //     if (selfEffectsApplied) return false;
+
+      //     selfEffectsApplied = true;
+      //     return true;
+      //   });
+
+      //   for (const { fighter, status } of filteredEffects) {
+      //     if (fighter.isAlive) {
+      //       events.push({
+      //         id: this.nextEventId(),
+      //         type: "status_applied",
+      //         power,
+      //         hpBefore: fighter.currentHp,
+      //         hpAfter: fighter.currentHp,
+      //         actorId: actor.id,
+      //         targetIds: [fighter.id],
+      //         status,
+      //         text:
+      //           `${actor.name} activates [${power.name}] and grants ` +
+      //           `${fighter.name} the ${status.name} effect! ` +
+      //           `(${status.duration} turns remaining)`,
+      //         side: actor.side,
+      //         attackerName: actor.name,
+      //         defenderName: fighter.name,
+      //         powerName: power.name,
+      //       });
+      //     }
+      //   }
+      // }
+
       const selectedTargets = [...new Set(targetIds)];
 
       const events: CombatEvent[] = [];
 
       let selfEffectsApplied = false;
 
+      // Every Utility power must include at least one Focus effect.
+      const hasFocusEffect = power.statusEffects?.some(
+        (effect) => effect.type === "focus"
+      );
+
+      const focusEffect: PowerStatusEffect = {
+        type: "focus",
+        duration: 2,
+        value: 0.4,
+      };
+
+      const powerWithFocus: Power = {
+        ...power,
+        statusEffects: [
+          ...(power.statusEffects ?? []),
+          ...(hasFocusEffect ? [] : [focusEffect]),
+        ],
+      };
+
       for (const targetId of selectedTargets) {
-        const target = this.state.fighters.find((fighter) => fighter.id === targetId);
+        const target = this.state.fighters.find(
+          (fighter) => fighter.id === targetId
+        );
 
         if (!target || !target.isAlive || target.side !== actor.side) {
           continue;
         }
 
-        // const appliedEffects =
-        //   power.statusEffects !== undefined
-        //     ? this.applyPowerStatusEffects(actor, target, power)
-        //     : this.applyPowerStatusEffects(actor, target, {
-        //       ...power,
-        //       statusEffects: [{ type: "focus", duration: 2, value: 0.4 }],
-        //     });
-
         const appliedEffects = this.applyPowerStatusEffects(
           actor,
           target,
-          power.statusEffects !== undefined
-            ? power
-            : {
-              ...power,
-              statusEffects: [{
-                type: "focus",
-                duration: 2,
-                value: 0.4,
-              }],
-            }
+          powerWithFocus
         );
 
-        // Give fallback Focus effects the actual power's display name.
-        if (power.statusEffects === undefined) {
+        // Give the automatically added Focus the actual power's display name.
+        if (!hasFocusEffect) {
           for (const { status } of appliedEffects) {
             if (status.type === "focus") {
               status.name = power.name;
@@ -685,7 +767,7 @@ export class CombatEngine {
           }
         }
 
-        const filteredEffects = appliedEffects.filter(({ fighter, status }) => {
+        const filteredEffects = appliedEffects.filter(({ fighter }) => {
           if (fighter.id !== actor.id) return true;
 
           if (selfEffectsApplied) return false;
