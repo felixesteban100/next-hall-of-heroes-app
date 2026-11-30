@@ -1,7 +1,6 @@
 import type { CharacterWithJoinTeamUniversePowerEnemies } from "@/types";
 import { ChemistryResult, computeTeamChemistry } from "./teamChemistry";
 import { computeMatchScore, MatchBreakdown, round1 } from "./scoringUtils";
-import { STAT_KEYS } from "./radarUtils";
 
 export type TeamAggregate = {
     avg: MatchBreakdown;
@@ -122,6 +121,16 @@ export function aggregateTeamScores(
         rosterMedian: round1(isNaN(rosterMedian) ? 0 : rosterMedian),
     };
 }
+
+const STAT_KEYS = [
+    "intelligence",
+    "strength",
+    "speed",
+    "durability",
+    "power",
+    "combat",
+    "total"
+] as const;
 
 export function avgTeamPowerstats(entities: CharacterWithJoinTeamUniversePowerEnemies[]) {
     const out: Record<string, number> = {};

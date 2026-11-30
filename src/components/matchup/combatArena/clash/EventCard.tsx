@@ -4,8 +4,8 @@ import { resolveActivePower } from "@/lib/matchup/cinematicCombatView";
 import { EVENT_STYLES } from "./constants/eventStyles";
 import { isTeamACharacter } from "./utils/getTeamSide";
 import { useCombatAnimation } from "./hooks/useCombatAnimation";
-import FighterSlot from "./FighterSlot";
-
+import FighterSlot from "./fighterSlot/FighterSlot";
+import type { StatusEffect } from "@/lib/matchup/combat/types/types";
 import type {
     CombatEvent,
     CombatFighter,
@@ -132,6 +132,59 @@ export default function EventCard({
             ? attacker ?? defender ?? null
             : defender ?? attacker ?? null;
 
+
+    const getStatusPopups = (fighter: CombatFighter | null | undefined) => {
+        if (!fighter) {
+            return { statuses: [], removedStatuses: [] };
+        }
+
+        const isEventTarget = event.targetIds?.includes(fighter.id) ?? false;
+
+        if (!isEventTarget) {
+            return { statuses: [], removedStatuses: [] };
+        }
+
+        const statuses = (event.effects ?? [])
+            .filter(
+                (effect) =>
+                    effect.status &&
+                    effect.type !== "status_removed"
+            )
+            .map((effect) => effect.status!);
+
+        const removedStatuses = (event.effects ?? [])
+            .filter(
+                (effect) =>
+                    effect.type === "status_removed" && effect.status
+            )
+            .map((effect) => effect.status!);
+
+        // Preserve compatibility with existing standalone status events.
+        if (event.status) {
+            const isAlreadyRemoved = (event.effects ?? []).some(
+                (effect) =>
+                    effect.type === "status_removed" &&
+                    effect.status?.id === event.status?.id
+            );
+
+            if (!isAlreadyRemoved) {
+                statuses.push(event.status);
+            }
+        }
+
+        const removeDuplicates = (items: StatusEffect[]) =>
+            items.filter(
+                (status, index, array) =>
+                    array.findIndex((item) => item.id === status.id) === index
+            );
+
+        return {
+            statuses: removeDuplicates(statuses),
+            removedStatuses: removeDuplicates(removedStatuses),
+        };
+    };
+
+
     const activePower =
         event.power && "combatRole" in event.power
             ? event.power
@@ -164,6 +217,8 @@ export default function EventCard({
 
     const isStatusHpChange = statusDamage > 0 || statusHealing > 0;
 
+    const statusPopups = getStatusPopups(character);
+
     return (
         <div className="flex h-full min-h-0 w-full flex-col items-center justify-center gap-3 overflow-y-auto px-3 py-4 sm:gap-4 sm:px-5">
             <div className="flex items-center gap-2">
@@ -185,28 +240,10 @@ export default function EventCard({
                 {displayCharacter && (
                     <motion.div
                         key={displayCharacter.id}
-                        initial={{
-                            opacity: 0,
-                            y: 45,
-                            scale: 0.85,
-                            filter: "blur(8px)",
-                        }}
-                        animate={{
-                            opacity: 1,
-                            y: 0,
-                            scale: 1,
-                            filter: "blur(0px)",
-                        }}
-                        exit={{
-                            opacity: 0,
-                            y: -35,
-                            scale: 0.9,
-                            filter: "blur(6px)",
-                        }}
-                        transition={{
-                            duration: isSkipped ? 0 : 0.55 / animationSpeed,
-                            ease: [0.22, 1, 0.36, 1],
-                        }}
+                        initial={{ opacity: 0, y: 45, scale: 0.85, filter: "blur(8px)", }}
+                        animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)", }}
+                        exit={{ opacity: 0, y: -35, scale: 0.9, filter: "blur(6px)", }}
+                        transition={{ duration: isSkipped ? 0 : 0.55 / animationSpeed, ease: [0.22, 1, 0.36, 1], }}
                     >
                         <FighterSlot
                             fighter={displayCharacter}
@@ -232,6 +269,9 @@ export default function EventCard({
                             phase={phase}
                             isDefender={isStatusHpChange}
                             isSkipped={isSkipped}
+                            statusPopups={statusPopups.statuses}
+                            removedStatusPopups={statusPopups.removedStatuses}
+                            statusEventId={event.id}
                         />
                     </motion.div>
                 )}

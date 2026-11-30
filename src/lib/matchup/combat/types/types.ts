@@ -3,6 +3,7 @@ import type { CharacterWithJoinTeamUniversePowerEnemies, Power, PowerRole } from
 export type Side = "A" | "B";
 export type Row = "front" | "back";
 
+//#region StatusEffectType
 export type StatusEffectType =
     | "accuracy_down"
     | "accuracy_up"
@@ -130,6 +131,7 @@ export type StatusEffectType =
     | "water_breathing"
     | "weaken"
     | "wet";
+//#endregion StatusEffectType
 
 
 export type StatusEffect = {
@@ -295,6 +297,13 @@ export type CombatEvent = {
     defenderName?: string;
     powerName?: string;
     metadata?: BattleMetadata;
+
+    effects?: {
+        type: "status_applied" | "status_removed" | "status_tick" | "heal" | "damage";
+        status?: StatusEffect;
+        value?: number;
+        text?: string;
+    }[];
 };
 
 export type CombatState = {

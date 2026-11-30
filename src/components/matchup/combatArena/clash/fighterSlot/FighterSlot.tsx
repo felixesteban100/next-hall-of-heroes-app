@@ -1,46 +1,18 @@
+"use client"
 
 import { AnimatePresence, motion } from "framer-motion";
 import type { Power, PowerRole } from "@/types";
-import type { CombatPhase } from "./types";
+import type { CombatPhase } from "../types";
 import { CharacterImage } from "@/components/shared/CharacterImage";
 import { cn } from "@/lib/utils";
-import { Skull, Lock } from "lucide-react";
+import { Skull } from "lucide-react";
 import type { CombatFighter } from "@/lib/matchup/combat/types/types";
-import PowerOverlay, {
-    type CombatActionType,
-} from "@/components/shared/powerOverlay/PowerOverlay";
+import PowerOverlay, { type CombatActionType, } from "@/components/shared/powerOverlay/PowerOverlay";
 import FighterResourceBar from "@/components/matchup/combatArena/team/FighterResourceBar";
-
-function ImpactOverlay({ visible, isSkipped }: { visible: boolean, isSkipped: boolean }) {
-    if (!visible) return null;
-
-    return (
-        <motion.div
-            className="pointer-events-none absolute inset-0 z-[25] overflow-hidden rounded-lg"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: [0, 1, 0.7, 0] }}
-            transition={{
-                duration: isSkipped ? 0 : 0.55,
-                times: [0, 0.12, 0.45, 1],
-                ease: "easeOut",
-            }}
-        >
-            <div className="absolute inset-0 rounded-lg bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.85)_0%,rgba(255,120,50,0.5)_35%,transparent_70%)]" />
-
-            <div className="absolute inset-0 rounded-lg border-2 border-white/80" />
-
-            <motion.div
-                className="absolute inset-x-0 top-0 h-full rounded-lg bg-gradient-to-b from-white/40 via-transparent to-transparent"
-                initial={{ y: "-100%" }}
-                animate={{ y: "200%" }}
-                transition={{
-                    duration: isSkipped ? 0 : 0.3,
-                    ease: "easeIn",
-                }}
-            />
-        </motion.div>
-    );
-}
+import CombatPopup from "./CombatPopup";
+import StatusEffectPopup from "./StatusEffectPopup";
+import type { StatusEffect } from "@/lib/matchup/combat/types/types";
+import HitImpactOverlay from "./HitImpactOverlay";
 
 interface FighterSlotProps {
     fighter?: CombatFighter;
@@ -59,28 +31,13 @@ interface FighterSlotProps {
     phase: CombatPhase;
     isShielded?: boolean;
     isSkipped?: boolean;
+    statusEventId?: number;
+    statusPopups?: StatusEffect[];
+    removedStatusPopups?: StatusEffect[];
 }
 
-export default function FighterSlot({
-    fighter,
-    roleLabel,
-    isTeamA,
-    isKO = false,
-    action,
-    showOverlay = false,
-    isDefender = false,
-    badgeColorClass,
-    activePower,
-    damagePopup,
-    healPopup,
-    fatiguePopup,
-    prevHp,
-    phase,
-    isShielded = false,
-    isSkipped = false,
-}: FighterSlotProps) {
+export default function FighterSlot({ fighter, roleLabel, isTeamA, isKO = false, action, showOverlay = false, isDefender = false, badgeColorClass, activePower, damagePopup, healPopup, fatiguePopup, prevHp, phase, isShielded = false, isSkipped = false, statusPopups, statusEventId, removedStatusPopups }: FighterSlotProps) {
     if (!fighter) return <div className="w-full max-w-36" />;
-
     const isStunned =
         fighter.status?.some(
             (status) => status.type === "stun" && status.duration > 0
@@ -92,8 +49,7 @@ export default function FighterSlot({
         ? "border-primary shadow-primary/40"
         : "border-secondary shadow-secondary/40";
 
-    const impactVisible = isDefender && phase === 2;
-    const showDamageFlash = isDefender && phase >= 2 && (damagePopup ?? 0) > 0;
+    const showHitImpact = isDefender && phase >= 2 && (damagePopup ?? 0) > 0;
     const showKO = isKO && phase >= 3;
 
     const showDamagePopup = phase >= 2 && !isShielded;
@@ -102,65 +58,31 @@ export default function FighterSlot({
 
     return (
         <div className="relative flex w-full min-w-0 max-w-36 flex-col items-center gap-1.5 sm:gap-2">
-
-            {/* Damage / Healing Popups */}
-            <AnimatePresence>
-                {showDamagePopup && damagePopup != null && damagePopup > 0 && (
-                    <motion.span
-                        key="damage"
-                        initial={{ opacity: 0, y: 10, scale: 0.5 }}
-                        animate={{ opacity: 1, y: -10, scale: 1 }}
-                        exit={{ opacity: 0, y: -35, scale: 0.8 }}
-                        transition={{ duration: isSkipped ? 0 : 1 }}
-                        className="pointer-events-none absolute left-1/2  z-[40] -translate-x-1/2 whitespace-nowrap text-[9px] font-black text-red-500 drop-shadow-md sm:text-xs"
-                    >
-                        (-{damagePopup} HP)
-                    </motion.span>
-                )}
-
-                {showHealPopup && healPopup != null && healPopup > 0 && (
-                    <motion.span
-                        key="heal"
-                        initial={{ opacity: 0, y: 10, scale: 0.5 }}
-                        animate={{ opacity: 1, y: -10, scale: 1 }}
-                        exit={{ opacity: 0, y: -35, scale: 0.8 }}
-                        transition={{ duration: isSkipped ? 0 : 1 }}
-                        className="pointer-events-none absolute left-1/2  z-[40] -translate-x-1/2 whitespace-nowrap text-[9px] font-black text-emerald-400 drop-shadow-md sm:text-xs"
-                    >
-                        (+{healPopup} HP)
-                    </motion.span>
-                )}
-
-                {showFatiguePopup &&
-                    fatiguePopup != null &&
-                    fatiguePopup > 0 && (
-                        <motion.span
-                            key="fatigue"
-                            initial={{ opacity: 0, y: 10, scale: 0.5 }}
-                            animate={{ opacity: 1, y: -10, scale: 1 }}
-                            exit={{ opacity: 0, y: -35, scale: 0.8 }}
-                            transition={{ duration: isSkipped ? 0 : 1 }}
-                            className="pointer-events-none absolute left-1/2 z-[40] -translate-x-1/2 whitespace-nowrap text-[9px] font-black text-orange-400 drop-shadow-md sm:text-xs"
-                        >
-                            (+{fatiguePopup} FAT)
-                        </motion.span>
-                    )}
-            </AnimatePresence>
+            {/* Damage / Healing / Fatigue Popups */}
+            <CombatPopup
+                type={
+                    showDamagePopup && damagePopup! > 0 ? "damage" :
+                        showHealPopup && healPopup! > 0 ? "heal" :
+                            showFatiguePopup && fatiguePopup! > 0 ? "fatigue" :
+                                null
+                }
+                value={damagePopup ?? healPopup ?? fatiguePopup}
+                isSkipped={isSkipped}
+            />
 
             {/* Fighter Role */}
-            <span
-                className={cn(
-                    "flex min-h-4 max-w-full items-center justify-center text-center",
-                    "text-[8px] font-black uppercase tracking-wider sm:text-[10px]",
-                    badgeColorClass ?? teamTextClass
-                )}
-            >
+            <span className={cn("flex min-h-4 max-w-full items-center justify-center text-center", "text-[8px] font-black uppercase tracking-wider sm:text-[10px]", badgeColorClass ?? teamTextClass)}>
                 {roleLabel}
             </span>
 
             {/* Character Image */}
             <div className="relative aspect-square w-full shrink-0 overflow-visible">
-
+                <StatusEffectPopup
+                    statuses={statusPopups}
+                    removedStatuses={removedStatusPopups}
+                    eventId={statusEventId}
+                    isSkipped={isSkipped}
+                />
                 <div
                     className={cn(
                         "relative z-0 h-full w-full overflow-hidden rounded-lg border-2 shadow-md",
@@ -216,23 +138,6 @@ export default function FighterSlot({
                             className="h-full w-full object-cover"
                         />
                     </motion.div>
-
-                    {/* Damage Flash */}
-                    <AnimatePresence>
-                        {showDamageFlash && (
-                            <motion.div
-                                key="damage-flash"
-                                className="pointer-events-none absolute inset-0 z-10 rounded-lg bg-red-400/50"
-                                initial={{ opacity: 0 }}
-                                animate={{ opacity: [0, 1, 0.6, 0] }}
-                                exit={{ opacity: 0 }}
-                                transition={{
-                                    duration: isSkipped ? 0 : 0.55,
-                                    times: [0, 0.15, 0.5, 1],
-                                }}
-                            />
-                        )}
-                    </AnimatePresence>
                 </div>
 
                 {/* Power Overlay */}
@@ -249,7 +154,7 @@ export default function FighterSlot({
                 )}
 
                 {/* Impact Effect */}
-                <ImpactOverlay visible={impactVisible} isSkipped={isSkipped} />
+                <HitImpactOverlay visible={showHitImpact} isSkipped={isSkipped} />
 
                 {/* Knockout Overlay */}
                 <AnimatePresence>
@@ -279,30 +184,6 @@ export default function FighterSlot({
                             className="absolute inset-0 z-[30] flex flex-col items-center justify-center rounded-lg bg-black/75 backdrop-blur-[2px]"
                         >
                             <Skull className="size-8 text-white/80 drop-shadow-[0_0_8px_rgba(251,146,60,0.8)] sm:size-10" />
-                        </motion.div>
-                    )}
-                </AnimatePresence>
-
-                {/* Stun Overlay */}
-                <AnimatePresence>
-                    {isStunned && !showKO && (
-                        <motion.div
-                            key="stun-overlay"
-                            initial={{ opacity: 0 }}
-                            exit={{ opacity: 0 }}
-                            animate={{
-                                opacity: isSkipped ? 0.8 : [0.8, 1, 0.8],
-                            }}
-                            transition={{
-                                duration: 1.8,
-                                repeat: isSkipped ? 0 : Infinity,
-                                ease: "easeInOut",
-                            }}
-                            className="pointer-events-none absolute inset-0 z-[20] rounded-lg bg-purple-500"
-                        >
-                            <div className="absolute inset-0 flex items-center justify-center">
-                                <Lock className="size-7 text-white sm:size-9" />
-                            </div>
                         </motion.div>
                     )}
                 </AnimatePresence>

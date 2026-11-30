@@ -11,18 +11,14 @@ import { isTeamACharacter } from "./utils/getTeamSide";
 
 import { useCombatAnimation } from "./hooks/useCombatAnimation";
 
-import FighterSlot from "./FighterSlot";
+import FighterSlot from "./fighterSlot/FighterSlot";
 
 import type { ClashCardProps } from "./types";
 
 import { isRealPower, resolveActivePower } from "@/lib/matchup/cinematicCombatView";
 
-import {
-    ROLE_STYLES,
-    ACTIVATION_VERB,
-    RANGE_SUFFIX,
-} from "./constants/roleStyles";
-
+import { ROLE_STYLES, ACTIVATION_VERB, RANGE_SUFFIX, } from "./constants/roleStyles";
+import type { StatusEffect } from "@/lib/matchup/combat/types/types";
 import type { CombatFighter } from "@/lib/matchup/combat/types/types";
 
 export default function FighterClash({
@@ -164,6 +160,52 @@ export default function FighterClash({
         }
     };
 
+
+    const getStatusPopups = (fighter: CombatFighter | null | undefined) => {
+        if (!fighter || !isEventTarget(fighter)) {
+            return { statuses: [], removedStatuses: [] };
+        }
+
+        const statuses = (event.effects ?? [])
+            .filter(
+                (effect) =>
+                    effect.status &&
+                    effect.type !== "status_removed"
+            )
+            .map((effect) => effect.status!);
+
+        const removedStatuses = (event.effects ?? [])
+            .filter(
+                (effect) =>
+                    effect.type === "status_removed" && effect.status
+            )
+            .map((effect) => effect.status!);
+
+        if (event.status) {
+            const isAlreadyRemoved = (event.effects ?? []).some(
+                (effect) =>
+                    effect.type === "status_removed" &&
+                    effect.status?.id === event.status?.id
+            );
+
+            if (!isAlreadyRemoved) {
+                statuses.push(event.status);
+            }
+        }
+
+        const removeDuplicates = (items: StatusEffect[]) =>
+            items.filter(
+                (status, index, array) =>
+                    array.findIndex((item) => item.id === status.id) === index
+            );
+
+        return {
+            statuses: removeDuplicates(statuses),
+            removedStatuses: removeDuplicates(removedStatuses),
+        };
+    };
+
+
     // Shared fighter animation settings
     const fighterTransition = {
         delay: isSkipped ? 0 : 0.3 / animationSpeed,
@@ -192,8 +234,11 @@ export default function FighterClash({
 
     const rightMotionProfile = getFighterMotionProfile(powerRole, rightIsAttacker, rightIsTeamA, isDefend);
 
+    const leftStatusPopups = getStatusPopups(leftFighter);
+    const rightStatusPopups = getStatusPopups(rightFighter);
+
     return (
-        <div className=" flex h-full min-h-0 w-full flex-col items-center justify-start gap-3 overflow-x-hidden overflow-y-auto overscroll-contain px-2 py-3 sm:gap-4 sm:px-4 ">
+        <div className="flex h-full min-h-0 w-full flex-col items-center justify-center gap-3 overflow-x-hidden overflow-y-auto overscroll-contain px-2 py-3 sm:gap-4 sm:px-4 ">
             {/* Event Header */}
             <div className="flex w-full max-w-2xl flex-col items-center gap-1 text-center">
                 <div
@@ -283,6 +328,9 @@ export default function FighterClash({
                                         isDefender={!leftIsAttacker && !isDefend}
                                         prevHp={leftHp?.previous}
                                         isSkipped={isSkipped}
+                                        statusPopups={leftStatusPopups.statuses}
+                                        removedStatusPopups={leftStatusPopups.removedStatuses}
+                                        statusEventId={event.id}
                                         isShielded={
                                             isShielded(leftFighter) ||
                                             (isEventTarget(leftFighter) && (event.damageBlocked ?? 0) > 0)
@@ -344,6 +392,9 @@ export default function FighterClash({
                                         isDefender={!rightIsAttacker && !isDefend}
                                         prevHp={rightHp?.previous}
                                         isSkipped={isSkipped}
+                                        statusPopups={rightStatusPopups.statuses}
+                                        removedStatusPopups={rightStatusPopups.removedStatuses}
+                                        statusEventId={event.id}
                                         isShielded={
                                             isShielded(rightFighter) ||
                                             (isEventTarget(rightFighter) && (event.damageBlocked ?? 0) > 0)

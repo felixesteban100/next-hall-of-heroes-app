@@ -610,9 +610,13 @@ export class CombatEngine {
         }
 
         // Apply the power's status effects (Regen, etc.).
-        this.applyPowerStatusEffects(actor, target, power);
+        const appliedEffects = this.applyPowerStatusEffects(
+          actor,
+          target,
+          power
+        );
 
-        events.push({
+        const event: CombatEvent = {
           id: this.nextEventId(),
           type: isRevive ? "revive" : "heal",
           actorId: actor.id,
@@ -628,7 +632,17 @@ export class CombatEngine {
           attackerName: actor.name,
           defenderName: target.name,
           powerName: power.name,
-        });
+        };
+
+        this.attachAppliedEffectsToEvent(
+          event,
+          appliedEffects,
+          actor,
+          power,
+          events
+        );
+
+        events.push(event);
       }
 
       if (events.length === 0) return [];
@@ -638,22 +652,14 @@ export class CombatEngine {
       return events;
     }
 
-    // UTILITY — STATUS EFFECTS
+    // UTILITY / STATUS EFFECTS
     if (role === "Utility") {
       const selectedTargets = [...new Set(targetIds)];
-
       const events: CombatEvent[] = [];
 
-      // Every Utility power must include at least one Focus effect.
-      const hasFocusEffect = power.statusEffects?.some(
-        (effect) => effect.type === "focus"
-      );
+      const hasFocusEffect = power.statusEffects?.some((effect) => effect.type === "focus");
 
-      const focusEffect: PowerStatusEffect = {
-        type: "focus",
-        duration: 2,
-        value: 0.4,
-      };
+      const focusEffect: PowerStatusEffect = { type: "focus", duration: 2, value: 0.4, };
 
       const powerWithFocus: Power = {
         ...power,
@@ -664,22 +670,14 @@ export class CombatEngine {
       };
 
       for (const targetId of selectedTargets) {
-        const target = this.state.fighters.find(
-          (fighter) => fighter.id === targetId
-        );
+        const target = this.state.fighters.find((fighter) => fighter.id === targetId);
 
         if (!target || !target.isAlive || target.side !== actor.side) {
           continue;
         }
 
-        const appliedEffects = this.applyPowerStatusEffects(
-          actor,
-          target,
-          powerWithFocus,
-          true
-        );
+        const appliedEffects = this.applyPowerStatusEffects(actor, target, powerWithFocus, true);
 
-        // Give the automatically added Focus the actual power's display name.
         if (!hasFocusEffect) {
           for (const { status } of appliedEffects) {
             if (status.type === "focus") {
@@ -688,27 +686,45 @@ export class CombatEngine {
           }
         }
 
-        for (const { fighter, status } of appliedEffects) {
-          if (fighter.isAlive) {
-            events.push({
-              id: this.nextEventId(),
-              type: "status_applied",
-              power,
-              hpBefore: fighter.currentHp,
-              hpAfter: fighter.currentHp,
-              actorId: actor.id,
-              targetIds: [fighter.id],
+        // Group effects by their actual recipient.
+        const recipientGroups = new Map<number, { fighter: CombatFighter; status: StatusEffect }[]>();
+
+        for (const applied of appliedEffects) {
+          const group = recipientGroups.get(applied.fighter.id) ?? [];
+          group.push(applied);
+          recipientGroups.set(applied.fighter.id, group);
+        }
+
+        for (const group of recipientGroups.values()) {
+          const recipient = group[0].fighter;
+
+          const event: CombatEvent = {
+            id: this.nextEventId(),
+            type: "status_applied",
+            actorId: actor.id,
+            targetIds: [recipient.id],
+            power,
+            status: group[0].status,
+            effects: group.map(({ status }) => ({
+              type: "status_applied" as const,
               status,
-              text:
-                `${actor.name} activates [${power.name}] and grants ` +
-                `${fighter.name} the ${status.name} effect! ` +
-                `(${status.duration} turns remaining)`,
-              side: actor.side,
-              attackerName: actor.name,
-              defenderName: fighter.name,
-              powerName: power.name,
-            });
-          }
+              text: `${status.name} applied to ${recipient.name} (${status.duration} turns)`,
+            })),
+            hpBefore: recipient.currentHp,
+            hpAfter: recipient.currentHp,
+            text:
+              `${actor.name} activates [${power.name}] and grants ` +
+              `${recipient.name}: ` +
+              group.map(({ status }) =>
+                `${status.name} (${status.duration} turns)`
+              ).join(", ") + "!",
+            side: actor.side,
+            attackerName: actor.name,
+            defenderName: recipient.name,
+            powerName: power.name,
+          };
+
+          events.push(event);
         }
       }
 
@@ -725,16 +741,24 @@ export class CombatEngine {
       const events: CombatEvent[] = [];
 
       for (const targetId of selectedTargets) {
-        const target = this.state.fighters.find((fighter) => fighter.id === targetId && fighter.isAlive && fighter.side !== actor.side);
+        const target = this.state.fighters.find(
+          (fighter) =>
+            fighter.id === targetId &&
+            fighter.isAlive &&
+            fighter.side !== actor.side
+        );
 
         if (!target) continue;
 
-        // Every Control power must include at least one Stun effect.
         const hasStunEffect = power.statusEffects?.some(
           (effect) => effect.type === "stun"
         );
 
-        const stunEffect: PowerStatusEffect = { type: "stun", duration: 2, value: 1 };
+        const stunEffect: PowerStatusEffect = {
+          type: "stun",
+          duration: 2,
+          value: 1,
+        };
 
         const powerWithEffects: Power = {
           ...power,
@@ -742,28 +766,54 @@ export class CombatEngine {
             ...(power.statusEffects ?? []),
             ...(hasStunEffect ? [] : [stunEffect]),
           ],
+        };
+
+        const appliedEffects = this.applyPowerStatusEffects(
+          actor,
+          target,
+          powerWithEffects
+        );
+
+        const recipientGroups = new Map<
+          number,
+          { fighter: CombatFighter; status: StatusEffect }[]
+        >();
+
+        for (const applied of appliedEffects) {
+          const group = recipientGroups.get(applied.fighter.id) ?? [];
+          group.push(applied);
+          recipientGroups.set(applied.fighter.id, group);
         }
 
-        const appliedEffects = this.applyPowerStatusEffects(actor, target, powerWithEffects);
+        for (const group of recipientGroups.values()) {
+          const recipient = group[0].fighter;
 
-        for (const { fighter, status } of appliedEffects) {
-          if (fighter.isAlive) {
-            events.push({
-              id: this.nextEventId(),
-              type: actor.name === fighter.name ? "status_applied" : "power",
-              actorId: actor.id,
-              targetIds: [fighter.id],
-              power,
-              hpBefore: fighter.currentHp,
-              hpAfter: fighter.currentHp,
+          const event: CombatEvent = {
+            id: this.nextEventId(),
+            type: "power",
+            actorId: actor.id,
+            targetIds: [recipient.id],
+            power,
+            status: group[0].status,
+            effects: group.map(({ status }) => ({
+              type: "status_applied" as const,
               status,
-              text: `${actor.name} uses [${power.name}] and applies ${status.name} to ${fighter.name} for ${status.duration} turns!`,
-              side: actor.side,
-              attackerName: actor.name,
-              defenderName: fighter.name,
-              powerName: power.name,
-            });
-          }
+              text: `${status.name} applied to ${recipient.name} (${status.duration} turns)`,
+            })),
+            hpBefore: recipient.currentHp,
+            hpAfter: recipient.currentHp,
+            text:
+              `${actor.name} uses [${power.name}] and applies ` +
+              group.map(({ status }) =>
+                `${status.name} to ${recipient.name} (${status.duration} turns)`
+              ).join(", ") + "!",
+            side: actor.side,
+            attackerName: actor.name,
+            defenderName: recipient.name,
+            powerName: power.name,
+          };
+
+          events.push(event);
         }
       }
 
@@ -777,7 +827,6 @@ export class CombatEngine {
     // DEFENSIVE — MULTI-TARGET
     if (role === "Defensive") {
       const selectedTargets = [...new Set(targetIds)];
-
       const events: CombatEvent[] = [];
 
       for (const targetId of selectedTargets) {
@@ -792,80 +841,101 @@ export class CombatEngine {
 
         const hpBefore = target.currentHp;
 
-        // 1. Every Defensive power attempts to grant two shields.
+        // Every Defensive power attempts to grant two shields.
+        const shieldEffects: {
+          fighter: CombatFighter;
+          status: StatusEffect;
+        }[] = [];
+
         let shieldsAdded = 0;
 
         for (let i = 0; i < 2; i++) {
-          const applied = this.applyStatus(target, {
+          const shield: StatusEffect = {
             id: `shield-${target.id}-${power.id}-${this.nextEventId()}-${i}`,
             type: "shield",
             name: power.name,
             duration: 2,
             value: 1,
             sourceId: actor.id,
-          });
+          };
 
-          if (applied) shieldsAdded++;
+          if (this.applyStatus(target, shield)) {
+            shieldsAdded++;
+
+            shieldEffects.push({
+              fighter: target,
+              status: shield,
+            });
+          }
         }
 
-        // Record the Defensive combat-role effect.
-        if (shieldsAdded > 0) {
-          const totalShields = target.status.filter(
-            (status) => status.type === "shield" && status.duration > 0
-          ).length;
-
-          events.push({
-            id: this.nextEventId(),
-            type: "defend",
-            hpBefore,
-            hpAfter: target.currentHp,
-            actorId: actor.id,
-            targetIds: [target.id],
-            power,
-            text:
-              `${actor.name} activates [${power.name}] and grants ` +
-              `${target.name} ${shieldsAdded} protective shield` +
-              `${shieldsAdded > 1 ? "s" : ""}! ` +
-              `(${totalShields}/4 shields)`,
-            side: actor.side,
-            attackerName: actor.name,
-            defenderName: target.name,
-            powerName: power.name,
-          });
-        }
-
-        // 2. Apply any additional status effects defined by the power.
-        // resolveStatusEffectRecipient determines the correct recipient.
+        // Apply the power's additional status effects.
         const appliedEffects = this.applyPowerStatusEffects(
           actor,
           target,
           power
         );
 
-        for (const { fighter, status } of appliedEffects) {
-          if (fighter.isAlive) {
-            events.push({
-              id: this.nextEventId(),
-              type: "status_applied",
-              actorId: actor.id,
-              targetIds: [fighter.id],
-              power,
+        // Group shield and additional effects by actual recipient.
+        const allEffects = [...shieldEffects, ...appliedEffects];
+
+        const recipientGroups = new Map<
+          number,
+          { fighter: CombatFighter; status: StatusEffect }[]
+        >();
+
+        for (const applied of allEffects) {
+          const group = recipientGroups.get(applied.fighter.id) ?? [];
+          group.push(applied);
+          recipientGroups.set(applied.fighter.id, group);
+        }
+
+        for (const group of recipientGroups.values()) {
+          const recipient = group[0].fighter;
+
+          const isPrimaryTarget = recipient.id === target.id;
+
+          const totalShields = recipient.status.filter(
+            (status) => status.type === "shield" && status.duration > 0
+          ).length;
+
+          const effectsText = group
+            .map(({ status }) =>
+              `${status.name} (${status.duration} turns)`
+            )
+            .join(", ");
+
+          const event: CombatEvent = {
+            id: this.nextEventId(),
+            type: isPrimaryTarget && shieldsAdded > 0
+              ? "defend"
+              : "status_applied",
+            actorId: actor.id,
+            targetIds: [recipient.id],
+            power,
+            status: group[0].status,
+            effects: group.map(({ status }) => ({
+              type: "status_applied" as const,
               status,
-              hpBefore: fighter.currentHp,
-              hpAfter: fighter.currentHp,
-              text: `${fighter.name} gained ${status.name}!`,
-              side: actor.side,
-              attackerName: actor.name,
-              defenderName: fighter.name,
-              powerName: power.name,
-            });
-          }
+              text: `${status.name} applied to ${recipient.name} (${status.duration} turns)`,
+            })),
+            hpBefore: recipient.currentHp,
+            hpAfter: recipient.currentHp,
+            text: isPrimaryTarget && shieldsAdded > 0
+              ? `${actor.name} activates [${power.name}] and grants ${recipient.name} ${shieldsAdded} protective shield${shieldsAdded > 1 ? "s" : ""}! (${totalShields}/4 shields). Additional effects: ${effectsText}.`
+              : `${recipient.name} receives: ${effectsText}!`,
+            side: actor.side,
+            attackerName: actor.name,
+            defenderName: recipient.name,
+            powerName: power.name,
+          };
+
+          events.push(event);
         }
       }
 
       if (events.length === 0) return [];
 
-      // Spend energy and apply cooldown once for the entire activation.
       spendPower();
 
       return events;
@@ -894,8 +964,10 @@ export class CombatEngine {
     const pendingStatusEffects: {
       target: CombatFighter;
       effects: Power;
+      attackEvent: CombatEvent;
     }[] = [];
 
+    // we receiving the damage to also apply all the effect and show it in the text, and all the status in the popups right there so that there are no so many events showing
     for (const [index, selectedTarget] of validTargets.entries()) {
       const damageMultiplier = index === 0 ? 1 : 0.75;
 
@@ -926,14 +998,13 @@ export class CombatEngine {
       const totalIncomingDamage = actualDamage + damageBlocked;
 
       const interceptionText = protectedTarget
-        ? ` (intercepted from ${protectedTarget.name})`
+        ? ` — PROTECTED! ${target.name} intercepts the attack, protecting ${protectedTarget.name}.`
         : "";
 
       // All incoming damage was absorbed by shields.
       if (actualDamage === 0) {
-        events.push({
+        const attackEvent: CombatEvent = {
           id: this.nextEventId(),
-          // type: "defend",
           type: "attack",
           actorId: actor.id,
           targetIds: [target.id],
@@ -946,7 +1017,7 @@ export class CombatEngine {
             `${actor.name} unleashes [${power.name}] on ${target.name}` +
             `${interceptionText} for ${totalIncomingDamage} total damage` +
             `${damageMultiplier < 1 ? " (75% AoE damage)" : " (100% primary damage)"}` +
-            `but the SHIELD absorbs all ${damageBlocked} damage! ` +
+            ` but the SHIELD absorbs all ${damageBlocked} damage! ` +
             `${shieldResult.shieldsConsumed} shield consumed — ` +
             `${shieldResult.shieldsRemaining} remaining. ` +
             `HP unchanged (${target.currentHp}/${target.maxHp}).`,
@@ -954,34 +1025,16 @@ export class CombatEngine {
           attackerName: actor.name,
           defenderName: target.name,
           powerName: power.name,
+        };
+
+        events.push(attackEvent);
+
+        // Queue effects so they are applied after every target has been attacked.
+        pendingStatusEffects.push({
+          target,
+          effects: effectsForTarget,
+          attackEvent,
         });
-
-        // Apply status effects after the attack, even when shields absorb all damage.
-        const appliedEffects = this.applyPowerStatusEffects(
-          actor,
-          selectedTarget,
-          effectsForTarget
-        );
-
-        for (const { fighter, status } of appliedEffects) {
-          if (fighter.isAlive) {
-            events.push({
-              id: this.nextEventId(),
-              type: "status_applied",
-              actorId: actor.id,
-              targetIds: [fighter.id],
-              power,
-              status,
-              hpBefore: fighter.currentHp,
-              hpAfter: fighter.currentHp,
-              text: `${actor.name} uses [${power.name}] and applies ${status.name} to ${fighter.name}!`,
-              side: actor.side,
-              attackerName: actor.name,
-              defenderName: fighter.name,
-              powerName: power.name,
-            });
-          }
-        }
 
         continue;
       }
@@ -1000,14 +1053,10 @@ export class CombatEngine {
         target.isAlive = false;
 
         // Remove protection if the KO'd fighter was a protector.
-        this.state.teamOrders = this.state.teamOrders.filter(
-          (order) =>
-            order.type !== "protect" ||
-            Number(order.id.split("-")[1]) !== target.id
-        );
+        this.state.teamOrders = this.state.teamOrders.filter((order) => order.type !== "protect" || Number(order.id.split("-")[1]) !== target.id);
       }
 
-      events.push({
+      const attackEvent: CombatEvent = {
         id: this.nextEventId(),
         type: isKO ? "ko" : "power",
         actorId: actor.id,
@@ -1033,68 +1082,34 @@ export class CombatEngine {
         attackerName: actor.name,
         defenderName: target.name,
         powerName: power.name,
-      });
+      };
 
-      // Apply status effects after the attack and damage resolution.
-      // const appliedEffects = this.applyPowerStatusEffects(
-      //   actor,
-      //   selectedTarget,
-      //   effectsForTarget
-      // );
-
-      // for (const { fighter, status } of appliedEffects) {
-      //   if (fighter.isAlive) {
-      //     events.push({
-      //       id: this.nextEventId(),
-      //       type: "status_applied",
-      //       actorId: actor.id,
-      //       targetIds: [fighter.id],
-      //       power,
-      //       status,
-      //       hpBefore: fighter.currentHp,
-      //       hpAfter: fighter.currentHp,
-      //       text: `${actor.name} uses [${power.name}] and applies ${status.name} to ${fighter.name}!`,
-      //       side: actor.side,
-      //       attackerName: actor.name,
-      //       defenderName: fighter.name,
-      //       powerName: power.name,
-      //     });
-      //   }
-      // }
+      events.push(attackEvent);
 
       pendingStatusEffects.push({
-        target: selectedTarget,
+        target,
         effects: effectsForTarget,
+        attackEvent,
       });
     }
 
     // Apply all status effects only after every target has been attacked.
-    for (const { target, effects } of pendingStatusEffects) {
-      if (target.isAlive) {
-        const appliedEffects = this.applyPowerStatusEffects(
-          actor,
-          target,
-          effects
-        );
+    for (const { target, effects, attackEvent } of pendingStatusEffects) {
+      if (!target.isAlive) continue;
 
-        for (const { fighter, status } of appliedEffects) {
-          events.push({
-            id: this.nextEventId(),
-            type: "status_applied",
-            actorId: actor.id,
-            targetIds: [fighter.id],
-            power,
-            status,
-            hpBefore: fighter.currentHp,
-            hpAfter: fighter.currentHp,
-            text: `${actor.name} uses [${power.name}] and applies ${status.name} to ${fighter.name}!`,
-            side: actor.side,
-            attackerName: actor.name,
-            defenderName: fighter.name,
-            powerName: power.name,
-          });
-        }
-      }
+      const appliedEffects = this.applyPowerStatusEffects(
+        actor,
+        target,
+        effects
+      );
+
+      this.attachAppliedEffectsToEvent(
+        attackEvent,
+        appliedEffects,
+        actor,
+        power,
+        events
+      );
     }
 
     if (events.length === 0) return [];
@@ -1119,14 +1134,16 @@ export class CombatEngine {
   }
 
   private resolveDefend(actor: CombatFighter): CombatEvent {
-    const applied = this.applyStatus(actor, {
+    const shield: StatusEffect = {
       id: `shield-${actor.id}-${Date.now()}`,
       type: "shield",
       name: "Guard",
       duration: 2,
       value: 1,
       sourceId: actor.id,
-    });
+    };
+
+    const applied = this.applyStatus(actor, shield);
 
     const totalShields = actor.status.filter(
       (status) => status.type === "shield" && status.duration > 0
@@ -1138,11 +1155,26 @@ export class CombatEngine {
       power: { name: "Defense", combatRole: "Defensive" },
       powerName: "Defense",
       actorId: actor.id,
+      targetIds: [actor.id],
+
+      status: applied ? shield : undefined,
+
+      effects: applied
+        ? [
+          {
+            type: "status_applied",
+            status: shield,
+            text: "Guard applied",
+          },
+        ]
+        : [],
+
       text: applied
         ? `${actor.name} raises a protective shield! (${totalShields}/4 shields)`
         : `${actor.name} already has the maximum of 4 shields!`,
       side: actor.side,
       attackerName: actor.name,
+      defenderName: actor.name,
     };
   }
 
@@ -1339,6 +1371,55 @@ export class CombatEngine {
   private getOppositeSide(side: Side): Side {
     return side === "A" ? "B" : "A";
   }
+
+  private attachAppliedEffectsToEvent(
+    event: CombatEvent,
+    appliedEffects: { fighter: CombatFighter; status: StatusEffect }[],
+    actor: CombatFighter,
+    power: Power,
+    events: CombatEvent[]
+  ): void {
+    for (const { fighter, status } of appliedEffects) {
+      if (!fighter.isAlive) continue;
+
+      if (event.targetIds?.includes(fighter.id)) {
+        event.effects ??= [];
+
+        event.effects.push({
+          type: "status_applied",
+          status,
+          text: `${status.name} applied to ${fighter.name} (${status.duration} turns)`,
+        });
+
+        event.text +=
+          ` | ${status.name} applied to ${fighter.name} ` +
+          `(${status.duration} turns)`;
+
+        continue;
+      }
+
+      // Different recipient: preserve correct attribution.
+      events.push({
+        id: this.nextEventId(),
+        type: "status_applied",
+        actorId: actor.id,
+        targetIds: [fighter.id],
+        power,
+        status,
+        hpBefore: fighter.currentHp,
+        hpAfter: fighter.currentHp,
+        text:
+          `${actor.name} activates [${power.name}] and applies ` +
+          `${status.name} to ${fighter.name} ` +
+          `(${status.duration} turns remaining)!`,
+        side: actor.side,
+        attackerName: actor.name,
+        defenderName: fighter.name,
+        powerName: power.name,
+      });
+    }
+  }
+
 
   // Called after the dice roll.
   startBattle(firstSide: Side) {
@@ -1749,92 +1830,109 @@ export class CombatEngine {
     const poison = fighter.status.find((s) => s.type === "poison" && s.duration > 0);
     const regen = fighter.status.find((s) => s.type === "regen" && s.duration > 0);
 
-    if (burn) {
-      const damage = Math.max(1, Math.round(fighter.maxHp * burn.value));
-      const hpBefore = fighter.currentHp;
+    const activeEffects = [burn, poison, regen].filter(
+      (status): status is StatusEffect => status !== undefined
+    );
+
+    if (activeEffects.length === 0) return;
+
+    const hpBefore = fighter.currentHp;
+
+    let totalDamage = 0;
+    let totalHealing = 0;
+
+    const effects: NonNullable<CombatEvent["effects"]> = [];
+    const descriptions: string[] = [];
+
+    const applyDamageTick = (status: StatusEffect) => {
+      if (!fighter.isAlive) return;
+
+      const damage = Math.max(
+        1,
+        Math.round(fighter.maxHp * status.value)
+      );
+
+      const actualDamage = Math.min(fighter.currentHp, damage);
+
       fighter.currentHp = Math.max(0, fighter.currentHp - damage);
+      totalDamage += actualDamage;
 
       const isKO = fighter.currentHp <= 0;
-      if (isKO) {
-        fighter.isAlive = false;
-        this.state.teamOrders = this.state.teamOrders.filter((order) => order.type !== "protect" || Number(order.id.split("-")[1]) !== fighter.id);
-      }
 
-      const source = this.getFighter(burn.sourceId ?? -1);
-
-      this.pushEvent({
-        type: isKO ? "ko" : "status_tick",
-        actorId: burn.sourceId,
-        targetIds: [fighter.id],
-        damage,
-        hpBefore,
-        hpAfter: fighter.currentHp,
-        status: burn,
-        isKO,
-        attackerName: source?.name ?? burn.name,
-        defenderName: fighter.name,
-        text: isKO
-          ? `${fighter.name} takes ${damage} Burn damage and is knocked out!`
-          : `${fighter.name} takes ${damage} Burn damage! (${fighter.currentHp}/${fighter.maxHp} HP)`,
-        side: source?.side ?? this.getOppositeSide(fighter.side),
+      effects.push({
+        type: "status_tick",
+        status,
+        value: actualDamage,
+        text: `${status.name} deals ${actualDamage} damage`,
       });
-    }
 
-    if (poison && fighter.isAlive) {
-      const damage = Math.max(1, Math.round(fighter.maxHp * poison.value));
-      const hpBefore = fighter.currentHp;
-      fighter.currentHp = Math.max(0, fighter.currentHp - damage);
-
-      const isKO = fighter.currentHp <= 0;
+      descriptions.push(`${status.name}: ${actualDamage} damage`);
 
       if (isKO) {
         fighter.isAlive = false;
+
         this.state.teamOrders = this.state.teamOrders.filter(
-          (order) => order.type !== "protect" || Number(order.id.split("-")[1]) !== fighter.id
+          (order) =>
+            order.type !== "protect" ||
+            Number(order.id.split("-")[1]) !== fighter.id
         );
       }
+    };
 
-      const source = this.getFighter(poison.sourceId ?? -1);
+    // Damage-over-time effects.
+    if (burn) applyDamageTick(burn);
+    if (poison) applyDamageTick(poison);
 
-      this.pushEvent({
-        type: isKO ? "ko" : "status_tick",
-        actorId: poison.sourceId,
-        targetIds: [fighter.id],
-        damage,
-        hpBefore,
-        hpAfter: fighter.currentHp,
-        status: poison,
-        isKO,
-        attackerName: source?.name ?? poison.name,
-        defenderName: fighter.name,
-        text: isKO
-          ? `${fighter.name} takes ${damage} Poison damage and is knocked out!`
-          : `${fighter.name} takes ${damage} Poison damage! (${fighter.currentHp}/${fighter.maxHp} HP)`,
-        side: source?.side ?? this.getOppositeSide(fighter.side),
-      });
-    }
-
+    // Healing-over-time effect.
     if (regen && fighter.isAlive) {
-      const healing = Math.min(Math.round(fighter.maxHp * regen.value), fighter.maxHp - fighter.currentHp);
-      const hpBefore = fighter.currentHp;
+      const healing = Math.min(
+        Math.round(fighter.maxHp * regen.value),
+        fighter.maxHp - fighter.currentHp
+      );
+
       if (healing > 0) {
         fighter.currentHp += healing;
+        totalHealing += healing;
 
-        this.pushEvent({
+        effects.push({
           type: "status_tick",
-          actorId: regen.sourceId,
-          targetIds: [fighter.id],
-          healing,
-          hpBefore,
-          hpAfter: fighter.currentHp,
           status: regen,
-          attackerName: this.getFighter(regen.sourceId ?? -1)?.name ?? regen.name,
-          defenderName: fighter.name,
-          text: `${fighter.name} regenerates ${healing} HP! (${fighter.currentHp}/${fighter.maxHp} HP)`,
-          side: fighter.side,
+          value: healing,
+          text: `${regen.name} restores ${healing} HP`,
         });
+
+        descriptions.push(`${regen.name}: +${healing} HP`);
       }
     }
+
+    if (effects.length === 0) return;
+
+    const isKO = !fighter.isAlive;
+
+    const firstStatus = effects[0].status;
+    const source = this.getFighter(firstStatus?.sourceId ?? -1);
+
+    const event: Omit<CombatEvent, "id"> = {
+      // id: this.nextEventId(),
+      type: isKO ? "ko" : "status_tick",
+      actorId: firstStatus?.sourceId,
+      targetIds: [fighter.id],
+      damage: totalDamage > 0 ? totalDamage : undefined,
+      healing: totalHealing > 0 ? totalHealing : undefined,
+      hpBefore,
+      hpAfter: fighter.currentHp,
+      status: firstStatus,
+      effects,
+      isKO,
+      attackerName: source?.name ?? firstStatus?.name ?? "Status Effects",
+      defenderName: fighter.name,
+      text: isKO
+        ? `${fighter.name} is knocked out by status effects! ${descriptions.join(" | ")}`
+        : `${fighter.name} suffers status effects: ${descriptions.join(" | ")} (${fighter.currentHp}/${fighter.maxHp} HP)`,
+      side: fighter.side,
+    };
+
+    this.pushEvent(event);
   }
 
   private advanceRoundAndTickCooldowns() {
@@ -1868,20 +1966,42 @@ export class CombatEngine {
       }
 
       // Process active damage-over-time and healing effects before expiration.
+      const eventCountBeforeTicks = this.state.events.length;
+
       this.processStatusTicks(fighter);
+
       if (!fighter.isAlive) continue;
 
-      // 2. Tick down status durations and detect expired stuns.
+      // Capture the tick event, if one was created for this fighter.
+      const tickEvent =
+        this.state.events.length > eventCountBeforeTicks
+          ? this.state.events[this.state.events.length - 1]
+          : undefined;
+
+      // 2. Tick down status durations and collect expired statuses.
       const hadActiveStun = fighter.status.some(
         (status) => status.type === "stun" && status.duration > 0
       );
 
+      const expiredStatuses: StatusEffect[] = [];
+
       fighter.status = fighter.status
-        .map((status) =>
-          status.type === "shield" || status.type === "focus"
-            ? status
-            : { ...status, duration: status.duration - 1 }
-        )
+        .map((status) => {
+          if (status.type === "shield" || status.type === "focus") {
+            return status;
+          }
+
+          const updatedStatus = {
+            ...status,
+            duration: status.duration - 1,
+          };
+
+          if (updatedStatus.duration <= 0) {
+            expiredStatuses.push(status);
+          }
+
+          return updatedStatus;
+        })
         .filter((status) => status.duration > 0);
 
       const hasActiveStun = fighter.status.some(
@@ -1889,19 +2009,68 @@ export class CombatEngine {
       );
 
       // When the stun expires, grant one round of stun immunity.
+      let stunImmunity: StatusEffect | undefined;
+
       if (hadActiveStun && !hasActiveStun) {
         fighter.status = fighter.status.filter(
           (status) => status.type !== "stun_immune"
         );
 
-        fighter.status.push({
+        stunImmunity = {
           id: `stun-immune-${fighter.id}-${this.state.round}`,
           type: "stun_immune",
           name: "Stun Immunity",
           duration: 1,
           value: 1,
           sourceId: fighter.id,
+        };
+
+        fighter.status.push(stunImmunity);
+      }
+
+      // Record all removals and newly granted immunity together.
+      const removalEffects: NonNullable<CombatEvent["effects"]> = [
+        ...expiredStatuses.map((status) => ({
+          type: "status_removed" as const,
+          status,
+          text: `${status.name} expired`,
+        })),
+      ];
+
+      if (stunImmunity) {
+        removalEffects.push({
+          type: "status_applied",
+          status: stunImmunity,
+          text: "Stun Immunity granted",
         });
+      }
+
+      if (removalEffects.length > 0) {
+        const removalText = removalEffects
+          .map((effect) => effect.text)
+          .join(" | ");
+
+        if (tickEvent) {
+          // Attach expiration information to this fighter's existing tick event.
+          tickEvent.effects ??= [];
+          tickEvent.effects.push(...removalEffects);
+          tickEvent.text += ` | ${removalText}`;
+        } else {
+          // No tick occurred, so create one consolidated expiration event.
+          this.pushEvent({
+            type: "status_tick",
+            actorId: fighter.id,
+            targetIds: [fighter.id],
+            status: expiredStatuses[0] ?? stunImmunity,
+            effects: removalEffects,
+            hpBefore: fighter.currentHp,
+            hpAfter: fighter.currentHp,
+            attackerName: fighter.name,
+            defenderName: fighter.name,
+            text: `${fighter.name}: ${removalText}.`,
+            side: fighter.side,
+          });
+        }
       }
 
       // 3. Regenerate Energy each round

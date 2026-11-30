@@ -29,7 +29,7 @@ export type GroupedItems = {
     highlightItem?: boolean;
 };
 
-export function groupItemsByCharacter(
+function groupItemsByCharacter(
     entities: CharacterWithJoinTeamUniversePowerEnemies[],
     itemsForEntity: (e: CharacterWithJoinTeamUniversePowerEnemies) => string[],
     property = "",
@@ -124,7 +124,7 @@ export type GroupedBadges = {
     }[];
 };
 
-export function groupBadgesByCharacter(
+function groupBadgesByCharacter(
     entities: CharacterWithJoinTeamUniversePowerEnemies[],
     metaForEntity: (e: CharacterWithJoinTeamUniversePowerEnemies) => BadgeMeta | null,
     sharedThreshold = 2

@@ -32,7 +32,6 @@ export type CombatContextValue = {
     onSelectTarget: (id: number) => void;
     onDeselectActor: () => void;
     onTargetModeChange: (mode: TargetMode | null) => void;
-
 };
 
 const CombatContext = createContext<CombatContextValue | null>(null);

@@ -6,14 +6,12 @@ import { RowScoreComparer } from "@/components/matchup/rows/RowScoreComparer";
 import { RowGroupedPills } from "@/components/matchup/rows/RowGroupedPills";
 import { RowGroupedBadges } from "@/components/matchup/rows/RowGroupedBadges";
 import { CharacterWithJoinTeamUniversePowerEnemies } from "@/types";
-import { useEffect, useMemo, useState } from "react";
-import { MatchPredictionOverlay } from "./overview/MatchPredictionOverlay";
+import { useMemo, useState } from "react";
 import { cn } from "@/lib/utils";
-import { StatsRadar } from "./stats/StatRadar";
 import { ChartArea, List, Swords, Zap, LucideIcon, BookText, Calculator } from "lucide-react";
 import MatchVerdict from "./overview/MatchVerdict";
 import { TeamProfileSlot } from "./overview/TeamProfileSlot";
-import { avgTeamPowerstats, groupAlignments, groupClasses, groupEnemies, groupGenders, groupPowers, groupPublishers, groupRaces, groupTeams, groupTiers, groupWeaknesses, hasNemesisLink, radarData, radarDataFromStats, TeamAggregate } from "@/lib/matchup";
+import { avgTeamPowerstats, groupAlignments, groupClasses, groupEnemies, groupGenders, groupPowers, groupPublishers, groupRaces, groupTeams, groupTiers, groupWeaknesses, hasNemesisLink, TeamAggregate } from "@/lib/matchup";
 import { PowerFormulaTab } from "./calculations/PowerFormulaTab";
 import { RivalryMatrixCard } from "./overview/RivalryMatrixCard";
 import { CombatArena } from "./combatArena/CombatArena";
@@ -42,17 +40,7 @@ type CharacterComparatorViewProps = {
 }
 
 export default function CharacterComparatorView({ mode, teamA, teamB, entitiesA, entitiesB, entityAName, entityBName, idsA, idsB }: CharacterComparatorViewProps) {
-    // const [showPredictionOverlay, setShowPredictionOverlay] = useState<boolean>(true);
     const [activeTab, setActiveTab] = useState<CompareTab>("combat");
-
-    // Create a composite key that changes whenever IDs, team lists, or modes change
-    // const matchKey = `${mode}-${idsA}-${idsB}`;
-
-    // Reset prediction overlay and tab to 'overview' every time the match context changes
-    /* useEffect(() => {
-        setShowPredictionOverlay(true);
-        setActiveTab("overview");
-    }, [matchKey]); */
 
     // Determine actual winner based on overall scores calculated by your backend/lib
     const actualWinner = useMemo(() => {
@@ -98,8 +86,6 @@ export default function CharacterComparatorView({ mode, teamA, teamB, entitiesA,
         { label: "Primary Enemies", functionGroup: groupEnemies, BadgeComponent: RowGroupedPills },
     ]
 
-    const hasBothSides = entitiesA.length > 0 && entitiesB.length > 0;
-
     // return (
     //     <CombatArena
     //         teamAChars={entitiesA}
@@ -115,17 +101,6 @@ export default function CharacterComparatorView({ mode, teamA, teamB, entitiesA,
     return (
         <>
             <div className="relative w-full max-w-5xl">
-                {/* {(hasBothSides && showPredictionOverlay) && (
-                    <MatchPredictionOverlay
-                        entityAName={entityAName}
-                        entityBName={entityBName}
-                        entitiesA={entitiesA}
-                        entitiesB={entitiesB}
-                        actualWinner={actualWinner}
-                        onReveal={() => setShowPredictionOverlay(false)}
-                    />
-                )} */}
-                {/* ${hasBothSides && showPredictionOverlay ? "filter blur-md pointer-events-none select-none opacity-50 overflow-hidden" : "opacity-100 max-h-none"} */}
                 <div className={`transition-all duration-500 max-h-none`}>
                     {/* Tab bar */}
                     <div className="flex gap-1 mb-4 border-b border-muted-foreground/20">
