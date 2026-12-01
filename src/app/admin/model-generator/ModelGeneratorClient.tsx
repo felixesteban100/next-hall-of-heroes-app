@@ -52,6 +52,10 @@ export function ModelGeneratorClient({
     const [hydrated, setHydrated] = useState(false);
 
     useEffect(() => {
+        setSelected([]);
+    }, [characters]);
+
+    useEffect(() => {
         try {
             const saved = window.localStorage.getItem(STORAGE_KEY);
             if (saved) {
@@ -204,7 +208,7 @@ export function ModelGeneratorClient({
                                 />
                                 Select all {characters.length} on this page
                             </label>
-                            <span className="text-xs text-muted-foreground">{selected.length} selected across pages</span>
+                            <span className="text-xs text-muted-foreground">{selected.length} selected on this page</span>
                         </div>
 
                         <div className="grid gap-2 sm:grid-cols-2">
