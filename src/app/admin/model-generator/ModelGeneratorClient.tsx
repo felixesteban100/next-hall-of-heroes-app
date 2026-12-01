@@ -506,7 +506,8 @@ export function ModelGeneratorClient({
                                                 </div>
                                                 {generation?.stage === "ready" && generation.modelTaskId ? (
                                                     <a
-                                                        href={`/api/admin/model-generator/download/${encodeURIComponent(generation.modelTaskId)}?name=${encodeURIComponent(character.slug || character.name)}`}
+                                                        href={`/api/admin/model-generator/download/${encodeURIComponent(generation.modelTaskId)}`}
+                                                        download={`${character.slug || character.name}.glb`}
                                                         className="inline-flex h-8 items-center gap-1.5 rounded-md border px-2.5 text-xs font-medium hover:bg-background"
                                                     >
                                                         <Download className="size-3.5" /> Download GLB
@@ -547,7 +548,7 @@ export function ModelGeneratorClient({
             <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-4 text-sm">
                 <p className="font-medium">Prototype safety note</p>
                 <p className="mt-1 text-muted-foreground">
-                    Generation uses Meshy API credits: currently about 18 credits per character (3 for reference-image preparation + 15 for textured Smart Topology), or about 180 credits for 10 characters. Generated GLBs are downloaded to your computer; this pilot does not upload files to cloud storage or change character records in MongoDB. Failed characters can be retried.
+                    Generation uses Meshy API credits: currently about 18 credits per character (3 for reference-image preparation + 15 for textured Smart Topology), or about 180 credits for 10 characters. Download each GLB promptly: Meshy deletes API-generated assets after 3 days. Files download to your computer; this pilot does not upload files to cloud storage or change character records in MongoDB. Failed characters can be retried.
                 </p>
             </div>
         </div>
