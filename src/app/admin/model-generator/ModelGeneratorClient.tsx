@@ -163,55 +163,72 @@ export function ModelGeneratorClient({
         setRunningBatchId(batchId);
         try {
             for (const character of batch.characters) {
-                if (batch.generations?.[character.id]?.stage === "ready") continue;
+                const previous = batch.generations?.[character.id];
+                if (previous?.stage === "ready") continue;
 
-                updateGeneration(batchId, character.id, { stage: "preparing", progress: 0 });
                 try {
-                    const imageTask = await requestJson<{ taskId: string }>(
-                        "/api/admin/model-generator/image-task",
-                        {
-                            method: "POST",
-                            headers: { "Content-Type": "application/json" },
-                            body: JSON.stringify({ characterId: character.id }),
+                    let imageTaskId = previous?.stage === "image_processing" || previous?.stage === "model_processing"
+                        ? previous.imageTaskId
+                        : undefined;
+                    let modelTaskId = previous?.stage === "model_processing"
+                        ? previous.modelTaskId
+                        : undefined;
+
+                    if (modelTaskId) {
+                        await waitForTask(
+                            `/api/admin/model-generator/model-task/${encodeURIComponent(modelTaskId)}`,
+                            90
+                        );
+                    } else {
+                        if (!imageTaskId) {
+                            updateGeneration(batchId, character.id, { stage: "preparing", progress: 0 });
+                            const imageTask = await requestJson<{ taskId: string }>(
+                                "/api/admin/model-generator/image-task",
+                                {
+                                    method: "POST",
+                                    headers: { "Content-Type": "application/json" },
+                                    body: JSON.stringify({ characterId: character.id }),
+                                }
+                            );
+                            imageTaskId = imageTask.taskId;
+                            updateGeneration(batchId, character.id, {
+                                stage: "image_processing",
+                                imageTaskId,
+                                progress: 0,
+                            });
                         }
-                    );
 
-                    updateGeneration(batchId, character.id, {
-                        stage: "image_processing",
-                        imageTaskId: imageTask.taskId,
-                        progress: 0,
-                    });
+                        await waitForTask(
+                            `/api/admin/model-generator/image-task/${encodeURIComponent(imageTaskId)}`,
+                            60
+                        );
 
-                    await waitForTask(
-                        `/api/admin/model-generator/image-task/${encodeURIComponent(imageTask.taskId)}`,
-                        60
-                    );
+                        const modelTask = await requestJson<{ taskId: string }>(
+                            "/api/admin/model-generator/model-task",
+                            {
+                                method: "POST",
+                                headers: { "Content-Type": "application/json" },
+                                body: JSON.stringify({ imageTaskId }),
+                            }
+                        );
+                        modelTaskId = modelTask.taskId;
+                        updateGeneration(batchId, character.id, {
+                            stage: "model_processing",
+                            imageTaskId,
+                            modelTaskId,
+                            progress: 0,
+                        });
 
-                    const modelTask = await requestJson<{ taskId: string }>(
-                        "/api/admin/model-generator/model-task",
-                        {
-                            method: "POST",
-                            headers: { "Content-Type": "application/json" },
-                            body: JSON.stringify({ imageTaskId: imageTask.taskId }),
-                        }
-                    );
-
-                    updateGeneration(batchId, character.id, {
-                        stage: "model_processing",
-                        imageTaskId: imageTask.taskId,
-                        modelTaskId: modelTask.taskId,
-                        progress: 0,
-                    });
-
-                    await waitForTask(
-                        `/api/admin/model-generator/model-task/${encodeURIComponent(modelTask.taskId)}`,
-                        90
-                    );
+                        await waitForTask(
+                            `/api/admin/model-generator/model-task/${encodeURIComponent(modelTaskId)}`,
+                            90
+                        );
+                    }
 
                     updateGeneration(batchId, character.id, {
                         stage: "ready",
-                        imageTaskId: imageTask.taskId,
-                        modelTaskId: modelTask.taskId,
+                        imageTaskId,
+                        modelTaskId,
                         progress: 100,
                     });
                 } catch (error) {
