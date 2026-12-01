@@ -143,7 +143,7 @@ function ParamLoadingInner({ children }: { children: ReactNode }) {
 
 export function ParamLoadingProvider({ children }: { children: ReactNode }) {
     return (
-        <Suspense fallback={<>{children}</>}>
+        <Suspense fallback={<div className="min-h-screen bg-background" />}>
             <ParamLoadingInner>{children}</ParamLoadingInner>
         </Suspense>
     );
