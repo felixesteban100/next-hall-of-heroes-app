@@ -8,7 +8,6 @@ import {
 } from "@/db/mongodb";
 import type { Character, Power } from "@/types";
 
-export const runtime = "nodejs";
 
 function hasValidApiKey(request: Request): boolean {
   const expected = process.env.GAME_API_KEY;
