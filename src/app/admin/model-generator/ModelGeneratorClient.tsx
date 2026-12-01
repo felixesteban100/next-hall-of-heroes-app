@@ -156,6 +156,97 @@ export function ModelGeneratorClient({
         throw new Error("Generation is taking longer than expected. Retry this character.");
     }
 
+    async function generateCharacter(
+        batchId: string,
+        character: CharacterOption,
+        previous?: GenerationRecord
+    ) {
+        try {
+            let imageTaskId = previous?.stage === "image_processing" || previous?.stage === "model_processing"
+                ? previous.imageTaskId
+                : undefined;
+            let modelTaskId = previous?.stage === "model_processing"
+                ? previous.modelTaskId
+                : undefined;
+
+            if (modelTaskId) {
+                await waitForTask(
+                    `/api/admin/model-generator/model-task/${encodeURIComponent(modelTaskId)}`,
+                    90
+                );
+            } else {
+                if (!imageTaskId) {
+                    updateGeneration(batchId, character.id, { stage: "preparing", progress: 0 });
+                    const imageTask = await requestJson<{ taskId: string }>(
+                        "/api/admin/model-generator/image-task",
+                        {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({ characterId: character.id }),
+                        }
+                    );
+                    imageTaskId = imageTask.taskId;
+                    updateGeneration(batchId, character.id, {
+                        stage: "image_processing",
+                        imageTaskId,
+                        progress: 0,
+                    });
+                }
+
+                await waitForTask(
+                    `/api/admin/model-generator/image-task/${encodeURIComponent(imageTaskId)}`,
+                    60
+                );
+
+                const modelTask = await requestJson<{ taskId: string }>(
+                    "/api/admin/model-generator/model-task",
+                    {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ imageTaskId }),
+                    }
+                );
+                modelTaskId = modelTask.taskId;
+                updateGeneration(batchId, character.id, {
+                    stage: "model_processing",
+                    imageTaskId,
+                    modelTaskId,
+                    progress: 0,
+                });
+
+                await waitForTask(
+                    `/api/admin/model-generator/model-task/${encodeURIComponent(modelTaskId)}`,
+                    90
+                );
+            }
+
+            updateGeneration(batchId, character.id, {
+                stage: "ready",
+                imageTaskId,
+                modelTaskId,
+                progress: 100,
+            });
+        } catch (error) {
+            updateGeneration(batchId, character.id, {
+                stage: "failed",
+                error: error instanceof Error ? error.message : "Generation failed.",
+            });
+        }
+    }
+
+    async function startSingleCharacterGeneration(batchId: string, characterId: number) {
+        const batch = batches.find((item) => item.id === batchId);
+        const character = batch?.characters.find((item) => item.id === characterId);
+        if (!batch || !character || runningBatchId || batch.generations?.[characterId]?.stage === "ready") return;
+
+        setRunningBatchId(batchId);
+        try {
+            await generateCharacter(batchId, character, batch.generations?.[characterId]);
+        } finally {
+            setRunningBatchId(null);
+        }
+    }
+
     async function startBatchGeneration(batchId: string) {
         const batch = batches.find((item) => item.id === batchId);
         if (!batch || runningBatchId) return;
@@ -165,78 +256,7 @@ export function ModelGeneratorClient({
             for (const character of batch.characters) {
                 const previous = batch.generations?.[character.id];
                 if (previous?.stage === "ready") continue;
-
-                try {
-                    let imageTaskId = previous?.stage === "image_processing" || previous?.stage === "model_processing"
-                        ? previous.imageTaskId
-                        : undefined;
-                    let modelTaskId = previous?.stage === "model_processing"
-                        ? previous.modelTaskId
-                        : undefined;
-
-                    if (modelTaskId) {
-                        await waitForTask(
-                            `/api/admin/model-generator/model-task/${encodeURIComponent(modelTaskId)}`,
-                            90
-                        );
-                    } else {
-                        if (!imageTaskId) {
-                            updateGeneration(batchId, character.id, { stage: "preparing", progress: 0 });
-                            const imageTask = await requestJson<{ taskId: string }>(
-                                "/api/admin/model-generator/image-task",
-                                {
-                                    method: "POST",
-                                    headers: { "Content-Type": "application/json" },
-                                    body: JSON.stringify({ characterId: character.id }),
-                                }
-                            );
-                            imageTaskId = imageTask.taskId;
-                            updateGeneration(batchId, character.id, {
-                                stage: "image_processing",
-                                imageTaskId,
-                                progress: 0,
-                            });
-                        }
-
-                        await waitForTask(
-                            `/api/admin/model-generator/image-task/${encodeURIComponent(imageTaskId)}`,
-                            60
-                        );
-
-                        const modelTask = await requestJson<{ taskId: string }>(
-                            "/api/admin/model-generator/model-task",
-                            {
-                                method: "POST",
-                                headers: { "Content-Type": "application/json" },
-                                body: JSON.stringify({ imageTaskId }),
-                            }
-                        );
-                        modelTaskId = modelTask.taskId;
-                        updateGeneration(batchId, character.id, {
-                            stage: "model_processing",
-                            imageTaskId,
-                            modelTaskId,
-                            progress: 0,
-                        });
-
-                        await waitForTask(
-                            `/api/admin/model-generator/model-task/${encodeURIComponent(modelTaskId)}`,
-                            90
-                        );
-                    }
-
-                    updateGeneration(batchId, character.id, {
-                        stage: "ready",
-                        imageTaskId,
-                        modelTaskId,
-                        progress: 100,
-                    });
-                } catch (error) {
-                    updateGeneration(batchId, character.id, {
-                        stage: "failed",
-                        error: error instanceof Error ? error.message : "Generation failed.",
-                    });
-                }
+                await generateCharacter(batchId, character, previous);
             }
         } finally {
             setRunningBatchId(null);
@@ -491,11 +511,24 @@ export function ModelGeneratorClient({
                                                     >
                                                         <Download className="size-3.5" /> Download GLB
                                                     </a>
-                                                ) : generation?.stage === "failed" ? (
-                                                    <Badge variant="destructive">Failed · retry batch</Badge>
-                                                ) : generation && generation.stage !== "ready" ? (
-                                                    <Badge variant="secondary">{generation.stage.replace("_", " ")}</Badge>
-                                                ) : null}
+                                                ) : (
+                                                    <div className="flex items-center gap-2">
+                                                        {generation?.stage === "failed" && (
+                                                            <Badge variant="destructive">Failed</Badge>
+                                                        )}
+                                                        {generation && generation.stage !== "failed" && (
+                                                            <Badge variant="secondary">{generation.stage.replace("_", " ")}</Badge>
+                                                        )}
+                                                        <Button
+                                                            size="sm"
+                                                            variant="outline"
+                                                            disabled={runningBatchId !== null}
+                                                            onClick={() => startSingleCharacterGeneration(batch.id, character.id)}
+                                                        >
+                                                            {generation?.stage === "failed" ? "Retry" : "Generate"}
+                                                        </Button>
+                                                    </div>
+                                                )}
                                             </div>
                                         );
                                     })}
