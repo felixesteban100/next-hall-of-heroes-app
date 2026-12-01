@@ -57,6 +57,8 @@ export type Character = {
     character_type: string; // anime, cartoon, comic, game, movie, novel, real, tv
     imageFocus: string;
     overall: number;
+    /** Optional GLB model path served by the game frontend. */
+    modelUrl?: string;
 }
 
 export type Universe = {
