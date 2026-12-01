@@ -3,8 +3,13 @@ import { NextResponse } from "next/server";
 import smartcrop from "smartcrop-sharp";
 import sharp from "sharp";
 import { collectionCharacters } from "@/db/mongodb";
+import { isAdminAuthenticated } from "@/lib/admin-auth";
 
 export async function GET() {
+    if (!(await isAdminAuthenticated())) {
+        return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
+    }
+
     try {
         const characters = await collectionCharacters.find({ imageFocus: { $exists: false } })/* .limit(10) */.toArray();
         let processedCount = 0;
