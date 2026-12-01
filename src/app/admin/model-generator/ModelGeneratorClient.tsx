@@ -547,7 +547,7 @@ export function ModelGeneratorClient({
             <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-4 text-sm">
                 <p className="font-medium">Prototype safety note</p>
                 <p className="mt-1 text-muted-foreground">
-                    Generation uses Meshy API credits. Generated GLBs are downloaded to your computer; this pilot does not upload files to cloud storage or change character records in MongoDB. Failed characters can be retried by running the batch again.
+                    Generation uses Meshy API credits: currently about 18 credits per character (3 for reference-image preparation + 15 for textured Smart Topology), or about 180 credits for 10 characters. Generated GLBs are downloaded to your computer; this pilot does not upload files to cloud storage or change character records in MongoDB. Failed characters can be retried.
                 </p>
             </div>
         </div>
