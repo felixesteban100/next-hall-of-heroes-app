@@ -31,15 +31,15 @@ export default async function ModelGeneratorPage({ searchParams }: { searchParam
         filter.name = expression;
     }
     if (status === "missing") {
-        filter.$or = [{ modelUrl: { $exists: false } }, { modelUrl: "" }, { modelUrl: null }];
+        filter.$or = [{ modelUrl: { $exists: false } }, { modelUrl: "" }];
     } else if (status === "assigned") {
-        filter.modelUrl = { $exists: true, $nin: ["", null] };
+        filter.modelUrl = { $exists: true, $nin: [""] };
     }
 
     const [total, totalCharacters, assignedCharacters] = await Promise.all([
         collectionCharacters.countDocuments(filter),
         collectionCharacters.countDocuments({}),
-        collectionCharacters.countDocuments({ modelUrl: { $exists: true, $nin: ["", null] } }),
+        collectionCharacters.countDocuments({ modelUrl: { $exists: true, $nin: [""] } }),
     ]);
 
     const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
