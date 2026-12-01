@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { Check, ChevronLeft, ChevronRight, ClipboardList, Layers3, Plus, Search, Trash2, Users } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, ClipboardList, Download, Layers3, LoaderCircle, Plus, Search, Trash2, Users, WandSparkles } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -17,10 +17,19 @@ type CharacterOption = {
     modelUrl?: string;
 };
 
+type GenerationRecord = {
+    stage: "preparing" | "image_processing" | "model_processing" | "ready" | "failed";
+    imageTaskId?: string;
+    modelTaskId?: string;
+    progress?: number;
+    error?: string;
+};
+
 type DraftBatch = {
     id: string;
     createdAt: string;
     characters: CharacterOption[];
+    generations?: Record<number, GenerationRecord>;
 };
 
 type Props = {
@@ -50,6 +59,7 @@ export function ModelGeneratorClient({
     const [batchSize, setBatchSize] = useState<10 | 20>(10);
     const [batches, setBatches] = useState<DraftBatch[]>([]);
     const [hydrated, setHydrated] = useState(false);
+    const [runningBatchId, setRunningBatchId] = useState<string | null>(null);
 
     useEffect(() => {
         setSelected([]);
@@ -116,6 +126,106 @@ export function ModelGeneratorClient({
         setBatches((current) => current.filter((batch) => batch.id !== batchId));
     }
 
+    function updateGeneration(batchId: string, characterId: number, generation: GenerationRecord) {
+        setBatches((current) => current.map((batch) => batch.id === batchId
+            ? { ...batch, generations: { ...batch.generations, [characterId]: generation } }
+            : batch));
+    }
+
+    async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
+        const response = await fetch(url, { ...init, credentials: "same-origin" });
+        const payload = await response.json().catch(() => ({})) as T & { error?: string };
+        if (!response.ok) throw new Error(payload.error || `Request failed (${response.status}).`);
+        return payload;
+    }
+
+    async function waitForTask(url: string, maxAttempts: number) {
+        for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
+            const task = await requestJson<{
+                status: string;
+                progress: number;
+                taskError?: string | null;
+            }>(url);
+
+            if (task.status === "SUCCEEDED") return task;
+            if (task.status === "FAILED" || task.status === "CANCELED") {
+                throw new Error(task.taskError || `Meshy task ${task.status.toLowerCase()}.`);
+            }
+            await new Promise((resolve) => window.setTimeout(resolve, 5000));
+        }
+        throw new Error("Generation is taking longer than expected. Retry this character.");
+    }
+
+    async function startBatchGeneration(batchId: string) {
+        const batch = batches.find((item) => item.id === batchId);
+        if (!batch || runningBatchId) return;
+
+        setRunningBatchId(batchId);
+        try {
+            for (const character of batch.characters) {
+                if (batch.generations?.[character.id]?.stage === "ready") continue;
+
+                updateGeneration(batchId, character.id, { stage: "preparing", progress: 0 });
+                try {
+                    const imageTask = await requestJson<{ taskId: string }>(
+                        "/api/admin/model-generator/image-task",
+                        {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({ characterId: character.id }),
+                        }
+                    );
+
+                    updateGeneration(batchId, character.id, {
+                        stage: "image_processing",
+                        imageTaskId: imageTask.taskId,
+                        progress: 0,
+                    });
+
+                    await waitForTask(
+                        `/api/admin/model-generator/image-task/${encodeURIComponent(imageTask.taskId)}`,
+                        60
+                    );
+
+                    const modelTask = await requestJson<{ taskId: string }>(
+                        "/api/admin/model-generator/model-task",
+                        {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({ imageTaskId: imageTask.taskId }),
+                        }
+                    );
+
+                    updateGeneration(batchId, character.id, {
+                        stage: "model_processing",
+                        imageTaskId: imageTask.taskId,
+                        modelTaskId: modelTask.taskId,
+                        progress: 0,
+                    });
+
+                    await waitForTask(
+                        `/api/admin/model-generator/model-task/${encodeURIComponent(modelTask.taskId)}`,
+                        90
+                    );
+
+                    updateGeneration(batchId, character.id, {
+                        stage: "ready",
+                        imageTaskId: imageTask.taskId,
+                        modelTaskId: modelTask.taskId,
+                        progress: 100,
+                    });
+                } catch (error) {
+                    updateGeneration(batchId, character.id, {
+                        stage: "failed",
+                        error: error instanceof Error ? error.message : "Generation failed.",
+                    });
+                }
+            }
+        } finally {
+            setRunningBatchId(null);
+        }
+    }
+
     const selectedAvailableCount = selectedOnPage.filter((character) => !queuedIds.has(character.id)).length;
 
     return (
@@ -129,8 +239,7 @@ export function ModelGeneratorClient({
                     <div>
                         <h1 className="text-3xl font-semibold tracking-tight">Character Model Generator</h1>
                         <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-                            Prepare character batches for the unified cartoon 3D model pipeline.
-                            Generation and database updates are intentionally not enabled yet.
+                            Prepare character batches, generate unified cartoon-style reference images and GLB models with Meshy, then download approved files to your computer.
                         </p>
                     </div>
                     <Badge variant="outline" className="h-6">Phase 1 · Batch preparation</Badge>
@@ -328,10 +437,51 @@ export function ModelGeneratorClient({
                                         <Trash2 className="size-4" />
                                     </Button>
                                 </div>
-                                <div className="mt-3 flex flex-wrap gap-1.5">
-                                    {batch.characters.map((character) => (
-                                        <Badge key={character.id} variant="secondary">{character.name}</Badge>
-                                    ))}
+                                <div className="mt-3 flex flex-wrap gap-2">
+                                    <Button
+                                        size="sm"
+                                        onClick={() => startBatchGeneration(batch.id)}
+                                        disabled={runningBatchId !== null || batch.characters.every((character) => batch.generations?.[character.id]?.stage === "ready")}
+                                    >
+                                        {runningBatchId === batch.id
+                                            ? <><LoaderCircle className="size-4 animate-spin" /> Generating batch…</>
+                                            : <><WandSparkles className="size-4" /> Generate with Meshy</>}
+                                    </Button>
+                                    {batch.characters.every((character) => batch.generations?.[character.id]?.stage === "ready") && (
+                                        <Badge variant="secondary">All models ready</Badge>
+                                    )}
+                                </div>
+                                <div className="mt-3 space-y-2">
+                                    {batch.characters.map((character) => {
+                                        const generation = batch.generations?.[character.id];
+                                        return (
+                                            <div key={character.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-muted/40 px-3 py-2">
+                                                <div className="min-w-0">
+                                                    <p className="truncate text-xs font-medium">{character.name}</p>
+                                                    <p className="text-xs text-muted-foreground">
+                                                        {!generation ? "Waiting to generate" :
+                                                            generation.stage === "preparing" ? "Preparing reference image…" :
+                                                            generation.stage === "image_processing" ? "Creating cartoon reference image…" :
+                                                            generation.stage === "model_processing" ? "Generating 3D model…" :
+                                                            generation.stage === "ready" ? "GLB ready to download" :
+                                                            generation.error || "Generation failed"}
+                                                    </p>
+                                                </div>
+                                                {generation?.stage === "ready" && generation.modelTaskId ? (
+                                                    <a
+                                                        href={`/api/admin/model-generator/download/${encodeURIComponent(generation.modelTaskId)}?name=${encodeURIComponent(character.slug || character.name)}`}
+                                                        className="inline-flex h-8 items-center gap-1.5 rounded-md border px-2.5 text-xs font-medium hover:bg-background"
+                                                    >
+                                                        <Download className="size-3.5" /> Download GLB
+                                                    </a>
+                                                ) : generation?.stage === "failed" ? (
+                                                    <Badge variant="destructive">Failed · retry batch</Badge>
+                                                ) : generation && generation.stage !== "ready" ? (
+                                                    <Badge variant="secondary">{generation.stage.replace("_", " ")}</Badge>
+                                                ) : null}
+                                            </div>
+                                        );
+                                    })}
                                 </div>
                             </div>
                         ))}
@@ -347,8 +497,7 @@ export function ModelGeneratorClient({
             <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-4 text-sm">
                 <p className="font-medium">Prototype safety note</p>
                 <p className="mt-1 text-muted-foreground">
-                    This first milestone only reads public character records and stores draft selections in your browser.
-                    Generation, file uploads, and database writes will be added behind server-side admin protection.
+                    Generation uses Meshy API credits. Generated GLBs are downloaded to your computer; this pilot does not upload files to cloud storage or change character records in MongoDB. Failed characters can be retried by running the batch again.
                 </p>
             </div>
         </div>
