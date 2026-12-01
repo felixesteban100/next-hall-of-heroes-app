@@ -6,7 +6,7 @@ export const runtime = "nodejs";
 
 type RouteContext = { params: Promise<{ taskId: string }> };
 
-export async function GET(request: Request, { params }: RouteContext) {
+export async function GET(_request: Request, { params }: RouteContext) {
     if (!(await isAdminAuthenticated())) {
         return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
@@ -27,24 +27,11 @@ export async function GET(request: Request, { params }: RouteContext) {
             return NextResponse.json({ error: "Meshy returned an unexpected download host." }, { status: 502 });
         }
 
-        const asset = await fetch(modelUrl, { cache: "no-store" });
-        if (!asset.ok || !asset.body) {
-            return NextResponse.json({ error: "Could not retrieve the generated GLB from Meshy." }, { status: 502 });
-        }
-
-        const requestedName = new URL(request.url).searchParams.get("name") ?? "character-model";
-        const safeName = requestedName
-            .replace(/\.glb$/i, "")
-            .replace(/[^a-zA-Z0-9_-]+/g, "-")
-            .replace(/^-+|-+$/g, "")
-            .slice(0, 80) || "character-model";
-
-        return new Response(asset.body, {
-            headers: {
-                "Content-Type": "model/gltf-binary",
-                "Content-Disposition": `attachment; filename="${safeName}.glb"`,
-                "Cache-Control": "private, no-store",
-            },
+        // Redirect the browser to Meshy's temporary asset URL. This avoids proxying
+        // potentially large GLB files through the app's serverless function.
+        return NextResponse.redirect(modelUrl, {
+            status: 302,
+            headers: { "Cache-Control": "private, no-store" },
         });
     } catch (error) {
         const message = getMeshyErrorMessage(error);
