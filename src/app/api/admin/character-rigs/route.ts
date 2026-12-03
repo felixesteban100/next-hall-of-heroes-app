@@ -57,7 +57,7 @@ export async function PATCH(request: NextRequest) {
         const modelConfig: CharacterModelConfig = {
             bodyType: bodyType as CharacterModelConfig["bodyType"],
             bodySize: bodySize as CharacterModelConfig["bodySize"],
-            ...(Object.keys(proportions).length ? { proportions } : {}),
+            ...(Object.keys(proportions).length ? { proportions: proportions as CharacterModelConfig["proportions"] } : {}),
         };
         const result = await collectionCharacters.updateOne(
             { id: body.characterId, $or: [{ modelUrl: { $exists: false } }, { modelUrl: "" }] },
