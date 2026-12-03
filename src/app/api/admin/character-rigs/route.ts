@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { collectionCharacters } from "@/db/mongodb";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
+import type { CharacterModelConfig } from "@/types";
 
 export async function PATCH(request: NextRequest) {
     if (!(await isAdminAuthenticated())) {
@@ -35,7 +36,10 @@ export async function PATCH(request: NextRequest) {
             return NextResponse.json({ error: "Choose a valid base rig and body size." }, { status: 400 });
         }
 
-        const modelConfig = { bodyType, bodySize };
+        const modelConfig: CharacterModelConfig = {
+            bodyType: bodyType as CharacterModelConfig["bodyType"],
+            bodySize: bodySize as CharacterModelConfig["bodySize"],
+        };
         const result = await collectionCharacters.updateOne(
             { id: body.characterId, $or: [{ modelUrl: { $exists: false } }, { modelUrl: "" }] },
             { $set: { modelConfig } }
