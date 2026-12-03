@@ -13,6 +13,10 @@ type Proportions = {
     torsoWidth: number;
     shoulderWidth: number;
     hipWidth: number;
+    upperArmWidth: number;
+    forearmWidth: number;
+    thighWidth: number;
+    lowerLegWidth: number;
     armLength: number;
     legLength: number;
     headSize: number;
@@ -39,7 +43,8 @@ type Draft = { bodyType: string; bodySize: string; proportions: Proportions };
 
 const DEFAULT_PROPORTIONS: Proportions = {
     overallBodyWidth: 1, stature: 1, torsoWidth: 1, shoulderWidth: 1, hipWidth: 1,
-    armLength: 1, legLength: 1, headSize: 1, neckWidth: 1, handSize: 1, footSize: 1,
+    upperArmWidth: 1, forearmWidth: 1, thighWidth: 1, lowerLegWidth: 1,
+    armLength: 1 legLength: 1, headSize: 1, neckWidth: 1, handSize: 1, footSize: 1,
 };
 const BODY_SIZE_PRESETS: Record<RigConfig["bodySize"], Proportions> = {
     tiny: { ...DEFAULT_PROPORTIONS, stature: 0.72, torsoWidth: 0.82, shoulderWidth: 0.82, hipWidth: 0.84, armLength: 0.88, legLength: 0.84 },
@@ -53,6 +58,10 @@ const PROPORTION_CONTROLS: { key: keyof Proportions; label: string }[] = [
     { key: "torsoWidth", label: "Torso width" },
     { key: "shoulderWidth", label: "Shoulder width" },
     { key: "hipWidth", label: "Hip width" },
+    { key: "upperArmWidth", label: "Upper-arm width" },
+    { key: "forearmWidth", label: "Forearm width" },
+    { key: "thighWidth", label: "Thigh width" },
+    { key: "lowerLegWidth", label: "Lower-leg width" },
     { key: "armLength", label: "Arm length" },
     { key: "legLength", label: "Leg length" },
     { key: "headSize", label: "Head size" },
