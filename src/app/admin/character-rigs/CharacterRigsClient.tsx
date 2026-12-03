@@ -40,6 +40,12 @@ const DEFAULT_PROPORTIONS: Proportions = {
     stature: 1, torsoWidth: 1, shoulderWidth: 1, hipWidth: 1,
     armLength: 1, legLength: 1, headSize: 1, neckWidth: 1, handSize: 1, footSize: 1,
 };
+const BODY_SIZE_PRESETS: Record<RigConfig["bodySize"], Proportions> = {
+    tiny: { ...DEFAULT_PROPORTIONS, stature: 0.72, torsoWidth: 0.82, shoulderWidth: 0.82, hipWidth: 0.84, armLength: 0.88, legLength: 0.84 },
+    small: { ...DEFAULT_PROPORTIONS, stature: 0.86, torsoWidth: 0.9, shoulderWidth: 0.9, hipWidth: 0.92, armLength: 0.94, legLength: 0.92 },
+    normal: { ...DEFAULT_PROPORTIONS },
+    large: { ...DEFAULT_PROPORTIONS, stature: 1.25, torsoWidth: 1.14, shoulderWidth: 1.14, hipWidth: 1.12, armLength: 1.1, legLength: 1.12 },
+};
 const PROPORTION_CONTROLS: { key: keyof Proportions; label: string }[] = [
     { key: "stature", label: "Overall stature" },
     { key: "torsoWidth", label: "Torso width" },
@@ -63,7 +69,7 @@ export function CharacterRigsClient({ characters, query }: Props) {
         characters.map((character) => [character.id, {
             bodyType: character.modelConfig?.bodyType ?? inferredBodyType(character.gender),
             bodySize: character.modelConfig?.bodySize ?? "normal",
-            proportions: { ...DEFAULT_PROPORTIONS, ...character.modelConfig?.proportions },
+            proportions: { ...BODY_SIZE_PRESETS[character.modelConfig?.bodySize ?? "normal"], ...character.modelConfig?.proportions },
         }])
     ));
     const [saved, setSaved] = useState<Record<number, string>>({});
@@ -71,7 +77,16 @@ export function CharacterRigsClient({ characters, query }: Props) {
     const [errors, setErrors] = useState<Record<number, string>>({});
 
     function updateDraft(id: number, key: "bodyType" | "bodySize", value: string) {
-        setDrafts((current) => ({ ...current, [id]: { ...current[id], [key]: value } }));
+        setDrafts((current) => ({
+            ...current,
+            [id]: {
+                ...current[id],
+                [key]: value,
+                ...(key === "bodySize" && value in BODY_SIZE_PRESETS
+                    ? { proportions: { ...BODY_SIZE_PRESETS[value as RigConfig["bodySize"]] } }
+                    : {}),
+            },
+        }));
         setSaved((current) => ({ ...current, [id]: "" }));
         setErrors((current) => ({ ...current, [id]: "" }));
     }
