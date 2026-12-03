@@ -11,7 +11,11 @@ export async function PATCH(request: NextRequest) {
     try {
         const body = await request.json() as {
             characterId?: number;
-            modelConfig?: { bodyType?: string; bodySize?: string } | null;
+            modelConfig?: {
+                bodyType?: string;
+                bodySize?: string;
+                proportions?: Record<string, number>;
+            } | null;
         };
 
         if (typeof body.characterId !== "number" || !Number.isInteger(body.characterId) || body.characterId < 1) {
@@ -36,9 +40,24 @@ export async function PATCH(request: NextRequest) {
             return NextResponse.json({ error: "Choose a valid base rig and body size." }, { status: 400 });
         }
 
+        const allowedProportionKeys = [
+            "stature", "torsoWidth", "shoulderWidth", "hipWidth", "armLength", "legLength",
+            "headScale", "neckWidth", "handScale", "footScale",
+        ] as const;
+        const rawProportions = body.modelConfig?.proportions ?? {};
+        const proportions: Record<string, number> = {};
+        for (const [key, value] of Object.entries(rawProportions)) {
+            if (!allowedProportionKeys.includes(key as typeof allowedProportionKeys[number])
+                || typeof value !== "number" || !Number.isFinite(value) || value < 0.5 || value > 1.5) {
+                return NextResponse.json({ error: "Proportions must be valid values between 0.5 and 1.5." }, { status: 400 });
+            }
+            proportions[key] = value;
+        }
+
         const modelConfig: CharacterModelConfig = {
             bodyType: bodyType as CharacterModelConfig["bodyType"],
             bodySize: bodySize as CharacterModelConfig["bodySize"],
+            ...(Object.keys(proportions).length ? { proportions } : {}),
         };
         const result = await collectionCharacters.updateOne(
             { id: body.characterId, $or: [{ modelUrl: { $exists: false } }, { modelUrl: "" }] },
