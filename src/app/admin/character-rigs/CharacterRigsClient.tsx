@@ -8,6 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 
 type Proportions = {
+    overallBodyWidth: number;
     stature: number;
     torsoWidth: number;
     shoulderWidth: number;
@@ -37,7 +38,7 @@ type Props = { characters: RigCharacter[]; query: string };
 type Draft = { bodyType: string; bodySize: string; proportions: Proportions };
 
 const DEFAULT_PROPORTIONS: Proportions = {
-    stature: 1, torsoWidth: 1, shoulderWidth: 1, hipWidth: 1,
+    overallBodyWidth: 1, stature: 1, torsoWidth: 1, shoulderWidth: 1, hipWidth: 1,
     armLength: 1, legLength: 1, headSize: 1, neckWidth: 1, handSize: 1, footSize: 1,
 };
 const BODY_SIZE_PRESETS: Record<RigConfig["bodySize"], Proportions> = {
@@ -47,6 +48,7 @@ const BODY_SIZE_PRESETS: Record<RigConfig["bodySize"], Proportions> = {
     large: { ...DEFAULT_PROPORTIONS, stature: 1.25, torsoWidth: 1.14, shoulderWidth: 1.14, hipWidth: 1.12, armLength: 1.1, legLength: 1.12 },
 };
 const PROPORTION_CONTROLS: { key: keyof Proportions; label: string }[] = [
+    { key: "overallBodyWidth", label: "Overall body width (torso, hips & arms)" },
     { key: "stature", label: "Overall stature" },
     { key: "torsoWidth", label: "Torso width" },
     { key: "shoulderWidth", label: "Shoulder width" },
@@ -258,7 +260,7 @@ export function CharacterRigsClient({ characters, query }: Props) {
                                                         <input
                                                             type="range"
                                                             min="0.65"
-                                                            max={key === "neckWidth" ? "2.25" : "1.5"}
+                                                            max={key === "neckWidth" || key === "overallBodyWidth" ? "2.25" : "1.5"}
                                                             step="0.05"
                                                             value={draft.proportions[key]}
                                                             onChange={(event) => updateProportion(character.id, key, Number(event.target.value))}
