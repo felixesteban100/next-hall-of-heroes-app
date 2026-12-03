@@ -48,7 +48,7 @@ const BODY_SIZE_PRESETS: Record<RigConfig["bodySize"], Proportions> = {
     large: { ...DEFAULT_PROPORTIONS, stature: 1.25, torsoWidth: 1.14, shoulderWidth: 1.14, hipWidth: 1.12, armLength: 1.1, legLength: 1.12 },
 };
 const PROPORTION_CONTROLS: { key: keyof Proportions; label: string }[] = [
-    { key: "overallBodyWidth", label: "Overall body width (torso, hips & arms)" },
+    { key: "overallBodyWidth", label: "Overall body scale (entire character)" },
     { key: "stature", label: "Overall stature" },
     { key: "torsoWidth", label: "Torso width" },
     { key: "shoulderWidth", label: "Shoulder width" },
