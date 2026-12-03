@@ -2,7 +2,7 @@ import type { StatusEffectType } from "@/lib/matchup/combat/types/types";
 
 export type CharacterModelConfig = {
     bodyType: "male" | "female";
-    bodySize: "small" | "normal" | "large";
+    bodySize: "tiny" | "small" | "normal" | "large";
     proportions?: Partial<{
         stature: number;
         torsoWidth: number;
