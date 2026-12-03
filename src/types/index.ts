@@ -9,6 +9,10 @@ export type CharacterModelConfig = {
         torsoWidth: number;
         shoulderWidth: number;
         hipWidth: number;
+        upperArmWidth: number;
+        forearmWidth: number;
+        thighWidth: number;
+        lowerLegWidth: number;
         armLength: number;
         legLength: number;
         headSize: number;
