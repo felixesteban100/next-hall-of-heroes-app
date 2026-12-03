@@ -4,6 +4,7 @@ export type CharacterModelConfig = {
     bodyType: "male" | "female";
     bodySize: "tiny" | "small" | "normal" | "large";
     proportions?: Partial<{
+        overallBodyWidth: number;
         stature: number;
         torsoWidth: number;
         shoulderWidth: number;
