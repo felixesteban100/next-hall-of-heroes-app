@@ -3,7 +3,6 @@ import { collectionCharacters } from "@/db/mongodb";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
 import { getMeshyErrorMessage, meshyRequest } from "@/lib/meshy";
 
-export const runtime = "nodejs";
 
 const STYLE_PROMPT = [
     "Create a polished, unified cartoon 3D character reference for a stylized turn-based video game.",
