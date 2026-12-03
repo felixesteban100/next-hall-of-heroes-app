@@ -16,7 +16,7 @@ export async function PATCH(request: NextRequest) {
             modelConfig?: { bodyType?: string; bodySize?: string } | null;
         };
 
-        if (!Number.isInteger(body.characterId) || !body.characterId || body.characterId < 1) {
+        if (typeof body.characterId !== "number" || !Number.isInteger(body.characterId) || body.characterId < 1) {
             return NextResponse.json({ error: "A valid characterId is required." }, { status: 400 });
         }
 
