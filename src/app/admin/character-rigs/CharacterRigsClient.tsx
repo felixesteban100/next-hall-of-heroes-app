@@ -7,7 +7,23 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 
-type RigConfig = { bodyType: "male" | "female"; bodySize: "tiny" | "small" | "normal" | "large" };
+type Proportions = {
+    stature: number;
+    torsoWidth: number;
+    shoulderWidth: number;
+    hipWidth: number;
+    armLength: number;
+    legLength: number;
+    headSize: number;
+    neckWidth: number;
+    handSize: number;
+    footSize: number;
+};
+type RigConfig = {
+    bodyType: "male" | "female";
+    bodySize: "tiny" | "small" | "normal" | "large";
+    proportions?: Partial<Proportions>;
+};
 export type RigCharacter = {
     id: number;
     name: string;
@@ -18,7 +34,24 @@ export type RigCharacter = {
 };
 
 type Props = { characters: RigCharacter[]; query: string };
-type Draft = { bodyType: string; bodySize: string };
+type Draft = { bodyType: string; bodySize: string; proportions: Proportions };
+
+const DEFAULT_PROPORTIONS: Proportions = {
+    stature: 1, torsoWidth: 1, shoulderWidth: 1, hipWidth: 1,
+    armLength: 1, legLength: 1, headSize: 1, neckWidth: 1, handSize: 1, footSize: 1,
+};
+const PROPORTION_CONTROLS: { key: keyof Proportions; label: string }[] = [
+    { key: "stature", label: "Overall stature" },
+    { key: "torsoWidth", label: "Torso width" },
+    { key: "shoulderWidth", label: "Shoulder width" },
+    { key: "hipWidth", label: "Hip width" },
+    { key: "armLength", label: "Arm length" },
+    { key: "legLength", label: "Leg length" },
+    { key: "headSize", label: "Head size" },
+    { key: "neckWidth", label: "Neck width" },
+    { key: "handSize", label: "Hand size" },
+    { key: "footSize", label: "Foot size" },
+];
 
 function inferredBodyType(gender: string) {
     const value = gender.trim().toLowerCase();
@@ -30,14 +63,24 @@ export function CharacterRigsClient({ characters, query }: Props) {
         characters.map((character) => [character.id, {
             bodyType: character.modelConfig?.bodyType ?? inferredBodyType(character.gender),
             bodySize: character.modelConfig?.bodySize ?? "normal",
+            proportions: { ...DEFAULT_PROPORTIONS, ...character.modelConfig?.proportions },
         }])
     ));
     const [saved, setSaved] = useState<Record<number, string>>({});
     const [saving, setSaving] = useState<number | null>(null);
     const [errors, setErrors] = useState<Record<number, string>>({});
 
-    function updateDraft(id: number, key: keyof Draft, value: string) {
+    function updateDraft(id: number, key: "bodyType" | "bodySize", value: string) {
         setDrafts((current) => ({ ...current, [id]: { ...current[id], [key]: value } }));
+        setSaved((current) => ({ ...current, [id]: "" }));
+        setErrors((current) => ({ ...current, [id]: "" }));
+    }
+
+    function updateProportion(id: number, key: keyof Proportions, value: number) {
+        setDrafts((current) => ({
+            ...current,
+            [id]: { ...current[id], proportions: { ...current[id].proportions, [key]: value } },
+        }));
         setSaved((current) => ({ ...current, [id]: "" }));
         setErrors((current) => ({ ...current, [id]: "" }));
     }
@@ -58,7 +101,7 @@ export function CharacterRigsClient({ characters, query }: Props) {
                 credentials: "same-origin",
                 body: JSON.stringify({
                     characterId: character.id,
-                    modelConfig: { bodyType: draft.bodyType, bodySize: draft.bodySize },
+                    modelConfig: { bodyType: draft.bodyType, bodySize: draft.bodySize, proportions: draft.proportions },
                 }),
             });
             const result = await response.json() as { error?: string };
@@ -91,6 +134,7 @@ export function CharacterRigsClient({ characters, query }: Props) {
                 [character.id]: {
                     bodyType: inferredBodyType(character.gender),
                     bodySize: "normal",
+                    proportions: { ...DEFAULT_PROPORTIONS },
                 },
             }));
             setSaved((current) => ({ ...current, [character.id]: "Using automatic default" }));
@@ -121,7 +165,7 @@ export function CharacterRigsClient({ characters, query }: Props) {
                 <CardHeader>
                     <CardTitle>Generic rig settings</CardTitle>
                     <CardDescription>
-                        Tiny, small, normal, and large presets adjust the proportions of the generic rig. A character-specific GLB always takes priority and is never modified here.
+                        Choose a body-size preset, then fine-tune each body region. A character-specific GLB always takes priority and is never modified here.
                     </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
@@ -188,6 +232,25 @@ export function CharacterRigsClient({ characters, query }: Props) {
                                                         <option value="large">Large</option>
                                                     </select>
                                                 </label>
+                                            </div>
+                                            <div className="mt-5 grid gap-x-6 gap-y-4 sm:grid-cols-2">
+                                                {PROPORTION_CONTROLS.map(({ key, label }) => (
+                                                    <label key={key} className="space-y-1.5 text-sm">
+                                                        <span className="flex items-center justify-between gap-3">
+                                                            <span className="font-medium">{label}</span>
+                                                            <span className="tabular-nums text-muted-foreground">{Math.round(draft.proportions[key] * 100)}%</span>
+                                                        </span>
+                                                        <input
+                                                            type="range"
+                                                            min="0.65"
+                                                            max="1.5"
+                                                            step="0.05"
+                                                            value={draft.proportions[key]}
+                                                            onChange={(event) => updateProportion(character.id, key, Number(event.target.value))}
+                                                            className="w-full accent-primary"
+                                                        />
+                                                    </label>
+                                                ))}
                                             </div>
                                             <div className="mt-3 flex flex-wrap items-center gap-2">
                                                 <Button size="sm" onClick={() => save(character)} disabled={saving !== null}>
