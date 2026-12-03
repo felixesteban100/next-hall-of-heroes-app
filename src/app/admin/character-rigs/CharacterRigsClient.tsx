@@ -225,7 +225,7 @@ export function CharacterRigsClient({ characters, query }: Props) {
                                                 <div className="mb-3 flex items-center justify-between gap-2">
                                                     <div>
                                                         <h3 className="text-sm font-medium">Custom proportions</h3>
-                                                        <p className="text-xs text-muted-foreground">100% is the selected size preset. Adjust from 50% to 150%.</p>
+                                                        <p className="text-xs text-muted-foreground">Values are multipliers. The size preset supplies defaults; custom slider values override individual proportions.</p>
                                                     </div>
                                                 </div>
                                                 <div className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
