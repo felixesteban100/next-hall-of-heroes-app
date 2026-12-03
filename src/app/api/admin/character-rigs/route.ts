@@ -14,7 +14,11 @@ export async function PATCH(request: NextRequest) {
             modelConfig?: {
                 bodyType?: string;
                 bodySize?: string;
-                proportions?: Record<string, number>;
+                proportions?: Partial<{
+                    stature: number; torsoWidth: number; shoulderWidth: number; hipWidth: number;
+                    armLength: number; legLength: number; headSize: number; neckWidth: number;
+                    handSize: number; footSize: number;
+                }>;
             } | null;
         };
 
