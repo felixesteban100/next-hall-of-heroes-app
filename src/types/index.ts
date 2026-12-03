@@ -10,6 +10,10 @@ export type CharacterModelConfig = {
         hipWidth: number;
         armLength: number;
         legLength: number;
+        headSize: number;
+        neckWidth: number;
+        handSize: number;
+        footSize: number;
     }>;
 };
 
