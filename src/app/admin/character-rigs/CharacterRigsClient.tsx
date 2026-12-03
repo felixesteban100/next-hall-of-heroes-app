@@ -44,7 +44,7 @@ type Draft = { bodyType: string; bodySize: string; proportions: Proportions };
 const DEFAULT_PROPORTIONS: Proportions = {
     overallBodyWidth: 1, stature: 1, torsoWidth: 1, shoulderWidth: 1, hipWidth: 1,
     upperArmWidth: 1, forearmWidth: 1, thighWidth: 1, lowerLegWidth: 1,
-    armLength: 1 legLength: 1, headSize: 1, neckWidth: 1, handSize: 1, footSize: 1,
+    armLength: 1, legLength: 1, headSize: 1, neckWidth: 1, handSize: 1, footSize: 1,
 };
 const BODY_SIZE_PRESETS: Record<RigConfig["bodySize"], Proportions> = {
     tiny: { ...DEFAULT_PROPORTIONS, stature: 0.72, torsoWidth: 0.82, shoulderWidth: 0.82, hipWidth: 0.84, armLength: 0.88, legLength: 0.84 },
