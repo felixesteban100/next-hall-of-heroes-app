@@ -258,7 +258,7 @@ export function CharacterRigsClient({ characters, query }: Props) {
                                                         <input
                                                             type="range"
                                                             min="0.65"
-                                                            max="1.5"
+                                                            max={key === "neckWidth" ? "2.25" : "1.5"}
                                                             step="0.05"
                                                             value={draft.proportions[key]}
                                                             onChange={(event) => updateProportion(character.id, key, Number(event.target.value))}
