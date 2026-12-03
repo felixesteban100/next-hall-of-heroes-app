@@ -21,10 +21,13 @@ export async function PATCH(request: NextRequest) {
         }
 
         if (body.modelConfig === null) {
-            await collectionCharacters.updateOne(
-                { id: body.characterId },
+            const result = await collectionCharacters.updateOne(
+                { id: body.characterId, modelUrl: { $in: [null, ""] } },
                 { $unset: { modelConfig: "" } }
             );
+            if (!result.matchedCount) {
+                return NextResponse.json({ error: "Character not found or has a custom GLB model." }, { status: 404 });
+            }
             return NextResponse.json({ success: true, modelConfig: null });
         }
 
@@ -36,12 +39,12 @@ export async function PATCH(request: NextRequest) {
 
         const modelConfig = { bodyType, bodySize };
         const result = await collectionCharacters.updateOne(
-            { id: body.characterId },
+            { id: body.characterId, modelUrl: { $in: [null, ""] } },
             { $set: { modelConfig } }
         );
 
         if (!result.matchedCount) {
-            return NextResponse.json({ error: "Character not found." }, { status: 404 });
+            return NextResponse.json({ error: "Character not found or has a custom GLB model." }, { status: 404 });
         }
 
         return NextResponse.json({ success: true, modelConfig });
