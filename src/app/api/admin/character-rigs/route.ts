@@ -2,9 +2,6 @@ import { NextRequest, NextResponse } from "next/server";
 import { collectionCharacters } from "@/db/mongodb";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
 
-const BODY_TYPES = ["male", "female"] as const;
-const BODY_SIZES = ["small", "normal", "large"] as const;
-
 export async function PATCH(request: NextRequest) {
     if (!(await isAdminAuthenticated())) {
         return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -31,9 +28,10 @@ export async function PATCH(request: NextRequest) {
             return NextResponse.json({ success: true, modelConfig: null });
         }
 
-        const { bodyType, bodySize } = body.modelConfig ?? {};
-        if (!BODY_TYPES.includes(bodyType as typeof BODY_TYPES[number])
-            || !BODY_SIZES.includes(bodySize as typeof BODY_SIZES[number])) {
+        const bodyType = body.modelConfig?.bodyType;
+        const bodySize = body.modelConfig?.bodySize;
+        if ((bodyType !== "male" && bodyType !== "female")
+            || (bodySize !== "small" && bodySize !== "normal" && bodySize !== "large")) {
             return NextResponse.json({ error: "Choose a valid base rig and body size." }, { status: 400 });
         }
 
