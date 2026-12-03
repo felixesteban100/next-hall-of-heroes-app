@@ -15,7 +15,7 @@ export async function PATCH(request: NextRequest) {
                 bodyType?: string;
                 bodySize?: string;
                 proportions?: Partial<{
-                    stature: number; torsoWidth: number; shoulderWidth: number; hipWidth: number;
+                    overallBodyWidth: number; stature: number; torsoWidth: number; shoulderWidth: number; hipWidth: number;
                     armLength: number; legLength: number; headSize: number; neckWidth: number;
                     handSize: number; footSize: number;
                 }>;
@@ -45,17 +45,19 @@ export async function PATCH(request: NextRequest) {
         }
 
         const allowedProportions = [
-            "stature", "torsoWidth", "shoulderWidth", "hipWidth",
+            "overallBodyWidth", "stature", "torsoWidth", "shoulderWidth", "hipWidth",
             "armLength", "legLength", "headSize", "neckWidth", "handSize", "footSize",
         ] as const;
         const suppliedProportions = body.modelConfig?.proportions ?? {};
         for (const [key, value] of Object.entries(suppliedProportions)) {
-            const maximum = key === "neckWidth" ? 2.25 : 1.5;
+            const maximum = key === "neckWidth" || key === "overallBodyWidth" ? 2.25 : 1.5;
             if (!allowedProportions.includes(key as typeof allowedProportions[number])
                 || typeof value !== "number" || !Number.isFinite(value) || value < 0.65 || value > maximum) {
                 return NextResponse.json({ error: key === "neckWidth"
                     ? "Neck width must be between 0.65 and 2.25."
-                    : "Proportion values must be between 0.65 and 1.5." }, { status: 400 });
+                    : key === "overallBodyWidth"
+                        ? "Overall body width must be between 0.65 and 2.25."
+                        : "Proportion values must be between 0.65 and 1.5." }, { status: 400 });
             }
         }
 
