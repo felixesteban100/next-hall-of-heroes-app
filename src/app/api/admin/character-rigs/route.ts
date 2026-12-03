@@ -22,7 +22,7 @@ export async function PATCH(request: NextRequest) {
 
         if (body.modelConfig === null) {
             const result = await collectionCharacters.updateOne(
-                { id: body.characterId, modelUrl: { $in: [null, ""] } },
+                { id: body.characterId, $or: [{ modelUrl: { $exists: false } }, { modelUrl: "" }] },
                 { $unset: { modelConfig: "" } }
             );
             if (!result.matchedCount) {
@@ -39,7 +39,7 @@ export async function PATCH(request: NextRequest) {
 
         const modelConfig = { bodyType, bodySize };
         const result = await collectionCharacters.updateOne(
-            { id: body.characterId, modelUrl: { $in: [null, ""] } },
+            { id: body.characterId, $or: [{ modelUrl: { $exists: false } }, { modelUrl: "" }] },
             { $set: { modelConfig } }
         );
 
