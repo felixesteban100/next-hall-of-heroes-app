@@ -2,7 +2,6 @@ import { NextResponse } from "next/server";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
 import { getMeshyErrorMessage, meshyRequest, type MeshyModelTask } from "@/lib/meshy";
 
-export const runtime = "nodejs";
 
 type RouteContext = { params: Promise<{ taskId: string }> };
 

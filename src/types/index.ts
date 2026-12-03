@@ -1,5 +1,18 @@
 import type { StatusEffectType } from "@/lib/matchup/combat/types/types";
 
+export type CharacterModelConfig = {
+    bodyType: "male" | "female";
+    bodySize: "small" | "normal" | "large";
+    proportions?: Partial<{
+        stature: number;
+        torsoWidth: number;
+        shoulderWidth: number;
+        hipWidth: number;
+        armLength: number;
+        legLength: number;
+    }>;
+};
+
 export type Character = {
     _id: { $oid: string };
     id: number;
@@ -59,6 +72,8 @@ export type Character = {
     overall: number;
     /** Optional GLB model path served by the game frontend. */
     modelUrl?: string;
+    /** Optional generic base-rig selection and body-size preset. */
+    modelConfig?: CharacterModelConfig;
 }
 
 export type Universe = {

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
+import Link from "next/link";
 
 export const metadata: Metadata = {
     robots: {
@@ -17,7 +18,13 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     return (
         <div className="min-h-screen bg-background">
             <header className="flex items-center justify-between border-b px-4 py-3 sm:px-6">
-                <span className="text-sm font-semibold">Hall of Heroes · Admin</span>
+                <div className="flex flex-wrap items-center gap-4">
+                    <span className="text-sm font-semibold">Hall of Heroes · Admin</span>
+                    <nav className="flex items-center gap-3 text-sm text-muted-foreground">
+                        <Link href="/admin/model-generator" className="hover:text-foreground">Model Generator</Link>
+                        <Link href="/admin/character-rigs" className="hover:text-foreground">Character Rigs</Link>
+                    </nav>
+                </div>
                 <form action="/api/admin/logout" method="post">
                     <button
                         type="submit"
