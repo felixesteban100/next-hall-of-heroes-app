@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 
-type RigConfig = { bodyType: "male" | "female"; bodySize: "small" | "normal" | "large" };
+type RigConfig = { bodyType: "male" | "female"; bodySize: "tiny" | "small" | "normal" | "large" };
 export type RigCharacter = {
     id: number;
     name: string;
@@ -121,7 +121,7 @@ export function CharacterRigsClient({ characters, query }: Props) {
                 <CardHeader>
                     <CardTitle>Generic rig settings</CardTitle>
                     <CardDescription>
-                        Small, normal, and large presets adjust the proportions of the generic rig. A character-specific GLB always takes priority and is never modified here.
+                        Tiny, small, normal, and large presets adjust the proportions of the generic rig. A character-specific GLB always takes priority and is never modified here.
                     </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
@@ -182,6 +182,7 @@ export function CharacterRigsClient({ characters, query }: Props) {
                                                         onChange={(event) => updateDraft(character.id, "bodySize", event.target.value)}
                                                         className="h-9 w-full rounded-lg border border-input bg-background px-3"
                                                     >
+                                                        <option value="tiny">Tiny</option>
                                                         <option value="small">Small</option>
                                                         <option value="normal">Normal</option>
                                                         <option value="large">Large</option>

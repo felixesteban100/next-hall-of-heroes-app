@@ -32,7 +32,7 @@ export async function PATCH(request: NextRequest) {
         const bodyType = body.modelConfig?.bodyType;
         const bodySize = body.modelConfig?.bodySize;
         if ((bodyType !== "male" && bodyType !== "female")
-            || (bodySize !== "small" && bodySize !== "normal" && bodySize !== "large")) {
+            || (bodySize !== "tiny" && bodySize !== "small" && bodySize !== "normal" && bodySize !== "large")) {
             return NextResponse.json({ error: "Choose a valid base rig and body size." }, { status: 400 });
         }
 
