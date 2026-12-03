@@ -194,11 +194,9 @@ export function CharacterRigsClient({ characters, query }: Props) {
                                                         ? <><LoaderCircle className="size-4 animate-spin" /> Saving…</>
                                                         : <><Check className="size-4" /> Save settings</>}
                                                 </Button>
-                                                {character.modelConfig && (
-                                                    <Button size="sm" variant="outline" onClick={() => reset(character)} disabled={saving !== null}>
-                                                        Reset to automatic
-                                                    </Button>
-                                                )}
+                                                <Button size="sm" variant="outline" onClick={() => reset(character)} disabled={saving !== null}>
+                                                    Reset to automatic
+                                                </Button>
                                                 {saved[character.id] && <span className="text-xs text-emerald-600">{saved[character.id]}</span>}
                                                 {errors[character.id] && <span className="text-xs text-destructive">{errors[character.id]}</span>}
                                             </div>
