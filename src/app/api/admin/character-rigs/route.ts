@@ -16,6 +16,7 @@ export async function PATCH(request: NextRequest) {
                 bodySize?: string;
                 proportions?: Partial<{
                     overallBodyWidth: number; stature: number; torsoWidth: number; shoulderWidth: number; hipWidth: number;
+                    upperArmWidth: number; forearmWidth: number; thighWidth: number; lowerLegWidth: number;
                     armLength: number; legLength: number; headSize: number; neckWidth: number;
                     handSize: number; footSize: number;
                 }>;
@@ -46,6 +47,7 @@ export async function PATCH(request: NextRequest) {
 
         const allowedProportions = [
             "overallBodyWidth", "stature", "torsoWidth", "shoulderWidth", "hipWidth",
+            "upperArmWidth", "forearmWidth", "thighWidth", "lowerLegWidth",
             "armLength", "legLength", "headSize", "neckWidth", "handSize", "footSize",
         ] as const;
         const suppliedProportions = body.modelConfig?.proportions ?? {};
