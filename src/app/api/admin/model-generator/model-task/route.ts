@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from "next/server";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
 import { getMeshyErrorMessage, meshyRequest } from "@/lib/meshy";
 
-export const runtime = "nodejs";
 
 export async function POST(request: NextRequest) {
     if (!(await isAdminAuthenticated())) {
