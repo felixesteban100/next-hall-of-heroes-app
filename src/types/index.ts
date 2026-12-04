@@ -1,5 +1,21 @@
 import type { StatusEffectType } from "@/lib/matchup/combat/types/types";
 
+export type {
+    CharacterAppearanceConfig,
+    CharacterAppearanceStatus,
+    CharacterAppearanceSource,
+    CharacterAttachmentPoint,
+    CharacterPartGeometry,
+    CharacterPartConfig,
+    CharacterMaterialConfig,
+    CharacterFaceConfig,
+    CharacterHairConfig,
+    CharacterOutfitConfig,
+    CharacterArmorConfig,
+    CharacterAccessoryConfig,
+} from "./character-appearance";
+import type { CharacterAppearanceConfig } from "./character-appearance";
+
 export type CharacterModelConfig = {
     bodyType: "male" | "female";
     bodySize: "tiny" | "small" | "normal" | "large";
@@ -114,6 +130,8 @@ export type Character = {
     modelConfig?: CharacterModelConfig;
     /** Structured physical traits used to derive generic rig proportions. */
     appearanceProfile?: CharacterAppearanceProfile;
+    /** Approved visual identity configuration; absent on legacy characters. */
+    appearanceConfig?: CharacterAppearanceConfig;
 }
 
 export type Universe = {
