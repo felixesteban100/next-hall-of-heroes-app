@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { collectionCharacters } from "@/db/mongodb";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
 import type { CharacterModelConfig } from "@/types";
+import type { CharacterAppearanceConfig } from "@/types/character-appearance";
 
 export async function PATCH(request: NextRequest) {
     if (!(await isAdminAuthenticated())) {
@@ -12,6 +13,8 @@ export async function PATCH(request: NextRequest) {
         const body = await request.json() as {
             characterId?: number;
             appearanceProfileAction?: "approve" | "reject" | "save_notes";
+            appearanceConfigAction?: "save_draft" | "approve" | "reject";
+            appearanceConfig?: unknown;
             reviewNotes?: string;
             modelConfig?: {
                 bodyType?: string;
@@ -27,6 +30,52 @@ export async function PATCH(request: NextRequest) {
 
         if (typeof body.characterId !== "number" || !Number.isInteger(body.characterId) || body.characterId < 1) {
             return NextResponse.json({ error: "A valid characterId is required." }, { status: 400 });
+        }
+
+        if (body.appearanceConfigAction !== undefined) {
+            if (!["save_draft", "approve", "reject"].includes(body.appearanceConfigAction)) {
+                return NextResponse.json({ error: "Invalid appearance configuration action." }, { status: 400 });
+            }
+            const config = body.appearanceConfig;
+            if (!config || typeof config !== "object" || Array.isArray(config)) {
+                return NextResponse.json({ error: "A valid appearance configuration object is required." }, { status: 400 });
+            }
+            const value = config as Record<string, unknown>;
+            if (value.schemaVersion !== 1
+                || !["manual", "reference_analysis", "description", "mixed"].includes(String(value.source))
+                || typeof value.confidence !== "number" || !Number.isFinite(value.confidence) || value.confidence < 0 || value.confidence > 100
+                || typeof value.needsReview !== "boolean") {
+                return NextResponse.json({ error: "Configuration must use schemaVersion 1, a valid source, confidence from 0–100, and needsReview." }, { status: 400 });
+            }
+            for (const key of ["face", "hair", "outfit", "armor", "accessories", "materials"]) {
+                if (value[key] !== undefined && (!value[key] || typeof value[key] !== "object" || Array.isArray(value[key]))) {
+                    return NextResponse.json({ error: `The ${key} field must be an object.` }, { status: 400 });
+                }
+            }
+            for (const key of ["customParts", "referenceImages"]) {
+                if (value[key] !== undefined && (!Array.isArray(value[key]) || value[key].length > 100)) {
+                    return NextResponse.json({ error: `${key} must be an array containing no more than 100 entries.` }, { status: 400 });
+                }
+            }
+            if (JSON.stringify(config).length > 50000) {
+                return NextResponse.json({ error: "Appearance configuration exceeds the 50 KB limit." }, { status: 413 });
+            }
+            const action = body.appearanceConfigAction;
+            const appearanceConfig = {
+                ...value,
+                schemaVersion: 1,
+                status: action === "approve" ? "approved" : action === "reject" ? "rejected" : "draft",
+                needsReview: action !== "approve",
+                updatedAt: new Date().toISOString(),
+            } as CharacterAppearanceConfig;
+            const result = await collectionCharacters.updateOne(
+                { id: body.characterId },
+                { $set: { appearanceConfig } }
+            );
+            if (!result.matchedCount) {
+                return NextResponse.json({ error: "Character not found." }, { status: 404 });
+            }
+            return NextResponse.json({ success: true, appearanceConfig });
         }
 
         if (body.appearanceProfileAction !== undefined) {
