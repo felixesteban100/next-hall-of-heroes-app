@@ -36,6 +36,11 @@ export type RigCharacter = {
     gender: string;
     modelUrl: string;
     modelConfig: RigConfig | null;
+    appearanceProfile: {
+        build: string; bodyFrame: string; stature: string; anatomyType: string;
+        confidence: number; source: string; status: "draft" | "approved" | "rejected";
+        needsReview: boolean; anatomyNotes: string; specialFeatures: string[];
+    } | null;
 };
 
 type Props = { characters: RigCharacter[]; query: string };
@@ -225,6 +230,32 @@ export function CharacterRigsClient({ characters, query }: Props) {
                                                     : <Badge variant="outline">Automatic default</Badge>}
                                         </div>
                                     </div>
+
+                                    {character.appearanceProfile && (
+                                        <div className="mt-3 rounded-lg border bg-muted/30 p-3 text-sm">
+                                            <div className="flex flex-wrap items-center justify-between gap-2">
+                                                <p className="font-medium">Appearance profile</p>
+                                                <Badge variant={character.appearanceProfile.status === "approved" ? "default" : "outline"}>
+                                                    {character.appearanceProfile.status}{character.appearanceProfile.needsReview ? " · review needed" : ""}
+                                                </Badge>
+                                            </div>
+                                            <p className="mt-2 text-muted-foreground">
+                                                Build: {character.appearanceProfile.build.replaceAll("_", " ")} ·
+                                                Frame: {character.appearanceProfile.bodyFrame} ·
+                                                Stature: {character.appearanceProfile.stature.replaceAll("_", " ")} ·
+                                                Anatomy: {character.appearanceProfile.anatomyType}
+                                            </p>
+                                            <p className="mt-1 text-xs text-muted-foreground">
+                                                Confidence: {character.appearanceProfile.confidence}% · Source: {character.appearanceProfile.source}
+                                            </p>
+                                            {character.appearanceProfile.specialFeatures.length > 0 && (
+                                                <p className="mt-1 text-xs">Features: {character.appearanceProfile.specialFeatures.join(", ")}</p>
+                                            )}
+                                            {character.appearanceProfile.anatomyNotes && (
+                                                <p className="mt-1 text-xs text-muted-foreground">{character.appearanceProfile.anatomyNotes}</p>
+                                            )}
+                                        </div>
+                                    )}
 
                                     {hasCustomModel ? (
                                         <p className="mt-3 text-sm text-muted-foreground">
