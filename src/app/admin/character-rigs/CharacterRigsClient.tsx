@@ -301,7 +301,7 @@ export function CharacterRigsClient({ characters, query }: Props) {
             const config = JSON.parse(appearanceJson[characterId] ?? "{}") as Record<string, any>;
             const parts = Array.isArray(config.customParts) ? config.customParts : [];
             config.customParts = [...parts, {
-                id: `custom-part-${parts.length + 1}`,
+                id: `custom-part-${Date.now()}`,
                 assetId: "armor_plate",
                 geometry: "primitive",
                 attachment: "chest",
