@@ -11,6 +11,8 @@ export async function PATCH(request: NextRequest) {
     try {
         const body = await request.json() as {
             characterId?: number;
+            appearanceProfileAction?: "approve" | "reject" | "save_notes";
+            reviewNotes?: string;
             modelConfig?: {
                 bodyType?: string;
                 bodySize?: string;
@@ -25,6 +27,36 @@ export async function PATCH(request: NextRequest) {
 
         if (typeof body.characterId !== "number" || !Number.isInteger(body.characterId) || body.characterId < 1) {
             return NextResponse.json({ error: "A valid characterId is required." }, { status: 400 });
+        }
+
+        if (body.appearanceProfileAction !== undefined) {
+            if (body.appearanceProfileAction !== "approve" && body.appearanceProfileAction !== "reject" && body.appearanceProfileAction !== "save_notes") {
+                return NextResponse.json({ error: "Invalid appearance profile action." }, { status: 400 });
+            }
+            const update: Record<string, unknown> = {};
+            if (body.appearanceProfileAction === "approve") {
+                update["appearanceProfile.status"] = "approved";
+                update["appearanceProfile.needsReview"] = false;
+                update["appearanceProfile.reviewNotes"] = typeof body.reviewNotes === "string" ? body.reviewNotes.slice(0, 1000) : "";
+            } else if (body.appearanceProfileAction === "reject") {
+                update["appearanceProfile.status"] = "rejected";
+                update["appearanceProfile.needsReview"] = true;
+                update["appearanceProfile.reviewNotes"] = typeof body.reviewNotes === "string" ? body.reviewNotes.slice(0, 1000) : "";
+            } else {
+                if (typeof body.reviewNotes !== "string" || body.reviewNotes.length > 1000) {
+                    return NextResponse.json({ error: "Review notes must be 1,000 characters or fewer." }, { status: 400 });
+                }
+                update["appearanceProfile.reviewNotes"] = body.reviewNotes;
+                update["appearanceProfile.needsReview"] = true;
+            }
+            const result = await collectionCharacters.updateOne(
+                { id: body.characterId, appearanceProfile: { $exists: true } },
+                { $set: update }
+            );
+            if (!result.matchedCount) {
+                return NextResponse.json({ error: "Character or appearance profile not found." }, { status: 404 });
+            }
+            return NextResponse.json({ success: true, action: body.appearanceProfileAction });
         }
 
         if (body.modelConfig === null) {
