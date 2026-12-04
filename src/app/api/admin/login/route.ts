@@ -29,7 +29,12 @@ export async function POST(request: NextRequest) {
         });
 
         return response;
-    } catch {
+    } catch (error) {
+        // Log the diagnostic message only; never log passwords or environment variable values.
+        console.error(
+            "[admin-login] Login setup failed:",
+            error instanceof Error ? error.message : "Unknown error"
+        );
         return new NextResponse("Admin login is not configured correctly. Check ADMIN_PASSWORD and ADMIN_SESSION_SECRET.", { status: 503 });
     }
 }

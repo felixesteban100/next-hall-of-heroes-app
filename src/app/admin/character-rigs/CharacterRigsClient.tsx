@@ -1,13 +1,34 @@
 "use client";
 
 import { useState } from "react";
-import { Check, LoaderCircle, Search, SlidersHorizontal } from "lucide-react";
+import { Check, Download, LoaderCircle, Search, SlidersHorizontal } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 
-type RigConfig = { bodyType: "male" | "female"; bodySize: "tiny" | "small" | "normal" | "large" };
+type Proportions = {
+    overallBodyWidth: number;
+    stature: number;
+    torsoWidth: number;
+    shoulderWidth: number;
+    hipWidth: number;
+    upperArmWidth: number;
+    forearmWidth: number;
+    thighWidth: number;
+    lowerLegWidth: number;
+    armLength: number;
+    legLength: number;
+    headSize: number;
+    neckWidth: number;
+    handSize: number;
+    footSize: number;
+};
+type RigConfig = {
+    bodyType: "male" | "female";
+    bodySize: "tiny" | "small" | "normal" | "large";
+    proportions?: Partial<Proportions>;
+};
 export type RigCharacter = {
     id: number;
     name: string;
@@ -15,14 +36,135 @@ export type RigCharacter = {
     gender: string;
     modelUrl: string;
     modelConfig: RigConfig | null;
+    appearanceProfile: {
+        build: string; bodyFat: string; muscleMass: string; bodyFrame: string; stature: string;
+        shoulderShape: string; waistShape: string; hipShape: string; torsoShape: string;
+        legProportion: string; armProportion: string; headScale: string; neckBuild: string;
+        handScale: string; footScale: string; limbDefinition: string; anatomyType: string;
+        confidence: number; source: string; status: "draft" | "approved" | "rejected";
+        needsReview: boolean; anatomyNotes: string; specialFeatures: string[]; reviewNotes?: string;
+    } | null;
 };
 
 type Props = { characters: RigCharacter[]; query: string };
-type Draft = { bodyType: string; bodySize: string };
+type Draft = { bodyType: string; bodySize: string; proportions: Proportions };
+
+const DEFAULT_PROPORTIONS: Proportions = {
+    overallBodyWidth: 1, stature: 1, torsoWidth: 1, shoulderWidth: 1, hipWidth: 1,
+    upperArmWidth: 1, forearmWidth: 1, thighWidth: 1, lowerLegWidth: 1,
+    armLength: 1, legLength: 1, headSize: 1, neckWidth: 1, handSize: 1, footSize: 1,
+};
+const BODY_SIZE_PRESETS: Record<RigConfig["bodySize"], Proportions> = {
+    tiny: { ...DEFAULT_PROPORTIONS, stature: 0.72, torsoWidth: 0.82, shoulderWidth: 0.82, hipWidth: 0.84, armLength: 0.88, legLength: 0.84 },
+    small: { ...DEFAULT_PROPORTIONS, stature: 0.86, torsoWidth: 0.9, shoulderWidth: 0.9, hipWidth: 0.92, armLength: 0.94, legLength: 0.92 },
+    normal: { ...DEFAULT_PROPORTIONS },
+    large: { ...DEFAULT_PROPORTIONS, stature: 1.25, torsoWidth: 1.14, shoulderWidth: 1.14, hipWidth: 1.12, armLength: 1.1, legLength: 1.12 },
+};
+const PROFILE_TRAIT_FIELDS: { key: string; label: string }[] = [
+    { key: "build", label: "Build" },
+    { key: "bodyFat", label: "Body fat" },
+    { key: "muscleMass", label: "Muscle mass" },
+    { key: "bodyFrame", label: "Body frame" },
+    { key: "stature", label: "Stature" },
+    { key: "shoulderShape", label: "Shoulder shape" },
+    { key: "waistShape", label: "Waist shape" },
+    { key: "hipShape", label: "Hip shape" },
+    { key: "torsoShape", label: "Torso shape" },
+    { key: "legProportion", label: "Leg proportion" },
+    { key: "armProportion", label: "Arm proportion" },
+    { key: "headScale", label: "Head scale" },
+    { key: "neckBuild", label: "Neck build" },
+    { key: "handScale", label: "Hand scale" },
+    { key: "footScale", label: "Foot scale" },
+    { key: "limbDefinition", label: "Limb definition" },
+    { key: "anatomyType", label: "Anatomy type" },
+];
+
+const PROPORTION_CONTROLS: { key: keyof Proportions; label: string }[] = [
+    { key: "overallBodyWidth", label: "Overall body scale (entire character)" },
+    { key: "stature", label: "Overall stature" },
+    { key: "torsoWidth", label: "Torso width" },
+    { key: "shoulderWidth", label: "Shoulder width" },
+    { key: "hipWidth", label: "Hip width" },
+    { key: "upperArmWidth", label: "Upper-arm width" },
+    { key: "forearmWidth", label: "Forearm width" },
+    { key: "thighWidth", label: "Thigh width" },
+    { key: "lowerLegWidth", label: "Lower-leg width" },
+    { key: "armLength", label: "Arm length" },
+    { key: "legLength", label: "Leg length" },
+    { key: "headSize", label: "Head size" },
+    { key: "neckWidth", label: "Neck width" },
+    { key: "handSize", label: "Hand size" },
+    { key: "footSize", label: "Foot size" },
+];
 
 function inferredBodyType(gender: string) {
     const value = gender.trim().toLowerCase();
     return value === "male" || value === "female" ? value : "";
+}
+
+type AppearanceProfile = NonNullable<RigCharacter["appearanceProfile"]>;
+
+function suggestProportions(profile: AppearanceProfile): Proportions | null {
+    // Generic suggestions are intentionally conservative: profile labels are
+    // descriptive, not measurements, and should not globally shrink a character.
+    if (!["human", "humanoid"].includes(profile.anatomyType)) return null;
+
+    const result = { ...DEFAULT_PROPORTIONS };
+    const set = (key: keyof Proportions, value: number) => {
+        result[key] = Math.max(0.65, Math.min(2.25, Math.round(value * 20) / 20));
+    };
+
+    const build: Record<string, number> = {
+        very_slim: 0.9, slim: 0.95, average: 1, athletic: 1.04,
+        muscular: 1.1, bulky: 1.16, heavy: 1.12,
+    };
+    const buildFactor = build[profile.build] ?? 1;
+
+    // Overall body scale stays neutral. Body shape belongs in regional controls.
+    set("overallBodyWidth", 1);
+    set("stature", ({ very_short: 0.9, short: 0.95, average: 1, tall: 1.05, very_tall: 1.1 } as Record<string, number>)[profile.stature] ?? 1);
+
+    const bodyFat: Record<string, number> = { very_low: 0.98, low: 0.99, average: 1, high: 1.04, very_high: 1.08 };
+    const waist: Record<string, number> = { narrow: 0.94, average: 1, wide: 1.06 };
+    const torsoShape: Record<string, number> = { average: 1, barrel: 1.06 };
+    // Blend signals instead of multiplying several reductions together.
+    const torsoFactor =
+        1 + (buildFactor - 1) * 0.35 +
+        ((bodyFat[profile.bodyFat] ?? 1) - 1) * 0.35 +
+        ((waist[profile.waistShape] ?? 1) - 1) * 0.2 +
+        ((torsoShape[profile.torsoShape] ?? 1) - 1) * 0.1;
+    set("torsoWidth", torsoFactor);
+
+    const frame: Record<string, number> = { narrow: 0.95, average: 1, broad: 1.08 };
+    const shoulders: Record<string, number> = { narrow: 0.95, average: 1, broad: 1.08, sloped: 0.97 };
+    set("shoulderWidth", 1 + ((frame[profile.bodyFrame] ?? 1) - 1) * 0.55 + ((shoulders[profile.shoulderShape] ?? 1) - 1) * 0.45);
+
+    const hips: Record<string, number> = { narrow: 0.95, average: 1, wide: 1.08 };
+    set("hipWidth", 1 + ((frame[profile.bodyFrame] ?? 1) - 1) * 0.35 + ((hips[profile.hipShape] ?? 1) - 1) * 0.65);
+
+    const muscle: Record<string, number> = { low: 0.97, average: 1, high: 1.05, very_high: 1.1 };
+    const limbFactor = 1 + (buildFactor - 1) * 0.6 + ((muscle[profile.muscleMass] ?? 1) - 1) * 0.4;
+    set("upperArmWidth", limbFactor);
+    set("forearmWidth", limbFactor);
+    set("thighWidth", limbFactor);
+    set("lowerLegWidth", 1 + (limbFactor - 1) * 0.7);
+
+    const legLength: Record<string, number> = { short: 0.95, average: 1, long: 1.05 };
+    const armLength: Record<string, number> = { short: 0.95, average: 1, long: 1.05 };
+    set("legLength", legLength[profile.legProportion] ?? 1);
+    set("armLength", armLength[profile.armProportion] ?? 1);
+
+    const head: Record<string, number> = { small: 0.95, average: 1, large: 1.08 };
+    const neck: Record<string, number> = { thin: 0.95, average: 1, thick: 1.08 };
+    const hands: Record<string, number> = { small: 0.95, average: 1, large: 1.08 };
+    const feet: Record<string, number> = { small: 0.95, average: 1, large: 1.08 };
+    set("headSize", head[profile.headScale] ?? 1);
+    set("neckWidth", neck[profile.neckBuild] ?? 1);
+    set("handSize", hands[profile.handScale] ?? 1);
+    set("footSize", feet[profile.footScale] ?? 1);
+
+    return result;
 }
 
 export function CharacterRigsClient({ characters, query }: Props) {
@@ -30,16 +172,98 @@ export function CharacterRigsClient({ characters, query }: Props) {
         characters.map((character) => [character.id, {
             bodyType: character.modelConfig?.bodyType ?? inferredBodyType(character.gender),
             bodySize: character.modelConfig?.bodySize ?? "normal",
+            proportions: { ...BODY_SIZE_PRESETS[character.modelConfig?.bodySize ?? "normal"], ...character.modelConfig?.proportions },
         }])
     ));
     const [saved, setSaved] = useState<Record<number, string>>({});
     const [saving, setSaving] = useState<number | null>(null);
+    const [exporting, setExporting] = useState(false);
+    const [exportError, setExportError] = useState("");
     const [errors, setErrors] = useState<Record<number, string>>({});
+    const [reviewNotes, setReviewNotes] = useState<Record<number, string>>(() => Object.fromEntries(
+        characters.filter((character) => character.appearanceProfile).map((character) => [character.id, character.appearanceProfile?.reviewNotes ?? ""])
+    ));
 
-    function updateDraft(id: number, key: keyof Draft, value: string) {
-        setDrafts((current) => ({ ...current, [id]: { ...current[id], [key]: value } }));
+    function updateDraft(id: number, key: "bodyType" | "bodySize", value: string) {
+        setDrafts((current) => ({
+            ...current,
+            [id]: {
+                ...current[id],
+                [key]: value,
+                ...(key === "bodySize" && value in BODY_SIZE_PRESETS
+                    ? { proportions: { ...BODY_SIZE_PRESETS[value as RigConfig["bodySize"]] } }
+                    : {}),
+            },
+        }));
         setSaved((current) => ({ ...current, [id]: "" }));
         setErrors((current) => ({ ...current, [id]: "" }));
+    }
+
+    function updateProportion(id: number, key: keyof Proportions, value: number) {
+        setDrafts((current) => ({
+            ...current,
+            [id]: { ...current[id], proportions: { ...current[id].proportions, [key]: value } },
+        }));
+        setSaved((current) => ({ ...current, [id]: "" }));
+        setErrors((current) => ({ ...current, [id]: "" }));
+    }
+
+    async function exportCharacterList() {
+        setExporting(true);
+        setExportError("");
+        try {
+            const params = new URLSearchParams();
+            if (query) params.set("q", query);
+            const response = await fetch(`/api/admin/character-rig-profiles/export?${params.toString()}`, {
+                credentials: "same-origin",
+                cache: "no-store",
+            });
+            const result = await response.json() as { characters?: Array<{ id: number; name: string }>; count?: number; error?: string };
+            if (!response.ok || !result.characters) {
+                throw new Error(result.error || "Unable to export character list.");
+            }
+            const blob = new Blob([JSON.stringify({ characters: result.characters }, null, 2)], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const anchor = document.createElement("a");
+            anchor.href = url;
+            anchor.download = "hall-of-heroes-character-list.json";
+            document.body.appendChild(anchor);
+            anchor.click();
+            anchor.remove();
+            URL.revokeObjectURL(url);
+        } catch (error) {
+            setExportError(error instanceof Error ? error.message : "Unable to export character list.");
+        } finally {
+            setExporting(false);
+        }
+    }
+
+    async function updateAppearanceProfile(character: RigCharacter, action: "approve" | "reject" | "save_notes") {
+        setSaving(character.id);
+        setErrors((current) => ({ ...current, [character.id]: "" }));
+        try {
+            const response = await fetch("/api/admin/character-rigs", {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                credentials: "same-origin",
+                body: JSON.stringify({
+                    characterId: character.id,
+                    appearanceProfileAction: action,
+                    reviewNotes: reviewNotes[character.id] ?? "",
+                }),
+            });
+            const result = await response.json() as { error?: string };
+            if (!response.ok) throw new Error(result.error || "Unable to update appearance profile.");
+            setSaved((current) => ({ ...current, [character.id]: action === "approve" ? "Profile approved" : action === "reject" ? "Profile rejected" : "Review notes saved" }));
+            window.location.reload();
+        } catch (error) {
+            setErrors((current) => ({
+                ...current,
+                [character.id]: error instanceof Error ? error.message : "Unable to update appearance profile.",
+            }));
+        } finally {
+            setSaving(null);
+        }
     }
 
     async function save(character: RigCharacter) {
@@ -58,7 +282,7 @@ export function CharacterRigsClient({ characters, query }: Props) {
                 credentials: "same-origin",
                 body: JSON.stringify({
                     characterId: character.id,
-                    modelConfig: { bodyType: draft.bodyType, bodySize: draft.bodySize },
+                    modelConfig: { bodyType: draft.bodyType, bodySize: draft.bodySize, proportions: draft.proportions },
                 }),
             });
             const result = await response.json() as { error?: string };
@@ -91,6 +315,7 @@ export function CharacterRigsClient({ characters, query }: Props) {
                 [character.id]: {
                     bodyType: inferredBodyType(character.gender),
                     bodySize: "normal",
+                    proportions: { ...DEFAULT_PROPORTIONS },
                 },
             }));
             setSaved((current) => ({ ...current, [character.id]: "Using automatic default" }));
@@ -121,25 +346,39 @@ export function CharacterRigsClient({ characters, query }: Props) {
                 <CardHeader>
                     <CardTitle>Generic rig settings</CardTitle>
                     <CardDescription>
-                        Tiny, small, normal, and large presets adjust the proportions of the generic rig. A character-specific GLB always takes priority and is never modified here.
+                        Choose a body-size preset, then fine-tune each body region. A character-specific GLB always takes priority and is never modified here.
                     </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                    <form action="/admin/character-rigs" method="get" className="flex gap-2">
-                        <div className="relative flex-1">
-                            <Search className="absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-                            <Input name="q" defaultValue={query} placeholder="Search characters…" className="pl-9" />
-                        </div>
-                        <Button type="submit" variant="secondary">Search</Button>
-                    </form>
+                    <div className="flex flex-col gap-2 sm:flex-row">
+                        <form action="/admin/character-rigs" method="get" className="flex min-w-0 flex-1 gap-2">
+                            <div className="relative flex-1">
+                                <Search className="absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                                <Input name="q" defaultValue={query} placeholder="Search characters…" className="pl-9" />
+                            </div>
+                            <Button type="submit" variant="secondary">Search</Button>
+                        </form>
+                        <Button type="button" variant="outline" onClick={exportCharacterList} disabled={exporting}>
+                            {exporting ? <LoaderCircle className="size-4 animate-spin" /> : <Download className="size-4" />}
+                            {exporting ? "Exporting…" : "Export IDs + names"}
+                        </Button>
+                    </div>
+                    {exportError && <p role="alert" className="text-sm text-destructive">{exportError}</p>}
+                    <p className="text-xs text-muted-foreground">
+                        Export downloads every matching character ID and name (up to 10,000), including characters beyond the 100 displayed below.
+                    </p>
 
                     <div className="space-y-3">
                         {characters.map((character) => {
                             const draft = drafts[character.id] ?? {
                                 bodyType: inferredBodyType(character.gender),
                                 bodySize: "normal",
+                                proportions: { ...DEFAULT_PROPORTIONS },
                             };
                             const hasCustomModel = Boolean(character.modelUrl.trim());
+                            const suggested = character.appearanceProfile
+                                ? suggestProportions(character.appearanceProfile)
+                                : null;
                             return (
                                 <div key={character.id} className="rounded-xl border p-3 sm:p-4">
                                     <div className="flex flex-wrap items-start justify-between gap-3">
@@ -155,6 +394,106 @@ export function CharacterRigsClient({ characters, query }: Props) {
                                                     : <Badge variant="outline">Automatic default</Badge>}
                                         </div>
                                     </div>
+
+                                    {character.appearanceProfile && (
+                                        <div className="mt-3 rounded-lg border bg-muted/30 p-3 text-sm">
+                                            <div className="flex flex-wrap items-center justify-between gap-2">
+                                                <p className="font-medium">Appearance profile</p>
+                                                <Badge variant={character.appearanceProfile.status === "approved" ? "default" : "outline"}>
+                                                    {character.appearanceProfile.status}{character.appearanceProfile.needsReview ? " · review needed" : ""}
+                                                </Badge>
+                                            </div>
+                                            <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
+                                                {PROFILE_TRAIT_FIELDS.map(({ key, label }) => {
+                                                    const value = character.appearanceProfile?.[key as keyof NonNullable<RigCharacter["appearanceProfile"]>];
+                                                    return (
+                                                        <div key={key} className="rounded-md border bg-background px-3 py-2">
+                                                            <p className="text-[11px] text-muted-foreground">{label}</p>
+                                                            <p className="text-sm font-medium capitalize">{String(value ?? "Not provided").replaceAll("_", " ")}</p>
+                                                        </div>
+                                                    );
+                                                })}
+                                            </div>
+                                            <p className="mt-1 text-xs text-muted-foreground">
+                                                Confidence: {character.appearanceProfile.confidence}% · Source: {character.appearanceProfile.source}
+                                            </p>
+                                            {character.appearanceProfile.specialFeatures.length > 0 && (
+                                                <p className="mt-1 text-xs">Features: {character.appearanceProfile.specialFeatures.join(", ")}</p>
+                                            )}
+                                            <label className="mt-3 block space-y-1 text-xs">
+                                                <span className="font-medium">Admin review notes</span>
+                                                <textarea
+                                                    value={reviewNotes[character.id] ?? ""}
+                                                    onChange={(event) => setReviewNotes((current) => ({ ...current, [character.id]: event.target.value.slice(0, 1000) }))}
+                                                    maxLength={1000}
+                                                    rows={2}
+                                                    placeholder="Record corrections or evidence to revisit…"
+                                                    className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                                                />
+                                            </label>
+                                            <div className="mt-2 flex flex-wrap gap-2">
+                                                <Button size="sm" variant="outline" onClick={() => updateAppearanceProfile(character, "save_notes")} disabled={saving !== null}>Save notes</Button>
+                                                <Button size="sm" onClick={() => updateAppearanceProfile(character, "approve")} disabled={saving !== null || character.appearanceProfile.status === "approved"}>Approve profile</Button>
+                                                <Button size="sm" variant="destructive" onClick={() => updateAppearanceProfile(character, "reject")} disabled={saving !== null || character.appearanceProfile.status === "rejected"}>Reject profile</Button>
+                                            </div>
+                                            {character.appearanceProfile.anatomyNotes && (
+                                                <p className="mt-1 text-xs text-muted-foreground">{character.appearanceProfile.anatomyNotes}</p>
+                                            )}
+                                        </div>
+                                    )}
+
+                                    {character.appearanceProfile && !hasCustomModel && (
+                                        <div className="mt-3 rounded-lg border border-primary/20 bg-primary/5 p-3">
+                                            <div className="flex flex-wrap items-center justify-between gap-2">
+                                                <div>
+                                                    <p className="text-sm font-medium">Suggested rig proportions</p>
+                                                    <p className="text-xs text-muted-foreground">
+                                                        Estimates from the appearance profile. These are starting points, not measured anatomy.
+                                                    </p>
+                                                </div>
+                                                <Button
+                                                    size="sm"
+                                                    variant="outline"
+                                                    disabled={!suggested || saving !== null}
+                                                    onClick={() => {
+                                                        if (!suggested) return;
+                                                        setDrafts((current) => ({
+                                                            ...current,
+                                                            [character.id]: {
+                                                                ...(current[character.id] ?? {
+                                                                    bodyType: inferredBodyType(character.gender),
+                                                                    bodySize: "normal",
+                                                                    proportions: { ...DEFAULT_PROPORTIONS },
+                                                                }),
+                                                                proportions: { ...suggested },
+                                                            },
+                                                        }));
+                                                        setSaved((current) => ({ ...current, [character.id]: "" }));
+                                                        setErrors((current) => ({ ...current, [character.id]: "" }));
+                                                    }}
+                                                >
+                                                    Use suggested values
+                                                </Button>
+                                            </div>
+                                            {suggested ? (
+                                                <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
+                                                    {PROPORTION_CONTROLS.map(({ key, label }) => (
+                                                        <div key={key} className="rounded-md border bg-background px-2 py-2">
+                                                            <p className="text-[11px] text-muted-foreground">{label}</p>
+                                                            <p className="text-sm font-medium tabular-nums">{Math.round(suggested[key] * 100)}%</p>
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            ) : (
+                                                <p className="mt-2 text-xs text-muted-foreground">
+                                                    This anatomy type ({character.appearanceProfile.anatomyType}) is not supported by the human/humanoid base-rig suggestion rules. No values were generated.
+                                                </p>
+                                            )}
+                                            <p className="mt-2 text-xs text-muted-foreground">
+                                                Applying suggestions only updates the unsaved sliders below. Select “Save settings” to persist them.
+                                            </p>
+                                        </div>
+                                    )}
 
                                     {hasCustomModel ? (
                                         <p className="mt-3 text-sm text-muted-foreground">
@@ -188,6 +527,25 @@ export function CharacterRigsClient({ characters, query }: Props) {
                                                         <option value="large">Large</option>
                                                     </select>
                                                 </label>
+                                            </div>
+                                            <div className="mt-5 grid gap-x-6 gap-y-4 sm:grid-cols-2">
+                                                {PROPORTION_CONTROLS.map(({ key, label }) => (
+                                                    <label key={key} className="space-y-1.5 text-sm">
+                                                        <span className="flex items-center justify-between gap-3">
+                                                            <span className="font-medium">{label}</span>
+                                                            <span className="tabular-nums text-muted-foreground">{Math.round(draft.proportions[key] * 100)}%</span>
+                                                        </span>
+                                                        <input
+                                                            type="range"
+                                                            min="0.65"
+                                                            max={["neckWidth", "overallBodyWidth", "upperArmWidth", "forearmWidth", "thighWidth", "lowerLegWidth"].includes(key) ? "2.25" : "1.5"}
+                                                            step="0.05"
+                                                            value={draft.proportions[key]}
+                                                            onChange={(event) => updateProportion(character.id, key, Number(event.target.value))}
+                                                            className="w-full accent-primary"
+                                                        />
+                                                    </label>
+                                                ))}
                                             </div>
                                             <div className="mt-3 flex flex-wrap items-center gap-2">
                                                 <Button size="sm" onClick={() => save(character)} disabled={saving !== null}>
