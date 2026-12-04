@@ -296,6 +296,55 @@ export function CharacterRigsClient({ characters, query }: Props) {
         }
     }
 
+    function addCustomPart(characterId: number) {
+        try {
+            const config = JSON.parse(appearanceJson[characterId] ?? "{}") as Record<string, any>;
+            const parts = Array.isArray(config.customParts) ? config.customParts : [];
+            config.customParts = [...parts, {
+                id: `custom-part-${parts.length + 1}`,
+                assetId: "armor_plate",
+                geometry: "primitive",
+                attachment: "chest",
+                visible: true,
+                position: [0, 0, 0],
+                rotation: [0, 0, 0],
+                scale: [1, 1, 1],
+                material: { color: "#596579", metallic: 0.35, roughness: 0.55 },
+            }];
+            setAppearanceJson((current) => ({ ...current, [characterId]: JSON.stringify(config, null, 2) }));
+            setSaved((current) => ({ ...current, [characterId]: "" }));
+            setErrors((current) => ({ ...current, [characterId]: "" }));
+        } catch {
+            setErrors((current) => ({ ...current, [characterId]: "Fix the JSON in Advanced configuration before adding a 3D part." }));
+        }
+    }
+
+    function updateCustomPart(characterId: number, index: number, update: Record<string, unknown>) {
+        try {
+            const config = JSON.parse(appearanceJson[characterId] ?? "{}") as Record<string, any>;
+            if (!Array.isArray(config.customParts) || !config.customParts[index]) return;
+            config.customParts[index] = { ...config.customParts[index], ...update };
+            setAppearanceJson((current) => ({ ...current, [characterId]: JSON.stringify(config, null, 2) }));
+            setSaved((current) => ({ ...current, [characterId]: "" }));
+            setErrors((current) => ({ ...current, [characterId]: "" }));
+        } catch {
+            setErrors((current) => ({ ...current, [characterId]: "Fix the JSON in Advanced configuration before editing 3D parts." }));
+        }
+    }
+
+    function removeCustomPart(characterId: number, index: number) {
+        try {
+            const config = JSON.parse(appearanceJson[characterId] ?? "{}") as Record<string, any>;
+            if (!Array.isArray(config.customParts)) return;
+            config.customParts = config.customParts.filter((_: unknown, partIndex: number) => partIndex !== index);
+            setAppearanceJson((current) => ({ ...current, [characterId]: JSON.stringify(config, null, 2) }));
+            setSaved((current) => ({ ...current, [characterId]: "" }));
+            setErrors((current) => ({ ...current, [characterId]: "" }));
+        } catch {
+            setErrors((current) => ({ ...current, [characterId]: "Fix the JSON in Advanced configuration before removing 3D parts." }));
+        }
+    }
+
     async function saveCharacterAppearance(character: RigCharacter, action: "save_draft" | "approve" | "reject") {
         setSaving(character.id);
         setErrors((current) => ({ ...current, [character.id]: "" }));
@@ -486,6 +535,39 @@ export function CharacterRigsClient({ characters, query }: Props) {
                                                 <div className="mt-2 grid gap-3 sm:grid-cols-2">
                                                     <label className="space-y-1 text-xs"><span className="font-medium">Hair style</span><select value={String(readAppearanceConfig(character.id).hair?.style ?? "none")} onChange={(event) => updateAppearanceField(character.id, ["hair", "style"], event.target.value)} className="h-9 w-full rounded-md border border-input bg-background px-2"><option value="none">None</option><option value="bald">Bald</option><option value="short">Short</option><option value="medium">Medium</option><option value="long">Long</option><option value="ponytail">Ponytail</option><option value="spiky">Spiky</option><option value="curly">Curly</option><option value="mohawk">Mohawk</option><option value="braided">Braided</option><option value="tentacles">Tentacles</option><option value="custom">Custom</option></select></label>
                                                     <label className="space-y-1 text-xs"><span className="font-medium">Hair color</span><input type="color" value={String(readAppearanceConfig(character.id).hair?.color ?? "#808080")} onChange={(event) => updateAppearanceField(character.id, ["hair", "color"], event.target.value)} className="h-9 w-full rounded-md border border-input bg-background p-1" /></label>
+                                                </div>
+                                            </div>
+                                            <div className="rounded-md border p-3">
+                                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                                    <div>
+                                                        <p className="text-sm font-semibold">3D parts</p>
+                                                        <p className="text-xs text-muted-foreground">These primitive parts are supported by the current combat renderer and can appear on the character after approval.</p>
+                                                    </div>
+                                                    <Button type="button" size="sm" variant="outline" onClick={() => addCustomPart(character.id)}>Add 3D part</Button>
+                                                </div>
+                                                <div className="mt-3 space-y-3">
+                                                    {(Array.isArray(readAppearanceConfig(character.id).customParts) ? readAppearanceConfig(character.id).customParts : []).map((part: Record<string, any>, index: number) => (
+                                                        <div key={String(part.id ?? index)} className="rounded-md bg-muted/30 p-3">
+                                                            <div className="flex items-center justify-between gap-2">
+                                                                <p className="text-xs font-semibold">Part {index + 1} · {String(part.id ?? "unnamed")}</p>
+                                                                <Button type="button" size="sm" variant="ghost" className="h-7 text-destructive" onClick={() => removeCustomPart(character.id, index)}>Remove</Button>
+                                                            </div>
+                                                            <div className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+                                                                <label className="space-y-1 text-xs"><span className="font-medium">Shape</span><select value={String(part.assetId ?? "armor_plate")} onChange={(event) => updateCustomPart(character.id, index, { assetId: event.target.value, geometry: "primitive" })} className="h-9 w-full rounded-md border border-input bg-background px-2"><option value="armor_plate">Armor plate</option><option value="box">Box</option><option value="sphere">Sphere</option><option value="rounded_detail">Rounded detail</option><option value="capsule">Capsule</option><option value="cylinder">Cylinder</option><option value="cone">Cone</option><option value="torus">Torus</option><option value="mask">Mask</option></select></label>
+                                                                <label className="space-y-1 text-xs"><span className="font-medium">Attach to</span><select value={String(part.attachment ?? "chest")} onChange={(event) => updateCustomPart(character.id, index, { attachment: event.target.value })} className="h-9 w-full rounded-md border border-input bg-background px-2"><option value="head">Head</option><option value="neck">Neck</option><option value="chest">Chest</option><option value="spine">Spine</option><option value="left_shoulder">Left shoulder</option><option value="right_shoulder">Right shoulder</option><option value="left_upper_arm">Left upper arm</option><option value="right_upper_arm">Right upper arm</option><option value="left_forearm">Left forearm</option><option value="right_forearm">Right forearm</option><option value="left_hand">Left hand</option><option value="right_hand">Right hand</option><option value="waist">Waist</option><option value="left_thigh">Left thigh</option><option value="right_thigh">Right thigh</option><option value="left_foot">Left foot</option><option value="right_foot">Right foot</option></select></label>
+                                                                <label className="space-y-1 text-xs"><span className="font-medium">Part color</span><input type="color" value={String(part.material?.color ?? "#596579")} onChange={(event) => updateCustomPart(character.id, index, { material: { ...(part.material ?? {}), color: event.target.value } })} className="h-9 w-full rounded-md border border-input bg-background p-1" /></label>
+                                                                <label className="flex items-center gap-2 pt-5 text-xs"><input type="checkbox" checked={part.visible !== false} onChange={(event) => updateCustomPart(character.id, index, { visible: event.target.checked })} /> Visible in combat</label>
+                                                            </div>
+                                                            <div className="mt-3 grid grid-cols-3 gap-3">
+                                                                {(["x", "y", "z"] as const).map((axis, axisIndex) => (
+                                                                    <label key={axis} className="space-y-1 text-xs"><span className="font-medium">Size {axis.toUpperCase()}: {Number(part.scale?.[axisIndex] ?? 1).toFixed(2)}</span><input type="range" min="0.1" max="3" step="0.05" value={Number(part.scale?.[axisIndex] ?? 1)} onChange={(event) => { const scale = Array.isArray(part.scale) ? [...part.scale] : [1, 1, 1]; scale[axisIndex] = Number(event.target.value); updateCustomPart(character.id, index, { scale }); }} className="w-full accent-primary" /></label>
+                                                                ))}
+                                                            </div>
+                                                        </div>
+                                                    ))}
+                                                    {(!Array.isArray(readAppearanceConfig(character.id).customParts) || readAppearanceConfig(character.id).customParts.length === 0) && (
+                                                        <p className="text-xs text-muted-foreground">No custom 3D parts yet. Add one to create a visible primitive attached to the character rig.</p>
+                                                    )}
                                                 </div>
                                             </div>
                                             <details className="rounded-md border p-3">
