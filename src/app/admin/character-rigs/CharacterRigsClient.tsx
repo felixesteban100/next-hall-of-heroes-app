@@ -528,7 +528,10 @@ export function CharacterRigsClient({ characters, query }: Props) {
                                             <p className="font-medium">{character.name}</p>
                                             <p className="text-xs text-muted-foreground">#{character.id} · Gender: {character.gender || "Unknown"}</p>
                                         </div>
-                                        <div className="flex flex-wrap gap-2">
+                                        <div className="flex flex-wrap items-center gap-2">
+                                            <Button type="button" size="sm" variant="outline" onClick={() => { setPreviewCharacterId(character.id); setPreviewFrameReady(false); }}>
+                                                Live 3D preview
+                                            </Button>
                                             {hasCustomModel
                                                 ? <Badge variant="secondary">Custom GLB takes priority</Badge>
                                                 : character.modelConfig
