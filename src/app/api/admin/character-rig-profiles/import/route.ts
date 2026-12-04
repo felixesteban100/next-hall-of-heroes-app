@@ -111,11 +111,15 @@ export async function POST(request: NextRequest) {
                 continue;
             }
 
-            await collectionCharacters.updateOne(
+            const updateResult = await collectionCharacters.updateOne(
                 { id: item.id, name: character.name },
                 { $set: { appearanceProfile: item.profile } }
             );
-            report.updated.push(`${item.name} (#${item.id})`);
+            if (updateResult.matchedCount) {
+                report.updated.push(`${item.name} (#${item.id})`);
+            } else {
+                report.skipped.push({ id: item.id, name: item.name, reason: "Character changed during import; retry after checking the record." });
+            }
         }
 
         return NextResponse.json({
