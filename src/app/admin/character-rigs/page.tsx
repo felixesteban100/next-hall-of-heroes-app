@@ -29,6 +29,7 @@ export default async function CharacterRigsPage({ searchParams }: { searchParams
             modelUrl: 1,
             modelConfig: 1,
             appearanceProfile: 1,
+            appearanceConfig: 1,
         },
     }).sort({ name: 1 }).limit(100).toArray();
 
@@ -40,6 +41,7 @@ export default async function CharacterRigsPage({ searchParams }: { searchParams
         modelUrl: character.modelUrl ?? "",
         modelConfig: character.modelConfig ?? null,
         appearanceProfile: character.appearanceProfile ?? null,
+        appearanceConfig: character.appearanceConfig ?? null,
     }));
 
     return <CharacterRigsClient characters={characters} query={query} />;
