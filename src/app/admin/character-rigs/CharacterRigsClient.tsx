@@ -106,68 +106,63 @@ function inferredBodyType(gender: string) {
 type AppearanceProfile = NonNullable<RigCharacter["appearanceProfile"]>;
 
 function suggestProportions(profile: AppearanceProfile): Proportions | null {
-    // The generic base rigs currently support human/humanoid anatomy only.
+    // Generic suggestions are intentionally conservative: profile labels are
+    // descriptive, not measurements, and should not globally shrink a character.
     if (!["human", "humanoid"].includes(profile.anatomyType)) return null;
 
     const result = { ...DEFAULT_PROPORTIONS };
     const set = (key: keyof Proportions, value: number) => {
         result[key] = Math.max(0.65, Math.min(2.25, Math.round(value * 20) / 20));
     };
-    const values: Record<string, number> = {
-        very_slim: 0.84, slim: 0.92, average: 1, athletic: 1.04,
-        muscular: 1.12, bulky: 1.2, heavy: 1.16,
-    };
 
-    if (values[profile.build] !== undefined) {
-        const build = values[profile.build];
-        set("overallBodyWidth", build);
-        set("torsoWidth", build);
-        set("upperArmWidth", build);
-        set("forearmWidth", build);
-        set("thighWidth", build);
-        set("lowerLegWidth", 1 + (build - 1) * 0.65);
-    }
-    const fat: Record<string, number> = { very_low: 0.94, low: 0.97, average: 1, high: 1.08, very_high: 1.15 };
-    if (fat[profile.bodyFat] !== undefined) {
-        const factor = fat[profile.bodyFat];
-        set("torsoWidth", result.torsoWidth * factor);
-        set("hipWidth", factor);
-    }
-    const muscle: Record<string, number> = { low: 0.94, average: 1, high: 1.08, very_high: 1.14 };
-    if (muscle[profile.muscleMass] !== undefined) {
-        const factor = muscle[profile.muscleMass];
-        set("upperArmWidth", result.upperArmWidth * factor);
-        set("forearmWidth", result.forearmWidth * factor);
-        set("thighWidth", result.thighWidth * factor);
-        set("lowerLegWidth", result.lowerLegWidth * factor);
-    }
-    const frame: Record<string, number> = { narrow: 0.92, average: 1, broad: 1.1 };
-    if (frame[profile.bodyFrame] !== undefined) {
-        const factor = frame[profile.bodyFrame];
-        set("shoulderWidth", factor);
-        set("hipWidth", result.hipWidth * (1 + (factor - 1) * 0.6));
-    }
-    const stature: Record<string, number> = { very_short: 0.82, short: 0.92, average: 1, tall: 1.1, very_tall: 1.2 };
-    if (stature[profile.stature] !== undefined) set("stature", stature[profile.stature]);
-    const shoulders: Record<string, number> = { narrow: 0.9, average: 1, broad: 1.12, sloped: 0.94 };
-    if (shoulders[profile.shoulderShape] !== undefined) set("shoulderWidth", result.shoulderWidth * shoulders[profile.shoulderShape]);
-    const waist: Record<string, number> = { narrow: 0.9, average: 1, wide: 1.1 };
-    if (waist[profile.waistShape] !== undefined) set("torsoWidth", result.torsoWidth * waist[profile.waistShape]);
-    const hips: Record<string, number> = { narrow: 0.9, average: 1, wide: 1.12 };
-    if (hips[profile.hipShape] !== undefined) set("hipWidth", result.hipWidth * hips[profile.hipShape]);
-    if (profile.torsoShape === "barrel") set("torsoWidth", result.torsoWidth * 1.08);
-    if (profile.legProportion === "short") set("legLength", 0.9);
-    if (profile.legProportion === "long") set("legLength", 1.1);
-    if (profile.armProportion === "short") set("armLength", 0.9);
-    if (profile.armProportion === "long") set("armLength", 1.1);
-    const head: Record<string, number> = { small: 0.9, average: 1, large: 1.12 };
-    if (head[profile.headScale] !== undefined) set("headSize", head[profile.headScale]);
-    const neck: Record<string, number> = { thin: 0.88, average: 1, thick: 1.16 };
-    if (neck[profile.neckBuild] !== undefined) set("neckWidth", neck[profile.neckBuild]);
-    const hands: Record<string, number> = { small: 0.9, average: 1, large: 1.12 };
-    if (hands[profile.handScale] !== undefined) set("handSize", hands[profile.handScale]);
-    const feet: Record<string, number> = { small: 0.9, average: 1, large: 1.12 };
-    if (feet[profile.footScale] !== undefined) set("footSize", feet[profile.footScale]);
+    const build: Record<string, number> = {
+        very_slim: 0.9, slim: 0.95, average: 1, athletic: 1.04,
+        muscular: 1.1, bulky: 1.16, heavy: 1.12,
+    };
+    const buildFactor = build[profile.build] ?? 1;
+
+    // Overall body scale stays neutral. Body shape belongs in regional controls.
+    set("overallBodyWidth", 1);
+    set("stature", ({ very_short: 0.9, short: 0.95, average: 1, tall: 1.05, very_tall: 1.1 } as Record<string, number>)[profile.stature] ?? 1);
+
+    const bodyFat: Record<string, number> = { very_low: 0.98, low: 0.99, average: 1, high: 1.04, very_high: 1.08 };
+    const waist: Record<string, number> = { narrow: 0.94, average: 1, wide: 1.06 };
+    const torsoShape: Record<string, number> = { average: 1, barrel: 1.06 };
+    // Blend signals instead of multiplying several reductions together.
+    const torsoFactor =
+        1 + (buildFactor - 1) * 0.35 +
+        ((bodyFat[profile.bodyFat] ?? 1) - 1) * 0.35 +
+        ((waist[profile.waistShape] ?? 1) - 1) * 0.2 +
+        ((torsoShape[profile.torsoShape] ?? 1) - 1) * 0.1;
+    set("torsoWidth", torsoFactor);
+
+    const frame: Record<string, number> = { narrow: 0.95, average: 1, broad: 1.08 };
+    const shoulders: Record<string, number> = { narrow: 0.95, average: 1, broad: 1.08, sloped: 0.97 };
+    set("shoulderWidth", 1 + ((frame[profile.bodyFrame] ?? 1) - 1) * 0.55 + ((shoulders[profile.shoulderShape] ?? 1) - 1) * 0.45);
+
+    const hips: Record<string, number> = { narrow: 0.95, average: 1, wide: 1.08 };
+    set("hipWidth", 1 + ((frame[profile.bodyFrame] ?? 1) - 1) * 0.35 + ((hips[profile.hipShape] ?? 1) - 1) * 0.65);
+
+    const muscle: Record<string, number> = { low: 0.97, average: 1, high: 1.05, very_high: 1.1 };
+    const limbFactor = 1 + (buildFactor - 1) * 0.6 + ((muscle[profile.muscleMass] ?? 1) - 1) * 0.4;
+    set("upperArmWidth", limbFactor);
+    set("forearmWidth", limbFactor);
+    set("thighWidth", limbFactor);
+    set("lowerLegWidth", 1 + (limbFactor - 1) * 0.7);
+
+    const legLength: Record<string, number> = { short: 0.95, average: 1, long: 1.05 };
+    const armLength: Record<string, number> = { short: 0.95, average: 1, long: 1.05 };
+    set("legLength", legLength[profile.legProportion] ?? 1);
+    set("armLength", armLength[profile.armProportion] ?? 1);
+
+    const head: Record<string, number> = { small: 0.95, average: 1, large: 1.08 };
+    const neck: Record<string, number> = { thin: 0.95, average: 1, thick: 1.08 };
+    const hands: Record<string, number> = { small: 0.95, average: 1, large: 1.08 };
+    const feet: Record<string, number> = { small: 0.95, average: 1, large: 1.08 };
+    set("headSize", head[profile.headScale] ?? 1);
+    set("neckWidth", neck[profile.neckBuild] ?? 1);
+    set("handSize", hands[profile.handScale] ?? 1);
+    set("footSize", feet[profile.footScale] ?? 1);
 
     return result;
 }
