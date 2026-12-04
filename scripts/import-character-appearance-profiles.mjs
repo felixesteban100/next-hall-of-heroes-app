@@ -46,8 +46,12 @@ try {
     process.exit(1);
 }
 
-const setCookie = loginResponse.headers.get("set-cookie");
-const cookie = setCookie?.split(";")[0];
+const setCookies = typeof loginResponse.headers.getSetCookie === "function"
+    ? loginResponse.headers.getSetCookie()
+    : [loginResponse.headers.get("set-cookie") || ""];
+const cookie = setCookies
+    .map((value) => value.split(";")[0].trim())
+    .find((value) => value.startsWith("hoh_admin_session="));
 if (!cookie || loginResponse.status < 300 || loginResponse.status >= 400) {
     console.error("Admin login failed. Check the URL and ADMIN_PASSWORD configuration.");
     process.exit(1);
