@@ -37,7 +37,10 @@ export type RigCharacter = {
     modelUrl: string;
     modelConfig: RigConfig | null;
     appearanceProfile: {
-        build: string; bodyFrame: string; stature: string; anatomyType: string;
+        build: string; bodyFat: string; muscleMass: string; bodyFrame: string; stature: string;
+        shoulderShape: string; waistShape: string; hipShape: string; torsoShape: string;
+        legProportion: string; armProportion: string; headScale: string; neckBuild: string;
+        handScale: string; footScale: string; limbDefinition: string; anatomyType: string;
         confidence: number; source: string; status: "draft" | "approved" | "rejected";
         needsReview: boolean; anatomyNotes: string; specialFeatures: string[]; reviewNotes?: string;
     } | null;
@@ -57,6 +60,26 @@ const BODY_SIZE_PRESETS: Record<RigConfig["bodySize"], Proportions> = {
     normal: { ...DEFAULT_PROPORTIONS },
     large: { ...DEFAULT_PROPORTIONS, stature: 1.25, torsoWidth: 1.14, shoulderWidth: 1.14, hipWidth: 1.12, armLength: 1.1, legLength: 1.12 },
 };
+const PROFILE_TRAIT_FIELDS: { key: string; label: string }[] = [
+    { key: "build", label: "Build" },
+    { key: "bodyFat", label: "Body fat" },
+    { key: "muscleMass", label: "Muscle mass" },
+    { key: "bodyFrame", label: "Body frame" },
+    { key: "stature", label: "Stature" },
+    { key: "shoulderShape", label: "Shoulder shape" },
+    { key: "waistShape", label: "Waist shape" },
+    { key: "hipShape", label: "Hip shape" },
+    { key: "torsoShape", label: "Torso shape" },
+    { key: "legProportion", label: "Leg proportion" },
+    { key: "armProportion", label: "Arm proportion" },
+    { key: "headScale", label: "Head scale" },
+    { key: "neckBuild", label: "Neck build" },
+    { key: "handScale", label: "Hand scale" },
+    { key: "footScale", label: "Foot scale" },
+    { key: "limbDefinition", label: "Limb definition" },
+    { key: "anatomyType", label: "Anatomy type" },
+];
+
 const PROPORTION_CONTROLS: { key: keyof Proportions; label: string }[] = [
     { key: "overallBodyWidth", label: "Overall body scale (entire character)" },
     { key: "stature", label: "Overall stature" },
@@ -312,12 +335,17 @@ export function CharacterRigsClient({ characters, query }: Props) {
                                                     {character.appearanceProfile.status}{character.appearanceProfile.needsReview ? " · review needed" : ""}
                                                 </Badge>
                                             </div>
-                                            <p className="mt-2 text-muted-foreground">
-                                                Build: {character.appearanceProfile.build.replaceAll("_", " ")} ·
-                                                Frame: {character.appearanceProfile.bodyFrame} ·
-                                                Stature: {character.appearanceProfile.stature.replaceAll("_", " ")} ·
-                                                Anatomy: {character.appearanceProfile.anatomyType}
-                                            </p>
+                                            <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
+                                                {PROFILE_TRAIT_FIELDS.map(({ key, label }) => {
+                                                    const value = character.appearanceProfile?.[key as keyof NonNullable<RigCharacter["appearanceProfile"]>];
+                                                    return (
+                                                        <div key={key} className="rounded-md border bg-background px-3 py-2">
+                                                            <p className="text-[11px] text-muted-foreground">{label}</p>
+                                                            <p className="text-sm font-medium capitalize">{String(value ?? "Not provided").replaceAll("_", " ")}</p>
+                                                        </div>
+                                                    );
+                                                })}
+                                            </div>
                                             <p className="mt-1 text-xs text-muted-foreground">
                                                 Confidence: {character.appearanceProfile.confidence}% · Source: {character.appearanceProfile.source}
                                             </p>
