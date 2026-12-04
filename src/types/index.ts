@@ -111,7 +111,9 @@ export type Character = {
     /** Optional GLB model path served by the game frontend. */
     modelUrl?: string;
     /** Optional generic base-rig selection and body-size preset. */
-    modelConfig?: CharacterModelConfig;\n    /** Structured physical traits used to derive generic rig proportions. */\n    appearanceProfile?: CharacterAppearanceProfile;
+    modelConfig?: CharacterModelConfig;
+    /** Structured physical traits used to derive generic rig proportions. */
+    appearanceProfile?: CharacterAppearanceProfile;
 }
 
 export type Universe = {
