@@ -57,3 +57,25 @@ Allowed values for each categorical field are defined by `CharacterAppearancePro
 - The response reports updated entries and skipped entries with reasons.
 
 For security, keep MongoDB credentials in the admin app's server environment. The external AI/script should send its JSON to this authenticated endpoint rather than receiving database credentials.
+
+## Run the local import script
+
+The repository includes `scripts/import-character-appearance-profiles.mjs`. It signs in through the existing admin login route, then submits batches of at most 500 profiles to the import endpoint. It uses your admin password only for the login request; it never connects to MongoDB directly.
+
+Requirements: Node.js 20 or newer.
+
+PowerShell (local development):
+
+```powershell
+$env:ADMIN_PASSWORD = "your-admin-password"
+node .\\scripts\\import-character-appearance-profiles.mjs .\\profiles.json
+```
+
+PowerShell (deployed admin app):
+
+```powershell
+$env:ADMIN_PASSWORD = "your-admin-password"
+node .\\scripts\\import-character-appearance-profiles.mjs .\\profiles.json --url=https://your-admin-app.vercel.app
+```
+
+You can also set `HOH_ADMIN_URL` instead of passing `--url`. Do not commit your password or generated character JSON. The script prints per-batch totals and any skipped records.
