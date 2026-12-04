@@ -2,8 +2,6 @@ import { NextRequest, NextResponse } from "next/server";
 import { collectionCharacters } from "@/db/mongodb";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
 
-export const runtime = "nodejs";
-
 function escapeRegex(value: string) {
     return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
