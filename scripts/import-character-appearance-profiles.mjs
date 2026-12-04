@@ -8,8 +8,11 @@ const baseUrlArg = args.find((arg) => arg.startsWith("--url="))?.slice(6);
 const baseUrl = (baseUrlArg || process.env.HOH_ADMIN_URL || "http://localhost:3000").replace(/\/$/, "");
 const password = process.env.ADMIN_PASSWORD;
 const vercelBypassSecret = process.env.VERCEL_AUTOMATION_BYPASS_SECRET;
+// Send the bypass header on every request. Do not request a bypass cookie:
+ // Vercel responds to x-vercel-set-bypass-cookie with a redirect, which this
+ // API script intentionally handles manually for the app's own login redirect.
 const vercelHeaders = vercelBypassSecret
-    ? { "x-vercel-protection-bypass": vercelBypassSecret, "x-vercel-set-bypass-cookie": "true" }
+    ? { "x-vercel-protection-bypass": vercelBypassSecret }
     : {};
 
 if (!inputPath || !password) {
