@@ -558,10 +558,29 @@ export function CharacterRigsClient({ characters, query }: Props) {
                                                                 <label className="space-y-1 text-xs"><span className="font-medium">Part color</span><input type="color" value={String(part.material?.color ?? "#596579")} onChange={(event) => updateCustomPart(character.id, index, { material: { ...(part.material ?? {}), color: event.target.value } })} className="h-9 w-full rounded-md border border-input bg-background p-1" /></label>
                                                                 <label className="flex items-center gap-2 pt-5 text-xs"><input type="checkbox" checked={part.visible !== false} onChange={(event) => updateCustomPart(character.id, index, { visible: event.target.checked })} /> Visible in combat</label>
                                                             </div>
-                                                            <div className="mt-3 grid grid-cols-3 gap-3">
-                                                                {(["x", "y", "z"] as const).map((axis, axisIndex) => (
-                                                                    <label key={axis} className="space-y-1 text-xs"><span className="font-medium">Size {axis.toUpperCase()}: {Number(part.scale?.[axisIndex] ?? 1).toFixed(2)}</span><input type="range" min="0.1" max="3" step="0.05" value={Number(part.scale?.[axisIndex] ?? 1)} onChange={(event) => { const scale = Array.isArray(part.scale) ? [...part.scale] : [1, 1, 1]; scale[axisIndex] = Number(event.target.value); updateCustomPart(character.id, index, { scale }); }} className="w-full accent-primary" /></label>
-                                                                ))}
+                                                            <div className="mt-3">
+                                                                <p className="text-xs font-semibold">Position relative to attachment</p>
+                                                                <div className="mt-2 grid grid-cols-3 gap-3">
+                                                                    {(["x", "y", "z"] as const).map((axis, axisIndex) => (
+                                                                        <label key={axis} className="space-y-1 text-xs"><span className="font-medium">Position {axis.toUpperCase()}: {Number(part.position?.[axisIndex] ?? 0).toFixed(2)}</span><input type="range" min="-1.5" max="1.5" step="0.05" value={Number(part.position?.[axisIndex] ?? 0)} onChange={(event) => { const position = Array.isArray(part.position) ? [...part.position] : [0, 0, 0]; position[axisIndex] = Number(event.target.value); updateCustomPart(character.id, index, { position }); }} className="w-full accent-primary" /></label>
+                                                                    ))}
+                                                                </div>
+                                                            </div>
+                                                            <div className="mt-3">
+                                                                <p className="text-xs font-semibold">Size</p>
+                                                                <div className="mt-2 grid grid-cols-3 gap-3">
+                                                                    {(["x", "y", "z"] as const).map((axis, axisIndex) => (
+                                                                        <label key={axis} className="space-y-1 text-xs"><span className="font-medium">Size {axis.toUpperCase()}: {Number(part.scale?.[axisIndex] ?? 1).toFixed(2)}</span><input type="range" min="0.1" max="3" step="0.05" value={Number(part.scale?.[axisIndex] ?? 1)} onChange={(event) => { const scale = Array.isArray(part.scale) ? [...part.scale] : [1, 1, 1]; scale[axisIndex] = Number(event.target.value); updateCustomPart(character.id, index, { scale }); }} className="w-full accent-primary" /></label>
+                                                                    ))}
+                                                                </div>
+                                                            </div>
+                                                            <div className="mt-3">
+                                                                <p className="text-xs font-semibold">Rotation (degrees)</p>
+                                                                <div className="mt-2 grid grid-cols-3 gap-3">
+                                                                    {(["x", "y", "z"] as const).map((axis, axisIndex) => (
+                                                                        <label key={axis} className="space-y-1 text-xs"><span className="font-medium">Rotate {axis.toUpperCase()}: {Math.round(Number(part.rotation?.[axisIndex] ?? 0) * 180 / Math.PI)}°</span><input type="range" min="-180" max="180" step="5" value={Math.round(Number(part.rotation?.[axisIndex] ?? 0) * 180 / Math.PI)} onChange={(event) => { const rotation = Array.isArray(part.rotation) ? [...part.rotation] : [0, 0, 0]; rotation[axisIndex] = Number(event.target.value) * Math.PI / 180; updateCustomPart(character.id, index, { rotation }); }} className="w-full accent-primary" /></label>
+                                                                    ))}
+                                                                </div>
                                                             </div>
                                                         </div>
                                                     ))}
