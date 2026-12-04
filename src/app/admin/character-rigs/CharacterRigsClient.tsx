@@ -36,6 +36,7 @@ export type RigCharacter = {
     gender: string;
     modelUrl: string;
     modelConfig: RigConfig | null;
+    appearanceConfig: Record<string, unknown> | null;
     appearanceProfile: {
         build: string; bodyFat: string; muscleMass: string; bodyFrame: string; stature: string;
         shoulderShape: string; waistShape: string; hipShape: string; torsoShape: string;
@@ -180,6 +181,9 @@ export function CharacterRigsClient({ characters, query }: Props) {
     const [exporting, setExporting] = useState(false);
     const [exportError, setExportError] = useState("");
     const [errors, setErrors] = useState<Record<number, string>>({});
+    const [appearanceJson, setAppearanceJson] = useState<Record<number, string>>(() => Object.fromEntries(
+        characters.map((character) => [character.id, character.appearanceConfig ? JSON.stringify(character.appearanceConfig, null, 2) : JSON.stringify({ schemaVersion: 1, status: "draft", source: "manual", confidence: 0, needsReview: true, face: {}, hair: { style: "none", color: "#808080" }, outfit: {}, armor: {}, accessories: { parts: [] }, customParts: [] }, null, 2)])
+    ));
     const [reviewNotes, setReviewNotes] = useState<Record<number, string>>(() => Object.fromEntries(
         characters.filter((character) => character.appearanceProfile).map((character) => [character.id, character.appearanceProfile?.reviewNotes ?? ""])
     ));
@@ -261,6 +265,33 @@ export function CharacterRigsClient({ characters, query }: Props) {
                 ...current,
                 [character.id]: error instanceof Error ? error.message : "Unable to update appearance profile.",
             }));
+        } finally {
+            setSaving(null);
+        }
+    }
+
+    async function saveCharacterAppearance(character: RigCharacter, action: "save_draft" | "approve" | "reject") {
+        setSaving(character.id);
+        setErrors((current) => ({ ...current, [character.id]: "" }));
+        try {
+            let config: unknown;
+            try {
+                config = JSON.parse(appearanceJson[character.id] ?? "");
+            } catch {
+                throw new Error("Appearance configuration must be valid JSON.");
+            }
+            const response = await fetch("/api/admin/character-rigs", {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                credentials: "same-origin",
+                body: JSON.stringify({ characterId: character.id, appearanceConfigAction: action, appearanceConfig: config }),
+            });
+            const result = await response.json() as { error?: string };
+            if (!response.ok) throw new Error(result.error || "Unable to save appearance configuration.");
+            setSaved((current) => ({ ...current, [character.id]: action === "approve" ? "3D appearance approved" : action === "reject" ? "Appearance rejected" : "Appearance draft saved" }));
+            window.location.reload();
+        } catch (error) {
+            setErrors((current) => ({ ...current, [character.id]: error instanceof Error ? error.message : "Unable to save appearance configuration." }));
         } finally {
             setSaving(null);
         }
@@ -392,6 +423,41 @@ export function CharacterRigsClient({ characters, query }: Props) {
                                                 : character.modelConfig
                                                     ? <Badge variant="outline">Manual override</Badge>
                                                     : <Badge variant="outline">Automatic default</Badge>}
+                                        </div>
+                                    </div>
+
+                                    <div className="mt-3 rounded-lg border p-3">
+                                        <div className="flex flex-wrap items-center justify-between gap-2">
+                                            <div>
+                                                <p className="text-sm font-semibold">Character-specific 3D appearance</p>
+                                                <p className="text-xs text-muted-foreground">Edit face, hair, costume, armor, accessories, materials, and custom parts. This is a manual configuration workspace, not automatic image analysis.</p>
+                                            </div>
+                                            <Badge variant={character.appearanceConfig?.status === "approved" ? "default" : "outline"}>
+                                                {String(character.appearanceConfig?.status ?? "not configured")}
+                                            </Badge>
+                                        </div>
+                                        {character.appearanceConfig?.referenceImages && Array.isArray(character.appearanceConfig.referenceImages) && (
+                                            <div className="mt-2 flex flex-wrap gap-2">
+                                                {(character.appearanceConfig.referenceImages as Array<{url?: string; notes?: string}>).slice(0, 4).map((image, index) => image.url ? (
+                                                    <a key={index} href={image.url} target="_blank" rel="noreferrer" className="text-xs text-primary underline">{image.notes || `Reference ${index + 1}`}</a>
+                                                ) : null)}
+                                            </div>
+                                        )}
+                                        <label className="mt-3 block space-y-1 text-xs">
+                                            <span className="font-medium">Appearance configuration JSON</span>
+                                            <textarea
+                                                value={appearanceJson[character.id] ?? ""}
+                                                onChange={(event) => setAppearanceJson((current) => ({ ...current, [character.id]: event.target.value.slice(0, 50000) }))}
+                                                rows={12}
+                                                spellCheck={false}
+                                                className="w-full rounded-md border border-input bg-background px-3 py-2 font-mono text-xs"
+                                            />
+                                        </label>
+                                        <p className="mt-1 text-xs text-muted-foreground">Only configurations marked approved and not needing review are applied by the 3D renderer. Save as draft while editing; approve only after checking the result.</p>
+                                        <div className="mt-2 flex flex-wrap gap-2">
+                                            <Button size="sm" variant="outline" onClick={() => saveCharacterAppearance(character, "save_draft")} disabled={saving !== null}>Save appearance draft</Button>
+                                            <Button size="sm" onClick={() => saveCharacterAppearance(character, "approve")} disabled={saving !== null}>Approve 3D appearance</Button>
+                                            <Button size="sm" variant="destructive" onClick={() => saveCharacterAppearance(character, "reject")} disabled={saving !== null}>Reject appearance</Button>
                                         </div>
                                     </div>
 
