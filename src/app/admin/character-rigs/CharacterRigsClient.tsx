@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Check, Download, LoaderCircle, Search, SlidersHorizontal } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -169,6 +169,8 @@ function suggestProportions(profile: AppearanceProfile): Proportions | null {
 }
 
 export function CharacterRigsClient({ characters, query }: Props) {
+    const [previewCharacterId, setPreviewCharacterId] = useState<number | null>(null);
+    const [previewFrameReady, setPreviewFrameReady] = useState(false);
     const [drafts, setDrafts] = useState<Record<number, Draft>>(() => Object.fromEntries(
         characters.map((character) => [character.id, {
             bodyType: character.modelConfig?.bodyType ?? inferredBodyType(character.gender),
@@ -211,6 +213,40 @@ export function CharacterRigsClient({ characters, query }: Props) {
         setSaved((current) => ({ ...current, [id]: "" }));
         setErrors((current) => ({ ...current, [id]: "" }));
     }
+
+    const previewCharacter = characters.find((character) => character.id === previewCharacterId) ?? null;
+
+    useEffect(() => {
+        if (!previewCharacter || !previewFrameReady) return;
+        const draft = drafts[previewCharacter.id];
+        const modelConfig = previewCharacter.modelUrl.trim()
+            ? previewCharacter.modelConfig ?? undefined
+            : draft?.bodyType === "male" || draft?.bodyType === "female"
+                ? {
+                    bodyType: draft.bodyType,
+                    bodySize: (draft.bodySize in BODY_SIZE_PRESETS ? draft.bodySize : "normal") as RigConfig["bodySize"],
+                    proportions: draft.proportions,
+                }
+                : undefined;
+        let appearanceConfig: Record<string, unknown> = {};
+        try {
+            const parsed = JSON.parse(appearanceJson[previewCharacter.id] ?? "{}");
+            if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) appearanceConfig = parsed;
+        } catch {
+            // Invalid in-progress JSON is omitted until corrected.
+        }
+        const frame = document.getElementById("character-appearance-preview-frame") as HTMLIFrameElement | null;
+        frame?.contentWindow?.postMessage({
+            type: "HEROES_APPEARANCE_PREVIEW_UPDATE",
+            payload: {
+                name: previewCharacter.name,
+                gender: previewCharacter.gender,
+                modelUrl: previewCharacter.modelUrl || undefined,
+                modelConfig,
+                appearanceConfig,
+            },
+        }, "http://localhost:5173");
+    }, [previewCharacter, previewFrameReady, drafts, appearanceJson]);
 
     async function exportCharacterList() {
         setExporting(true);
@@ -787,6 +823,18 @@ export function CharacterRigsClient({ characters, query }: Props) {
                     <p className="text-xs text-muted-foreground">Showing up to 100 matching characters. Search by name to narrow the list.</p>
                 </CardContent>
             </Card>
+            {previewCharacter && (
+                <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-3 sm:p-6" role="dialog" aria-modal="true" aria-label={`3D preview for ${previewCharacter.name}`}>
+                    <div className="flex max-h-[95vh] w-full max-w-5xl flex-col overflow-hidden rounded-xl border bg-background shadow-2xl">
+                        <div className="flex items-center justify-between gap-3 border-b px-4 py-3">
+                            <div><p className="font-semibold">Live 3D preview</p><p className="text-xs text-muted-foreground">{previewCharacter.name} · Unsaved editor changes</p></div>
+                            <Button type="button" variant="outline" size="sm" onClick={() => { setPreviewCharacterId(null); setPreviewFrameReady(false); }}>Close preview</Button>
+                        </div>
+                        <iframe id="character-appearance-preview-frame" title={`3D character preview: ${previewCharacter.name}`} src="http://localhost:5173/?appearancePreview=1" onLoad={() => setPreviewFrameReady(true)} className="h-[70vh] min-h-[420px] w-full bg-[#090f1b]" allow="fullscreen" />
+                        <p className="border-t px-4 py-2 text-xs text-muted-foreground">Drag to rotate and use the mouse wheel to zoom. Draft appearance parts are previewed without approval or saving.</p>
+                    </div>
+                </div>
+            )}
         </main>
     );
 }
