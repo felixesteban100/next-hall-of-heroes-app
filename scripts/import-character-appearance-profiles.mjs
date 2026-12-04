@@ -7,6 +7,10 @@ const [inputPath, ...args] = process.argv.slice(2);
 const baseUrlArg = args.find((arg) => arg.startsWith("--url="))?.slice(6);
 const baseUrl = (baseUrlArg || process.env.HOH_ADMIN_URL || "http://localhost:3000").replace(/\/$/, "");
 const password = process.env.ADMIN_PASSWORD;
+const vercelBypassSecret = process.env.VERCEL_AUTOMATION_BYPASS_SECRET;
+const vercelHeaders = vercelBypassSecret
+    ? { "x-vercel-protection-bypass": vercelBypassSecret, "x-vercel-set-bypass-cookie": "true" }
+    : {};
 
 if (!inputPath || !password) {
     console.error("Usage: ADMIN_PASSWORD=... node scripts/import-character-appearance-profiles.mjs <profiles.json> [--url=https://your-app.vercel.app]");
@@ -33,6 +37,7 @@ let loginResponse;
 try {
     loginResponse = await fetch(`${baseUrl}/api/admin/login`, {
         method: "POST",
+        headers: vercelHeaders,
         body: loginForm,
         redirect: "manual",
     });
@@ -58,6 +63,7 @@ for (let index = 0; index < batches.length; index++) {
     const response = await fetch(`${baseUrl}/api/admin/character-rig-profiles/import`, {
         method: "POST",
         headers: {
+            ...vercelHeaders,
             "Content-Type": "application/json",
             Cookie: cookie,
         },
@@ -67,6 +73,9 @@ for (let index = 0; index < batches.length; index++) {
     const result = await response.json().catch(() => ({}));
     if (!response.ok) {
         console.error(`Batch ${index + 1}/${batches.length} failed (HTTP ${response.status}):`, result.error || "Unknown API error");
+        if (response.status === 401 && !vercelBypassSecret) {
+            console.error("This may be Vercel Deployment Protection. Set VERCEL_AUTOMATION_BYPASS_SECRET from your Vercel project settings and retry.");
+        }
         process.exit(1);
     }
 
