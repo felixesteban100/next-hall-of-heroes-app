@@ -22,6 +22,35 @@ export type CharacterModelConfig = {
     }>;
 };
 
+export type CharacterAppearanceProfile = {
+    build: "very_slim" | "slim" | "average" | "athletic" | "muscular" | "bulky" | "heavy" | "unknown";
+    bodyFat: "very_low" | "low" | "average" | "high" | "very_high" | "unknown";
+    muscleMass: "low" | "average" | "high" | "very_high" | "unknown";
+    bodyFrame: "narrow" | "average" | "broad" | "unknown";
+    stature: "very_short" | "short" | "average" | "tall" | "very_tall" | "unknown";
+    shoulderShape: "narrow" | "average" | "broad" | "sloped" | "unknown";
+    waistShape: "narrow" | "average" | "wide" | "unknown";
+    hipShape: "narrow" | "average" | "wide" | "unknown";
+    torsoShape: "short" | "average" | "long" | "barrel" | "tapered" | "unknown";
+    legProportion: "short" | "average" | "long" | "unknown";
+    armProportion: "short" | "average" | "long" | "unknown";
+    headScale: "small" | "average" | "large" | "unknown";
+    neckBuild: "thin" | "average" | "thick" | "unknown";
+    handScale: "small" | "average" | "large" | "unknown";
+    footScale: "small" | "average" | "large" | "unknown";
+    limbDefinition: "soft" | "defined" | "highly_defined" | "unknown";
+    anatomyType: "human" | "humanoid" | "alien" | "robotic" | "animal" | "hybrid" | "supernatural" | "unknown";
+    specialFeatures: string[];
+    anatomyNotes: string;
+    confidence: number;
+    source: "image_analysis" | "description" | "manual" | "mixed";
+    status: "draft" | "approved" | "rejected";
+    needsReview: boolean;
+    reviewNotes?: string;
+    generatedAt?: string;
+    profileVersion: number;
+};
+
 export type Character = {
     _id: { $oid: string };
     id: number;
@@ -82,7 +111,7 @@ export type Character = {
     /** Optional GLB model path served by the game frontend. */
     modelUrl?: string;
     /** Optional generic base-rig selection and body-size preset. */
-    modelConfig?: CharacterModelConfig;
+    modelConfig?: CharacterModelConfig;\n    /** Structured physical traits used to derive generic rig proportions. */\n    appearanceProfile?: CharacterAppearanceProfile;
 }
 
 export type Universe = {
