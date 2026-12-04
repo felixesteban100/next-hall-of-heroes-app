@@ -52,7 +52,7 @@ export async function PATCH(request: NextRequest) {
         ] as const;
         const suppliedProportions = body.modelConfig?.proportions ?? {};
         for (const [key, value] of Object.entries(suppliedProportions)) {
-            const maximum = key === "neckWidth" || key === "overallBodyWidth" ? 2.25 : 1.5;
+            const maximum = ["neckWidth", "overallBodyWidth", "upperArmWidth", "forearmWidth", "thighWidth", "lowerLegWidth"].includes(key) ? 2.25 : 1.5;
             if (!allowedProportions.includes(key as typeof allowedProportions[number])
                 || typeof value !== "number" || !Number.isFinite(value) || value < 0.65 || value > maximum) {
                 return NextResponse.json({ error: key === "neckWidth"
