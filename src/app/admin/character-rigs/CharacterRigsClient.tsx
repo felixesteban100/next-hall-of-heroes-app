@@ -39,7 +39,7 @@ export type RigCharacter = {
     appearanceProfile: {
         build: string; bodyFrame: string; stature: string; anatomyType: string;
         confidence: number; source: string; status: "draft" | "approved" | "rejected";
-        needsReview: boolean; anatomyNotes: string; specialFeatures: string[];
+        needsReview: boolean; anatomyNotes: string; specialFeatures: string[]; reviewNotes?: string;
     } | null;
 };
 
@@ -91,6 +91,9 @@ export function CharacterRigsClient({ characters, query }: Props) {
     const [saved, setSaved] = useState<Record<number, string>>({});
     const [saving, setSaving] = useState<number | null>(null);
     const [errors, setErrors] = useState<Record<number, string>>({});
+    const [reviewNotes, setReviewNotes] = useState<Record<number, string>>(() => Object.fromEntries(
+        characters.filter((character) => character.appearanceProfile).map((character) => [character.id, character.appearanceProfile?.reviewNotes ?? ""])
+    ));
 
     function updateDraft(id: number, key: "bodyType" | "bodySize", value: string) {
         setDrafts((current) => ({
@@ -114,6 +117,34 @@ export function CharacterRigsClient({ characters, query }: Props) {
         }));
         setSaved((current) => ({ ...current, [id]: "" }));
         setErrors((current) => ({ ...current, [id]: "" }));
+    }
+
+    async function updateAppearanceProfile(character: RigCharacter, action: "approve" | "reject" | "save_notes") {
+        setSaving(character.id);
+        setErrors((current) => ({ ...current, [character.id]: "" }));
+        try {
+            const response = await fetch("/api/admin/character-rigs", {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                credentials: "same-origin",
+                body: JSON.stringify({
+                    characterId: character.id,
+                    appearanceProfileAction: action,
+                    reviewNotes: reviewNotes[character.id] ?? "",
+                }),
+            });
+            const result = await response.json() as { error?: string };
+            if (!response.ok) throw new Error(result.error || "Unable to update appearance profile.");
+            setSaved((current) => ({ ...current, [character.id]: action === "approve" ? "Profile approved" : action === "reject" ? "Profile rejected" : "Review notes saved" }));
+            window.location.reload();
+        } catch (error) {
+            setErrors((current) => ({
+                ...current,
+                [character.id]: error instanceof Error ? error.message : "Unable to update appearance profile.",
+            }));
+        } finally {
+            setSaving(null);
+        }
     }
 
     async function save(character: RigCharacter) {
@@ -251,6 +282,22 @@ export function CharacterRigsClient({ characters, query }: Props) {
                                             {character.appearanceProfile.specialFeatures.length > 0 && (
                                                 <p className="mt-1 text-xs">Features: {character.appearanceProfile.specialFeatures.join(", ")}</p>
                                             )}
+                                            <label className="mt-3 block space-y-1 text-xs">
+                                                <span className="font-medium">Admin review notes</span>
+                                                <textarea
+                                                    value={reviewNotes[character.id] ?? ""}
+                                                    onChange={(event) => setReviewNotes((current) => ({ ...current, [character.id]: event.target.value.slice(0, 1000) }))}
+                                                    maxLength={1000}
+                                                    rows={2}
+                                                    placeholder="Record corrections or evidence to revisit…"
+                                                    className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                                                />
+                                            </label>
+                                            <div className="mt-2 flex flex-wrap gap-2">
+                                                <Button size="sm" variant="outline" onClick={() => updateAppearanceProfile(character, "save_notes")} disabled={saving !== null}>Save notes</Button>
+                                                <Button size="sm" onClick={() => updateAppearanceProfile(character, "approve")} disabled={saving !== null || character.appearanceProfile.status === "approved"}>Approve profile</Button>
+                                                <Button size="sm" variant="destructive" onClick={() => updateAppearanceProfile(character, "reject")} disabled={saving !== null || character.appearanceProfile.status === "rejected"}>Reject profile</Button>
+                                            </div>
                                             {character.appearanceProfile.anatomyNotes && (
                                                 <p className="mt-1 text-xs text-muted-foreground">{character.appearanceProfile.anatomyNotes}</p>
                                             )}
