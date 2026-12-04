@@ -462,7 +462,7 @@ export function CharacterRigsClient({ characters, query }: Props) {
                                                 {String(character.appearanceConfig?.status ?? "not configured")}
                                             </Badge>
                                         </div>
-                                        {character.appearanceConfig?.referenceImages && Array.isArray(character.appearanceConfig.referenceImages) && (
+                                        {Array.isArray(character.appearanceConfig?.referenceImages) && (
                                             <div className="mt-2 flex flex-wrap gap-2">
                                                 {(character.appearanceConfig.referenceImages as Array<{url?: string; notes?: string}>).slice(0, 4).map((image, index) => image.url ? (
                                                     <a key={index} href={image.url} target="_blank" rel="noreferrer" className="text-xs text-primary underline">{image.notes || `Reference ${index + 1}`}</a>
