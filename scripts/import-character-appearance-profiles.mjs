@@ -53,7 +53,16 @@ const cookie = setCookies
     .map((value) => value.split(";")[0].trim())
     .find((value) => value.startsWith("hoh_admin_session="));
 if (!cookie || loginResponse.status < 300 || loginResponse.status >= 400) {
-    console.error("Admin login failed. Check the URL and ADMIN_PASSWORD configuration.");
+    const location = loginResponse.headers.get("location") || "(none)";
+    const cookieNames = setCookies
+        .map((value) => value.split(";")[0].split("=")[0].trim())
+        .filter(Boolean);
+    console.error("Admin login did not establish a session.");
+    console.error("  HTTP status:", loginResponse.status);
+    console.error("  Redirect location:", location);
+    console.error("  Session cookie received:", cookie ? "yes" : "no");
+    console.error("  Cookie names received:", cookieNames.length ? cookieNames.join(", ") : "(none)");
+    console.error("  Check that ADMIN_PASSWORD matches this deployment's configured password.");
     process.exit(1);
 }
 
