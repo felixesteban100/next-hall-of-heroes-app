@@ -3,8 +3,6 @@ import { collectionCharacters } from "@/db/mongodb";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
 import type { CharacterAppearanceProfile } from "@/types";
 
-export const runtime = "nodejs";
-
 const fields = {
     build: ["very_slim", "slim", "average", "athletic", "muscular", "bulky", "heavy", "unknown"],
     bodyFat: ["very_low", "low", "average", "high", "very_high", "unknown"],
