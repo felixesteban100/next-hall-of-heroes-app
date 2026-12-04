@@ -95,14 +95,18 @@ export function ModelGeneratorClient({
         [batches]
     );
 
+    const selectableCharacters = characters.filter((character) => Boolean(character.modelUrl?.trim()));
+
     function toggleCharacter(id: number) {
+        const character = characters.find((item) => item.id === id);
+        if (!character?.modelUrl?.trim()) return;
         setSelected((current) => current.includes(id)
             ? current.filter((value) => value !== id)
             : [...current, id]);
     }
 
     function toggleVisible() {
-        const visibleIds = characters.map((character) => character.id);
+        const visibleIds = selectableCharacters.map((character) => character.id);
         const allSelected = visibleIds.length > 0 && visibleIds.every((id) => selected.includes(id));
         setSelected((current) => allSelected
             ? current.filter((id) => !visibleIds.includes(id))
@@ -110,7 +114,7 @@ export function ModelGeneratorClient({
     }
 
     function createBatch() {
-        const available = selectedOnPage.filter((character) => !queuedIds.has(character.id));
+        const available = selectedOnPage.filter((character) => Boolean(character.modelUrl?.trim()) && !queuedIds.has(character.id));
         const batchCharacters = available.slice(0, batchSize);
         if (!batchCharacters.length) return;
 
@@ -263,7 +267,7 @@ export function ModelGeneratorClient({
         }
     }
 
-    const selectedAvailableCount = selectedOnPage.filter((character) => !queuedIds.has(character.id)).length;
+    const selectedAvailableCount = selectedOnPage.filter((character) => Boolean(character.modelUrl?.trim()) && !queuedIds.has(character.id)).length;
 
     return (
         <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-8 sm:px-6 lg:px-8">
@@ -348,25 +352,26 @@ export function ModelGeneratorClient({
                             <label className="flex cursor-pointer items-center gap-2 text-sm">
                                 <input
                                     type="checkbox"
-                                    checked={characters.length > 0 && characters.every((character) => selected.includes(character.id))}
+                                    checked={selectableCharacters.length > 0 && selectableCharacters.every((character) => selected.includes(character.id))}
                                     onChange={toggleVisible}
                                     className="size-4 accent-primary"
                                 />
-                                Select all {characters.length} on this page
+                                Select all {selectableCharacters.length} eligible characters on this page
                             </label>
-                            <span className="text-xs text-muted-foreground">{selected.length} selected on this page</span>
+                            <span className="text-xs text-muted-foreground">{selectedOnPage.filter((character) => selected.includes(character.id) && Boolean(character.modelUrl?.trim())).length} selected on this page</span>
                         </div>
 
                         <div className="grid gap-2 sm:grid-cols-2">
                             {characters.map((character) => {
                                 const isSelected = selected.includes(character.id);
                                 const isQueued = queuedIds.has(character.id);
+                                const hasModel = Boolean(character.modelUrl?.trim());
                                 return (
                                     <button
                                         type="button"
                                         key={character.id}
                                         onClick={() => toggleCharacter(character.id)}
-                                        disabled={isQueued}
+                                        disabled={isQueued || !hasModel}
                                         className={`flex min-w-0 items-center gap-3 rounded-xl border p-2 text-left transition-colors hover:bg-muted/50 disabled:cursor-not-allowed disabled:opacity-60 ${isSelected ? "border-primary bg-primary/5 ring-1 ring-primary/30" : "border-border"}`}
                                     >
                                         <span className="relative size-14 shrink-0 overflow-hidden rounded-lg bg-muted">
@@ -388,9 +393,9 @@ export function ModelGeneratorClient({
                                             <span className="mt-1 block">
                                                 {isQueued
                                                     ? <Badge variant="secondary">In draft batch</Badge>
-                                                    : character.modelUrl
-                                                        ? <Badge variant="outline">Model assigned</Badge>
-                                                        : <Badge variant="outline">Needs model</Badge>}
+                                                    : hasModel
+                                                        ? <Badge variant="outline">Model assigned · Selectable</Badge>
+                                                        : <Badge variant="outline">No model URL · Not selectable</Badge>}
                                             </span>
                                         </span>
                                     </button>
