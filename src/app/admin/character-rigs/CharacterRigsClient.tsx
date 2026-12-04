@@ -270,6 +270,23 @@ export function CharacterRigsClient({ characters, query }: Props) {
         }
     }
 
+    function updateAppearanceField(characterId: number, path: string[], value: string | number) {
+        try {
+            const config = JSON.parse(appearanceJson[characterId] ?? "{}") as Record<string, any>;
+            let target: Record<string, any> = config;
+            for (const key of path.slice(0, -1)) {
+                if (!target[key] || typeof target[key] !== "object" || Array.isArray(target[key])) target[key] = {};
+                target = target[key] as Record<string, any>;
+            }
+            target[path[path.length - 1]] = value;
+            setAppearanceJson((current) => ({ ...current, [characterId]: JSON.stringify(config, null, 2) }));
+            setSaved((current) => ({ ...current, [characterId]: "" }));
+            setErrors((current) => ({ ...current, [characterId]: "" }));
+        } catch {
+            setErrors((current) => ({ ...current, [characterId]: "Fix the JSON in Advanced configuration before using the visual fields." }));
+        }
+    }
+
     async function saveCharacterAppearance(character: RigCharacter, action: "save_draft" | "approve" | "reject") {
         setSaving(character.id);
         setErrors((current) => ({ ...current, [character.id]: "" }));
@@ -443,16 +460,37 @@ export function CharacterRigsClient({ characters, query }: Props) {
                                                 ) : null)}
                                             </div>
                                         )}
-                                        <label className="mt-3 block space-y-1 text-xs">
-                                            <span className="font-medium">Appearance configuration JSON</span>
-                                            <textarea
-                                                value={appearanceJson[character.id] ?? ""}
-                                                onChange={(event) => setAppearanceJson((current) => ({ ...current, [character.id]: event.target.value.slice(0, 50000) }))}
-                                                rows={12}
-                                                spellCheck={false}
-                                                className="w-full rounded-md border border-input bg-background px-3 py-2 font-mono text-xs"
-                                            />
-                                        </label>
+                                        <div className="mt-4 space-y-4">
+                                            <div>
+                                                <p className="text-sm font-semibold">Face and head</p>
+                                                <div className="mt-2 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                                                    <label className="space-y-1 text-xs"><span className="font-medium">Head shape</span><select value={String((JSON.parse(appearanceJson[character.id] || "{}") as Record<string, any>).face?.headShape ?? "oval")} onChange={(event) => updateAppearanceField(character.id, ["face", "headShape"], event.target.value)} className="h-9 w-full rounded-md border border-input bg-background px-2"><option value="oval">Oval</option><option value="round">Round</option><option value="square">Square</option><option value="long">Long</option><option value="heart">Heart</option><option value="angular">Angular</option><option value="custom">Custom</option></select></label>
+                                                    <label className="space-y-1 text-xs"><span className="font-medium">Jaw shape</span><select value={String((JSON.parse(appearanceJson[character.id] || "{}") as Record<string, any>).face?.jawShape ?? "soft")} onChange={(event) => updateAppearanceField(character.id, ["face", "jawShape"], event.target.value)} className="h-9 w-full rounded-md border border-input bg-background px-2"><option value="soft">Soft</option><option value="narrow">Narrow</option><option value="square">Square</option><option value="wide">Wide</option><option value="angular">Angular</option><option value="custom">Custom</option></select></label>
+                                                    <label className="space-y-1 text-xs"><span className="font-medium">Eye shape</span><select value={String((JSON.parse(appearanceJson[character.id] || "{}") as Record<string, any>).face?.eyeShape ?? "almond")} onChange={(event) => updateAppearanceField(character.id, ["face", "eyeShape"], event.target.value)} className="h-9 w-full rounded-md border border-input bg-background px-2"><option value="round">Round</option><option value="almond">Almond</option><option value="narrow">Narrow</option><option value="large">Large</option><option value="glowing">Glowing</option><option value="custom">Custom</option></select></label>
+                                                    <label className="space-y-1 text-xs"><span className="font-medium">Eye color</span><input type="color" value={String((JSON.parse(appearanceJson[character.id] || "{}") as Record<string, any>).face?.eyeColor ?? "#4b6b8a")} onChange={(event) => updateAppearanceField(character.id, ["face", "eyeColor"], event.target.value)} className="h-9 w-full rounded-md border border-input bg-background p-1" /></label>
+                                                    <label className="space-y-1 text-xs"><span className="font-medium">Skin / face color</span><input type="color" value={String((JSON.parse(appearanceJson[character.id] || "{}") as Record<string, any>).face?.skinColor ?? "#c58f70")} onChange={(event) => updateAppearanceField(character.id, ["face", "skinColor"], event.target.value)} className="h-9 w-full rounded-md border border-input bg-background p-1" /></label>
+                                                    <label className="space-y-1 text-xs"><span className="font-medium">Facial hair</span><select value={String((JSON.parse(appearanceJson[character.id] || "{}") as Record<string, any>).face?.facialHair ?? "none")} onChange={(event) => updateAppearanceField(character.id, ["face", "facialHair"], event.target.value)} className="h-9 w-full rounded-md border border-input bg-background px-2"><option value="none">None</option><option value="stubble">Stubble</option><option value="mustache">Mustache</option><option value="goatee">Goatee</option><option value="short_beard">Short beard</option><option value="full_beard">Full beard</option><option value="custom">Custom</option></select></label>
+                                                </div>
+                                            </div>
+                                            <div>
+                                                <p className="text-sm font-semibold">Hair</p>
+                                                <div className="mt-2 grid gap-3 sm:grid-cols-2">
+                                                    <label className="space-y-1 text-xs"><span className="font-medium">Hair style</span><select value={String((JSON.parse(appearanceJson[character.id] || "{}") as Record<string, any>).hair?.style ?? "none")} onChange={(event) => updateAppearanceField(character.id, ["hair", "style"], event.target.value)} className="h-9 w-full rounded-md border border-input bg-background px-2"><option value="none">None</option><option value="bald">Bald</option><option value="short">Short</option><option value="medium">Medium</option><option value="long">Long</option><option value="ponytail">Ponytail</option><option value="spiky">Spiky</option><option value="curly">Curly</option><option value="mohawk">Mohawk</option><option value="braided">Braided</option><option value="tentacles">Tentacles</option><option value="custom">Custom</option></select></label>
+                                                    <label className="space-y-1 text-xs"><span className="font-medium">Hair color</span><input type="color" value={String((JSON.parse(appearanceJson[character.id] || "{}") as Record<string, any>).hair?.color ?? "#808080")} onChange={(event) => updateAppearanceField(character.id, ["hair", "color"], event.target.value)} className="h-9 w-full rounded-md border border-input bg-background p-1" /></label>
+                                                </div>
+                                            </div>
+                                            <details className="rounded-md border p-3">
+                                                <summary className="cursor-pointer text-sm font-medium">Advanced configuration (JSON)</summary>
+                                                <p className="mb-2 mt-2 text-xs text-muted-foreground">Use this for costume pieces, armor, accessories, reference images, materials, and custom geometry not yet covered by the visual controls.</p>
+                                                <textarea
+                                                    value={appearanceJson[character.id] ?? ""}
+                                                    onChange={(event) => setAppearanceJson((current) => ({ ...current, [character.id]: event.target.value.slice(0, 50000) }))}
+                                                    rows={12}
+                                                    spellCheck={false}
+                                                    className="w-full rounded-md border border-input bg-background px-3 py-2 font-mono text-xs"
+                                                />
+                                            </details>
+                                        </div>
                                         <p className="mt-1 text-xs text-muted-foreground">Only configurations marked approved and not needing review are applied by the 3D renderer. Save as draft while editing; approve only after checking the result.</p>
                                         <div className="mt-2 flex flex-wrap gap-2">
                                             <Button size="sm" variant="outline" onClick={() => saveCharacterAppearance(character, "save_draft")} disabled={saving !== null}>Save appearance draft</Button>
