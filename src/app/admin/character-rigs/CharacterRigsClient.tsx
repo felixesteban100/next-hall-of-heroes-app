@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Check, LoaderCircle, Search, SlidersHorizontal } from "lucide-react";
+import { Check, Download, LoaderCircle, Search, SlidersHorizontal } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -90,6 +90,8 @@ export function CharacterRigsClient({ characters, query }: Props) {
     ));
     const [saved, setSaved] = useState<Record<number, string>>({});
     const [saving, setSaving] = useState<number | null>(null);
+    const [exporting, setExporting] = useState(false);
+    const [exportError, setExportError] = useState("");
     const [errors, setErrors] = useState<Record<number, string>>({});
     const [reviewNotes, setReviewNotes] = useState<Record<number, string>>(() => Object.fromEntries(
         characters.filter((character) => character.appearanceProfile).map((character) => [character.id, character.appearanceProfile?.reviewNotes ?? ""])
@@ -117,6 +119,36 @@ export function CharacterRigsClient({ characters, query }: Props) {
         }));
         setSaved((current) => ({ ...current, [id]: "" }));
         setErrors((current) => ({ ...current, [id]: "" }));
+    }
+
+    async function exportCharacterList() {
+        setExporting(true);
+        setExportError("");
+        try {
+            const params = new URLSearchParams();
+            if (query) params.set("q", query);
+            const response = await fetch(`/api/admin/character-rig-profiles/export?${params.toString()}`, {
+                credentials: "same-origin",
+                cache: "no-store",
+            });
+            const result = await response.json() as { characters?: Array<{ id: number; name: string }>; count?: number; error?: string };
+            if (!response.ok || !result.characters) {
+                throw new Error(result.error || "Unable to export character list.");
+            }
+            const blob = new Blob([JSON.stringify({ characters: result.characters }, null, 2)], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const anchor = document.createElement("a");
+            anchor.href = url;
+            anchor.download = "hall-of-heroes-character-list.json";
+            document.body.appendChild(anchor);
+            anchor.click();
+            anchor.remove();
+            URL.revokeObjectURL(url);
+        } catch (error) {
+            setExportError(error instanceof Error ? error.message : "Unable to export character list.");
+        } finally {
+            setExporting(false);
+        }
     }
 
     async function updateAppearanceProfile(character: RigCharacter, action: "approve" | "reject" | "save_notes") {
@@ -231,13 +263,23 @@ export function CharacterRigsClient({ characters, query }: Props) {
                     </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                    <form action="/admin/character-rigs" method="get" className="flex gap-2">
-                        <div className="relative flex-1">
-                            <Search className="absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-                            <Input name="q" defaultValue={query} placeholder="Search characters…" className="pl-9" />
-                        </div>
-                        <Button type="submit" variant="secondary">Search</Button>
-                    </form>
+                    <div className="flex flex-col gap-2 sm:flex-row">
+                        <form action="/admin/character-rigs" method="get" className="flex min-w-0 flex-1 gap-2">
+                            <div className="relative flex-1">
+                                <Search className="absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                                <Input name="q" defaultValue={query} placeholder="Search characters…" className="pl-9" />
+                            </div>
+                            <Button type="submit" variant="secondary">Search</Button>
+                        </form>
+                        <Button type="button" variant="outline" onClick={exportCharacterList} disabled={exporting}>
+                            {exporting ? <LoaderCircle className="size-4 animate-spin" /> : <Download className="size-4" />}
+                            {exporting ? "Exporting…" : "Export IDs + names"}
+                        </Button>
+                    </div>
+                    {exportError && <p role="alert" className="text-sm text-destructive">{exportError}</p>}
+                    <p className="text-xs text-muted-foreground">
+                        Export downloads every matching character ID and name (up to 10,000), including characters beyond the 100 displayed below.
+                    </p>
 
                     <div className="space-y-3">
                         {characters.map((character) => {
