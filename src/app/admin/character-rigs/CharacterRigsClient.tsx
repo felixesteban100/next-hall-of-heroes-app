@@ -827,13 +827,13 @@ export function CharacterRigsClient({ characters, query }: Props) {
                 </CardContent>
             </Card>
             {previewCharacter && (
-                <div className="fixed inset-0 z-[100] flex items-center justify-center overflow-hidden overscroll-contain bg-black/85 p-2 sm:p-4" style={{ overscrollBehavior: "contain" }} role="dialog" aria-modal="true" aria-label={`3D preview for ${previewCharacter.name}`}>
-                    <div className="flex max-h-[98dvh] w-full max-w-7xl flex-col overflow-hidden rounded-xl border bg-background shadow-2xl">
+                <div className="fixed inset-0 z-[100] flex items-stretch justify-stretch overflow-hidden overscroll-none bg-black" style={{ overscrollBehavior: "none", touchAction: "none" }} role="dialog" aria-modal="true" aria-label={`3D preview for ${previewCharacter.name}`}>
+                    <div className="flex h-[100dvh] w-full max-w-none flex-col overflow-hidden bg-background">
                         <div className="flex items-center justify-between gap-3 border-b px-4 py-3">
                             <div><p className="font-semibold">Live 3D preview</p><p className="text-xs text-muted-foreground">{previewCharacter.name} · Unsaved editor changes</p></div>
                             <Button type="button" variant="outline" size="sm" onClick={() => { setPreviewCharacterId(null); setPreviewFrameReady(false); }}>Close preview</Button>
                         </div>
-                        <iframe id="character-appearance-preview-frame" title={`3D character preview: ${previewCharacter.name}`} src="http://localhost:5173/?appearancePreview=1" onLoad={() => setPreviewFrameReady(true)} className="h-[82dvh] min-h-[min(620px,70dvh)] w-full flex-1 bg-[#090f1b]" style={{ overscrollBehavior: "contain" }} allow="fullscreen" />
+                        <iframe id="character-appearance-preview-frame" title={`3D character preview: ${previewCharacter.name}`} src="http://localhost:5173/?appearancePreview=1" onLoad={() => setPreviewFrameReady(true)} className="min-h-0 w-full flex-1 bg-[#090f1b]" style={{ overscrollBehavior: "none", touchAction: "none" }} allow="fullscreen" />
                         <p className="border-t px-4 py-2 text-xs text-muted-foreground">Drag to rotate and use the mouse wheel to zoom. Draft appearance parts are previewed without approval or saving.</p>
                     </div>
                 </div>
