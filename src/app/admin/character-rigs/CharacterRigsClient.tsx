@@ -217,6 +217,18 @@ export function CharacterRigsClient({ characters, query }: Props) {
     const previewCharacter = characters.find((character) => character.id === previewCharacterId) ?? null;
 
     useEffect(() => {
+        const onPreviewReady = (event: MessageEvent) => {
+            const frame = document.getElementById("character-appearance-preview-frame") as HTMLIFrameElement | null;
+            if (frame?.contentWindow && event.source === frame.contentWindow &&
+                event.data?.type === "HEROES_APPEARANCE_PREVIEW_READY") {
+                setPreviewFrameReady(true);
+            }
+        };
+        window.addEventListener("message", onPreviewReady);
+        return () => window.removeEventListener("message", onPreviewReady);
+    }, []);
+
+    useEffect(() => {
         if (!previewCharacter || !previewFrameReady) return;
         const draft = drafts[previewCharacter.id];
         const modelConfig = previewCharacter.modelUrl.trim()
@@ -833,7 +845,7 @@ export function CharacterRigsClient({ characters, query }: Props) {
                             <div><p className="font-semibold">Live 3D preview</p><p className="text-xs text-muted-foreground">{previewCharacter.name} · Unsaved editor changes</p></div>
                             <Button type="button" variant="outline" size="sm" onClick={() => { setPreviewCharacterId(null); setPreviewFrameReady(false); }}>Close preview</Button>
                         </div>
-                        <iframe id="character-appearance-preview-frame" title={`3D character preview: ${previewCharacter.name}`} src="http://localhost:5173/?appearancePreview=1" onLoad={() => setPreviewFrameReady(true)} className="min-h-0 w-full flex-1 bg-[#090f1b]" style={{ overscrollBehavior: "none", touchAction: "none" }} allow="fullscreen" />
+                        <iframe id="character-appearance-preview-frame" title={`3D character preview: ${previewCharacter.name}`} src="http://localhost:5173/?appearancePreview=1" className="min-h-0 w-full flex-1 bg-[#090f1b]" style={{ overscrollBehavior: "none", touchAction: "none" }} allow="fullscreen" />
                         <p className="border-t px-4 py-2 text-xs text-muted-foreground">Drag to rotate and use the mouse wheel to zoom. Draft appearance parts are previewed without approval or saving.</p>
                     </div>
                 </div>
