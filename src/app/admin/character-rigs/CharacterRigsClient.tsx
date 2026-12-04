@@ -103,6 +103,75 @@ function inferredBodyType(gender: string) {
     return value === "male" || value === "female" ? value : "";
 }
 
+type AppearanceProfile = NonNullable<RigCharacter["appearanceProfile"]>;
+
+function suggestProportions(profile: AppearanceProfile): Proportions | null {
+    // The generic base rigs currently support human/humanoid anatomy only.
+    if (!["human", "humanoid"].includes(profile.anatomyType)) return null;
+
+    const result = { ...DEFAULT_PROPORTIONS };
+    const set = (key: keyof Proportions, value: number) => {
+        result[key] = Math.max(0.65, Math.min(2.25, Math.round(value * 20) / 20));
+    };
+    const values: Record<string, number> = {
+        very_slim: 0.84, slim: 0.92, average: 1, athletic: 1.04,
+        muscular: 1.12, bulky: 1.2, heavy: 1.16,
+    };
+
+    if (values[profile.build] !== undefined) {
+        const build = values[profile.build];
+        set("overallBodyWidth", build);
+        set("torsoWidth", build);
+        set("upperArmWidth", build);
+        set("forearmWidth", build);
+        set("thighWidth", build);
+        set("lowerLegWidth", 1 + (build - 1) * 0.65);
+    }
+    const fat: Record<string, number> = { very_low: 0.94, low: 0.97, average: 1, high: 1.08, very_high: 1.15 };
+    if (fat[profile.bodyFat] !== undefined) {
+        const factor = fat[profile.bodyFat];
+        set("torsoWidth", result.torsoWidth * factor);
+        set("hipWidth", factor);
+    }
+    const muscle: Record<string, number> = { low: 0.94, average: 1, high: 1.08, very_high: 1.14 };
+    if (muscle[profile.muscleMass] !== undefined) {
+        const factor = muscle[profile.muscleMass];
+        set("upperArmWidth", result.upperArmWidth * factor);
+        set("forearmWidth", result.forearmWidth * factor);
+        set("thighWidth", result.thighWidth * factor);
+        set("lowerLegWidth", result.lowerLegWidth * factor);
+    }
+    const frame: Record<string, number> = { narrow: 0.92, average: 1, broad: 1.1 };
+    if (frame[profile.bodyFrame] !== undefined) {
+        const factor = frame[profile.bodyFrame];
+        set("shoulderWidth", factor);
+        set("hipWidth", result.hipWidth * (1 + (factor - 1) * 0.6));
+    }
+    const stature: Record<string, number> = { very_short: 0.82, short: 0.92, average: 1, tall: 1.1, very_tall: 1.2 };
+    if (stature[profile.stature] !== undefined) set("stature", stature[profile.stature]);
+    const shoulders: Record<string, number> = { narrow: 0.9, average: 1, broad: 1.12, sloped: 0.94 };
+    if (shoulders[profile.shoulderShape] !== undefined) set("shoulderWidth", result.shoulderWidth * shoulders[profile.shoulderShape]);
+    const waist: Record<string, number> = { narrow: 0.9, average: 1, wide: 1.1 };
+    if (waist[profile.waistShape] !== undefined) set("torsoWidth", result.torsoWidth * waist[profile.waistShape]);
+    const hips: Record<string, number> = { narrow: 0.9, average: 1, wide: 1.12 };
+    if (hips[profile.hipShape] !== undefined) set("hipWidth", result.hipWidth * hips[profile.hipShape]);
+    if (profile.torsoShape === "barrel") set("torsoWidth", result.torsoWidth * 1.08);
+    if (profile.legProportion === "short") set("legLength", 0.9);
+    if (profile.legProportion === "long") set("legLength", 1.1);
+    if (profile.armProportion === "short") set("armLength", 0.9);
+    if (profile.armProportion === "long") set("armLength", 1.1);
+    const head: Record<string, number> = { small: 0.9, average: 1, large: 1.12 };
+    if (head[profile.headScale] !== undefined) set("headSize", head[profile.headScale]);
+    const neck: Record<string, number> = { thin: 0.88, average: 1, thick: 1.16 };
+    if (neck[profile.neckBuild] !== undefined) set("neckWidth", neck[profile.neckBuild]);
+    const hands: Record<string, number> = { small: 0.9, average: 1, large: 1.12 };
+    if (hands[profile.handScale] !== undefined) set("handSize", hands[profile.handScale]);
+    const feet: Record<string, number> = { small: 0.9, average: 1, large: 1.12 };
+    if (feet[profile.footScale] !== undefined) set("footSize", feet[profile.footScale]);
+
+    return result;
+}
+
 export function CharacterRigsClient({ characters, query }: Props) {
     const [drafts, setDrafts] = useState<Record<number, Draft>>(() => Object.fromEntries(
         characters.map((character) => [character.id, {
@@ -309,8 +378,12 @@ export function CharacterRigsClient({ characters, query }: Props) {
                             const draft = drafts[character.id] ?? {
                                 bodyType: inferredBodyType(character.gender),
                                 bodySize: "normal",
+                                proportions: { ...DEFAULT_PROPORTIONS },
                             };
                             const hasCustomModel = Boolean(character.modelUrl.trim());
+                            const suggested = character.appearanceProfile
+                                ? suggestProportions(character.appearanceProfile)
+                                : null;
                             return (
                                 <div key={character.id} className="rounded-xl border p-3 sm:p-4">
                                     <div className="flex flex-wrap items-start justify-between gap-3">
@@ -371,6 +444,59 @@ export function CharacterRigsClient({ characters, query }: Props) {
                                             {character.appearanceProfile.anatomyNotes && (
                                                 <p className="mt-1 text-xs text-muted-foreground">{character.appearanceProfile.anatomyNotes}</p>
                                             )}
+                                        </div>
+                                    )}
+
+                                    {character.appearanceProfile && !hasCustomModel && (
+                                        <div className="mt-3 rounded-lg border border-primary/20 bg-primary/5 p-3">
+                                            <div className="flex flex-wrap items-center justify-between gap-2">
+                                                <div>
+                                                    <p className="text-sm font-medium">Suggested rig proportions</p>
+                                                    <p className="text-xs text-muted-foreground">
+                                                        Estimates from the appearance profile. These are starting points, not measured anatomy.
+                                                    </p>
+                                                </div>
+                                                <Button
+                                                    size="sm"
+                                                    variant="outline"
+                                                    disabled={!suggested || saving !== null}
+                                                    onClick={() => {
+                                                        if (!suggested) return;
+                                                        setDrafts((current) => ({
+                                                            ...current,
+                                                            [character.id]: {
+                                                                ...(current[character.id] ?? {
+                                                                    bodyType: inferredBodyType(character.gender),
+                                                                    bodySize: "normal",
+                                                                    proportions: { ...DEFAULT_PROPORTIONS },
+                                                                }),
+                                                                proportions: { ...suggested },
+                                                            },
+                                                        }));
+                                                        setSaved((current) => ({ ...current, [character.id]: "" }));
+                                                        setErrors((current) => ({ ...current, [character.id]: "" }));
+                                                    }}
+                                                >
+                                                    Use suggested values
+                                                </Button>
+                                            </div>
+                                            {suggested ? (
+                                                <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
+                                                    {PROPORTION_CONTROLS.map(({ key, label }) => (
+                                                        <div key={key} className="rounded-md border bg-background px-2 py-2">
+                                                            <p className="text-[11px] text-muted-foreground">{label}</p>
+                                                            <p className="text-sm font-medium tabular-nums">{Math.round(suggested[key] * 100)}%</p>
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            ) : (
+                                                <p className="mt-2 text-xs text-muted-foreground">
+                                                    This anatomy type ({character.appearanceProfile.anatomyType}) is not supported by the human/humanoid base-rig suggestion rules. No values were generated.
+                                                </p>
+                                            )}
+                                            <p className="mt-2 text-xs text-muted-foreground">
+                                                Applying suggestions only updates the unsaved sliders below. Select “Save settings” to persist them.
+                                            </p>
                                         </div>
                                     )}
 
