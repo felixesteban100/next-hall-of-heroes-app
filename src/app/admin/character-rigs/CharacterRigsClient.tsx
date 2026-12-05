@@ -609,7 +609,12 @@ export function CharacterRigsClient({ characters, query }: Props) {
                                                                 <label className="space-y-1 text-xs"><span className="font-medium">Part color</span><input type="color" value={String(part.material?.color ?? "#596579")} onChange={(event) => updateCustomPart(character.id, index, { material: { ...(part.material ?? {}), color: event.target.value } })} className="h-9 w-full rounded-md border border-input bg-background p-1" /></label>
                                                                 <label className="flex items-center gap-2 pt-5 text-xs"><input type="checkbox" checked={part.visible !== false} onChange={(event) => updateCustomPart(character.id, index, { visible: event.target.checked })} /> Visible in combat</label>
                                                             </div>
-                                                            <div className="mt-3">
+                                                            {part.assetId === "cape" && (
+                                                                 <div className="mt-3">
+                                                                     <label className="space-y-1 text-xs"><span className="font-semibold">Cape curvature: {Math.round(Number(part.curvature ?? 0.4) * 100)}%</span><input type="range" min="0" max="1" step="0.05" value={Number(part.curvature ?? 0.4)} onChange={(event) => updateCustomPart(character.id, index, { curvature: Number(event.target.value) })} className="w-full accent-primary" /><span className="text-muted-foreground">Flat to dramatic billow</span></label>
+                                                                 </div>
+                                                             )}
+                                                             <div className="mt-3">
                                                                 <p className="text-xs font-semibold">Position relative to attachment</p>
                                                                 <div className="mt-2 grid grid-cols-3 gap-3">
                                                                     {(["x", "y", "z"] as const).map((axis, axisIndex) => (
@@ -852,9 +857,4 @@ export function CharacterRigsClient({ characters, query }: Props) {
             )}
         </main>
     );
-}                                                             {part.assetId === "cape" && (
-                                                                 <div className="mt-3">
-                                                                     <label className="space-y-1 text-xs"><span className="font-semibold">Cape curvature: {Math.round(Number(part.curvature ?? 0.4) * 100)}%</span><input type="range" min="0" max="1" step="0.05" value={Number(part.curvature ?? 0.4)} onChange={(event) => updateCustomPart(character.id, index, { curvature: Number(event.target.value) })} className="w-full accent-primary" /><span className="text-muted-foreground">Flat to dramatic billow</span></label>
-                                                                 </div>
-                                                             )}
-
+}
