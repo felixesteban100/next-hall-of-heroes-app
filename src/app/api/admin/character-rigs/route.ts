@@ -150,7 +150,7 @@ export async function PATCH(request: NextRequest) {
             ...(Object.keys(suppliedProportions).length > 0 ? { proportions: suppliedProportions } : {}),
         };
         const result = await collectionCharacters.updateOne(
-            { id: body.characterId, $or: [{ modelUrl: { $exists: false } }, { modelUrl: "" }] },
+            { id: body.characterId },
             { $set: { modelConfig } }
         );
 
