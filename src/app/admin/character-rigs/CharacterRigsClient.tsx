@@ -797,13 +797,20 @@ export function CharacterRigsClient({ characters, query }: Props) {
                                                 <label className="space-y-1.5 text-sm">
                                                     <span className="font-medium">Base rig</span>
                                                     <select
-                                                        value={draft.bodyType}
+                                                        value={hasCustomModel ? "custom" : draft.bodyType}
                                                         onChange={(event) => updateDraft(character.id, "bodyType", event.target.value)}
-                                                        className="h-9 w-full rounded-lg border border-input bg-background px-3"
+                                                        disabled={hasCustomModel}
+                                                        className="h-9 w-full rounded-lg border border-input bg-background px-3 disabled:cursor-not-allowed disabled:opacity-70"
                                                     >
-                                                        <option value="">Select manually</option>
-                                                        <option value="male">Male</option>
-                                                        <option value="female">Female</option>
+                                                        {hasCustomModel ? (
+                                                            <option value="custom">Custom</option>
+                                                        ) : (
+                                                            <>
+                                                                <option value="">Select manually</option>
+                                                                <option value="male">Male</option>
+                                                                <option value="female">Female</option>
+                                                            </>
+                                                        )}
                                                     </select>
                                                 </label>
                                                 <label className="space-y-1.5 text-sm">
