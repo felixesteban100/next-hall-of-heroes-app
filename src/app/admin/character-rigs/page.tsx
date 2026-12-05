@@ -22,7 +22,7 @@ export default async function CharacterRigsPage({ searchParams }: { searchParams
     const filter: Record<string, unknown> = {
         modelUrl: { $exists: true, $nin: ["", null] },
     };
-    if (query) filter.slug = new RegExp("^" + escapeRegex(query.toLowerCase().replace(/\\s+/g, "-")));
+    if (query) filter.slug = new RegExp("^" + escapeRegex(query.toLowerCase().replace(/\s+/g, "-")));
 
     const rows = await collectionCharacters.find(filter, {
         projection: {
