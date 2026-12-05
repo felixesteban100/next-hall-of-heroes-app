@@ -473,6 +473,7 @@ export function CharacterRigsClient({ characters, query }: Props) {
                     bodyType: inferredBodyType(character.gender),
                     bodySize: "normal",
                     proportions: { ...DEFAULT_PROPORTIONS },
+                    floorOffset: 0,
                 },
             }));
             setSaved((current) => ({ ...current, [character.id]: "Using automatic default" }));
@@ -781,6 +782,7 @@ export function CharacterRigsClient({ characters, query }: Props) {
                                                                     bodyType: inferredBodyType(character.gender),
                                                                     bodySize: "normal",
                                                                     proportions: { ...DEFAULT_PROPORTIONS },
+                                                                    floorOffset: 0,
                                                                 }),
                                                                 proportions: { ...suggested },
                                                             },
