@@ -171,6 +171,7 @@ function suggestProportions(profile: AppearanceProfile): Proportions | null {
 export function CharacterRigsClient({ characters, query }: Props) {
     const [previewCharacterId, setPreviewCharacterId] = useState<number | null>(null);
     const [previewFrameReady, setPreviewFrameReady] = useState(false);
+    const [previewBrightness, setPreviewBrightness] = useState(1.15);
     const [drafts, setDrafts] = useState<Record<number, Draft>>(() => Object.fromEntries(
         characters.map((character) => [character.id, {
             bodyType: character.modelConfig?.bodyType ?? inferredBodyType(character.gender),
@@ -257,6 +258,12 @@ export function CharacterRigsClient({ characters, query }: Props) {
             },
         }, "http://localhost:5173");
     }, [previewCharacter, previewFrameReady, drafts, appearanceJson]);
+
+    useEffect(() => {
+        if (!previewCharacter || !previewFrameReady) return;
+        const frame = document.getElementById("character-appearance-preview-frame") as HTMLIFrameElement | null;
+        frame?.contentWindow?.postMessage({ type: "HEROES_APPEARANCE_PREVIEW_BRIGHTNESS", brightness: previewBrightness }, "*");
+    }, [previewCharacter, previewFrameReady, previewBrightness]);
 
     async function exportCharacterList() {
         setExporting(true);
