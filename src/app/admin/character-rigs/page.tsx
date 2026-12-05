@@ -16,7 +16,9 @@ function escapeRegex(value: string) {
 export default async function CharacterRigsPage({ searchParams }: { searchParams: SearchParams }) {
     const params = await searchParams;
     const query = (params.q ?? "").trim().slice(0, 80);
-    const filter: Record<string, unknown> = {};
+    const filter: Record<string, unknown> = {
+        modelUrl: { $exists: true, $nin: ["", null] },
+    };
     if (query) filter.name = new RegExp(escapeRegex(query), "i");
 
     const rows = await collectionCharacters.find(filter, {
