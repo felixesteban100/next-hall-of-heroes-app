@@ -852,4 +852,9 @@ export function CharacterRigsClient({ characters, query }: Props) {
             )}
         </main>
     );
-}
+}                                                             {part.assetId === "cape" && (
+                                                                 <div className="mt-3">
+                                                                     <label className="space-y-1 text-xs"><span className="font-semibold">Cape curvature: {Math.round(Number(part.curvature ?? 0.4) * 100)}%</span><input type="range" min="0" max="1" step="0.05" value={Number(part.curvature ?? 0.4)} onChange={(event) => updateCustomPart(character.id, index, { curvature: Number(event.target.value) })} className="w-full accent-primary" /><span className="text-muted-foreground">Flat to dramatic billow</span></label>
+                                                                 </div>
+                                                             )}
+
