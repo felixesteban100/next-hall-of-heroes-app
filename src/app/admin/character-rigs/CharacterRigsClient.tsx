@@ -28,6 +28,7 @@ type RigConfig = {
     bodyType: "male" | "female";
     bodySize: "tiny" | "small" | "normal" | "large";
     proportions?: Partial<Proportions>;
+  floorOffset?: number;
 };
 export type RigCharacter = {
     id: number;
@@ -48,7 +49,7 @@ export type RigCharacter = {
 };
 
 type Props = { characters: RigCharacter[]; query: string };
-type Draft = { bodyType: string; bodySize: string; proportions: Proportions };
+type Draft = { bodyType: string; bodySize: string; proportions: Proportions; floorOffset: number };
 
 const DEFAULT_PROPORTIONS: Proportions = {
     overallBodyWidth: 1, stature: 1, torsoWidth: 1, shoulderWidth: 1, hipWidth: 1,
@@ -176,6 +177,7 @@ export function CharacterRigsClient({ characters, query }: Props) {
             bodyType: character.modelConfig?.bodyType ?? inferredBodyType(character.gender),
             bodySize: character.modelConfig?.bodySize ?? "normal",
             proportions: { ...BODY_SIZE_PRESETS[character.modelConfig?.bodySize ?? "normal"], ...character.modelConfig?.proportions },
+            floorOffset: character.modelConfig?.floorOffset ?? 0,
         }])
     ));
     const [saved, setSaved] = useState<Record<number, string>>({});
@@ -236,6 +238,7 @@ export function CharacterRigsClient({ characters, query }: Props) {
                 bodyType: draft.bodyType,
                 bodySize: (draft.bodySize in BODY_SIZE_PRESETS ? draft.bodySize : "normal") as RigConfig["bodySize"],
                 proportions: draft.proportions,
+                floorOffset: draft.floorOffset,
             }
             : previewCharacter.modelConfig ?? undefined;
         let appearanceConfig: Record<string, unknown> = {};
@@ -436,7 +439,7 @@ export function CharacterRigsClient({ characters, query }: Props) {
                 credentials: "same-origin",
                 body: JSON.stringify({
                     characterId: character.id,
-                    modelConfig: { bodyType: draft.bodyType, bodySize: draft.bodySize, proportions: draft.proportions },
+                    modelConfig: { bodyType: draft.bodyType, bodySize: draft.bodySize, proportions: draft.proportions, floorOffset: draft.floorOffset },
                 }),
             });
             const result = await response.json() as { error?: string };
@@ -845,6 +848,13 @@ export function CharacterRigsClient({ characters, query }: Props) {
                                                         <option value="normal">Normal</option>
                                                         <option value="large">Large</option>
                                                     </select>
+                                                </label>
+                                            </div>
+                                            <div className="mt-4 rounded-md border border-primary/20 bg-primary/5 p-3">
+                                                <label className="block space-y-2 text-sm">
+                                                    <span className="flex items-center justify-between gap-3"><span className="font-semibold">Character height above / below floor</span><span className="tabular-nums text-muted-foreground">{draft.floorOffset.toFixed(2)}</span></span>
+                                                    <input type="range" min="-1" max="1" step="0.01" value={draft.floorOffset} onChange={(event) => { const floorOffset = Number(event.target.value); setDrafts((current) => ({ ...current, [character.id]: { ...current[character.id], floorOffset } })); setSaved((current) => ({ ...current, [character.id]: "" })); }} className="w-full accent-primary" />
+                                                    <span className="text-xs text-muted-foreground">Move the model vertically relative to the preview floor. Negative lowers it; positive raises it. Save settings to keep the adjustment.</span>
                                                 </label>
                                             </div>
                                             <div className="mt-5 grid gap-x-6 gap-y-4 sm:grid-cols-2">
