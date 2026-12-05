@@ -881,9 +881,16 @@ export function CharacterRigsClient({ characters, query }: Props) {
             {previewCharacter && (
                 <div className="fixed inset-0 z-[100] flex items-stretch justify-stretch overflow-hidden overscroll-none bg-black" style={{ overscrollBehavior: "none", touchAction: "none" }} role="dialog" aria-modal="true" aria-label={`3D preview for ${previewCharacter.name}`}>
                     <div className="flex h-[100dvh] w-full max-w-none flex-col overflow-hidden bg-background">
-                        <div className="flex items-center justify-between gap-3 border-b px-4 py-3">
-                            <div><p className="font-semibold">Live 3D preview</p><p className="text-xs text-muted-foreground">{previewCharacter.name} · Unsaved editor changes</p></div>
-                            <Button type="button" variant="outline" size="sm" onClick={() => { setPreviewCharacterId(null); setPreviewFrameReady(false); }}>Close preview</Button>
+                        <div className="flex items-center justify-between gap-4 border-b px-4 py-3">
+                            <div className="min-w-0"><p className="font-semibold">Live 3D preview</p><p className="text-xs text-muted-foreground">{previewCharacter.name} · Unsaved editor changes</p></div>
+                            <div className="flex items-center gap-3">
+                                <label className="flex min-w-[190px] items-center gap-2 text-xs text-muted-foreground">
+                                    Brightness
+                                    <input aria-label="Preview brightness" type="range" min="0.3" max="2.5" step="0.05" value={previewBrightness} onChange={(event) => setPreviewBrightness(Number(event.target.value))} className="w-28 accent-primary" />
+                                    <span className="w-8 text-right tabular-nums">{previewBrightness.toFixed(2)}×</span>
+                                </label>
+                                <Button type="button" variant="outline" size="sm" onClick={() => { setPreviewCharacterId(null); setPreviewFrameReady(false); }}>Close preview</Button>
+                            </div>
                         </div>
                         <iframe id="character-appearance-preview-frame" title={`3D character preview: ${previewCharacter.name}`} src="http://localhost:5173/?appearancePreview=1" className="min-h-0 w-full flex-1 bg-[#090f1b]" style={{ overscrollBehavior: "none", touchAction: "none" }} allow="fullscreen" />
                         <p className="border-t px-4 py-2 text-xs text-muted-foreground">Drag to rotate and use the mouse wheel to zoom. Draft appearance parts are previewed without approval or saving.</p>
