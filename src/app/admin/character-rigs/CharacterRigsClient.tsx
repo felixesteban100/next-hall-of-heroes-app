@@ -231,15 +231,13 @@ export function CharacterRigsClient({ characters, query }: Props) {
     useEffect(() => {
         if (!previewCharacter || !previewFrameReady) return;
         const draft = drafts[previewCharacter.id];
-        const modelConfig = previewCharacter.modelUrl.trim()
-            ? previewCharacter.modelConfig ?? undefined
-            : draft?.bodyType === "male" || draft?.bodyType === "female"
-                ? {
-                    bodyType: draft.bodyType,
-                    bodySize: (draft.bodySize in BODY_SIZE_PRESETS ? draft.bodySize : "normal") as RigConfig["bodySize"],
-                    proportions: draft.proportions,
-                }
-                : undefined;
+        const modelConfig = draft?.bodyType === "male" || draft?.bodyType === "female"
+            ? {
+                bodyType: draft.bodyType,
+                bodySize: (draft.bodySize in BODY_SIZE_PRESETS ? draft.bodySize : "normal") as RigConfig["bodySize"],
+                proportions: draft.proportions,
+            }
+            : previewCharacter.modelConfig ?? undefined;
         let appearanceConfig: Record<string, unknown> = {};
         try {
             const parsed = JSON.parse(appearanceJson[previewCharacter.id] ?? "{}");
@@ -791,12 +789,10 @@ export function CharacterRigsClient({ characters, query }: Props) {
                                         </div>
                                     )}
 
-                                    {hasCustomModel ? (
-                                        <p className="mt-3 text-sm text-muted-foreground">
-                                            This character has its own model file. Its generic rig settings are intentionally disabled so the custom model stays unchanged.
-                                        </p>
-                                    ) : (
-                                        <>
+                                    <>
+                                            <div className="mt-3 rounded-md border border-primary/20 bg-primary/5 p-3 text-xs text-muted-foreground">
+                                                These controls also work with custom GLB models when their skeleton exposes matching body-bone names. Stature and overall width affect the whole model; individual sliders affect matching bones only.
+                                            </div>
                                             <div className="mt-4 grid gap-3 sm:grid-cols-2">
                                                 <label className="space-y-1.5 text-sm">
                                                     <span className="font-medium">Base rig</span>
@@ -856,7 +852,6 @@ export function CharacterRigsClient({ characters, query }: Props) {
                                                 {errors[character.id] && <span className="text-xs text-destructive">{errors[character.id]}</span>}
                                             </div>
                                         </>
-                                    )}
                                 </div>
                             );
                         })}
