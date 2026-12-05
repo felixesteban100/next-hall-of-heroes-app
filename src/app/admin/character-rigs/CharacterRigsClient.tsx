@@ -171,7 +171,6 @@ function suggestProportions(profile: AppearanceProfile): Proportions | null {
 export function CharacterRigsClient({ characters, query }: Props) {
     const [previewCharacterId, setPreviewCharacterId] = useState<number | null>(null);
     const [previewFrameReady, setPreviewFrameReady] = useState(false);
-    const [previewBrightness, setPreviewBrightness] = useState(1.15);
     const [drafts, setDrafts] = useState<Record<number, Draft>>(() => Object.fromEntries(
         characters.map((character) => [character.id, {
             bodyType: character.modelConfig?.bodyType ?? inferredBodyType(character.gender),
@@ -259,11 +258,7 @@ export function CharacterRigsClient({ characters, query }: Props) {
         }, "http://localhost:5173");
     }, [previewCharacter, previewFrameReady, drafts, appearanceJson]);
 
-    useEffect(() => {
-        if (!previewCharacter || !previewFrameReady) return;
-        const frame = document.getElementById("character-appearance-preview-frame") as HTMLIFrameElement | null;
-        frame?.contentWindow?.postMessage({ type: "HEROES_APPEARANCE_PREVIEW_BRIGHTNESS", brightness: previewBrightness }, "*");
-    }, [previewCharacter, previewFrameReady, previewBrightness]);
+
 
     async function exportCharacterList() {
         setExporting(true);
@@ -575,6 +570,14 @@ export function CharacterRigsClient({ characters, query }: Props) {
                                             </div>
                                         )}
                                         <div className="mt-4 space-y-4">
+                                            <div className="rounded-lg border p-3">
+                                                <p className="text-sm font-semibold">Model brightness</p>
+                                                <p className="mt-1 text-xs text-muted-foreground">Permanent setting saved with this character and applied in combat.</p>
+                                                <div className="mt-3 flex items-center gap-3">
+                                                    <input aria-label="Model brightness" type="range" min="0.5" max="4" step="0.05" value={Number(readAppearanceConfig(character.id).modelBrightness ?? 1)} onChange={(event) => updateAppearanceField(character.id, ["modelBrightness"], Number(event.target.value))} className="w-full accent-primary" />
+                                                    <span className="w-12 text-right text-xs tabular-nums">{Number(readAppearanceConfig(character.id).modelBrightness ?? 1).toFixed(2)}×</span>
+                                                </div>
+                                            </div>
                                             <div>
                                                 <p className="text-sm font-semibold">Face and head</p>
                                                 <div className="mt-2 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -894,11 +897,7 @@ export function CharacterRigsClient({ characters, query }: Props) {
                         <div className="flex items-center justify-between gap-4 border-b px-4 py-3">
                             <div className="min-w-0"><p className="font-semibold">Live 3D preview</p><p className="text-xs text-muted-foreground">{previewCharacter.name} · Unsaved editor changes</p></div>
                             <div className="flex items-center gap-3">
-                                <label className="flex min-w-[190px] items-center gap-2 text-xs text-muted-foreground">
-                                    Brightness
-                                    <input aria-label="Preview brightness" type="range" min="0.3" max="2.5" step="0.05" value={previewBrightness} onChange={(event) => setPreviewBrightness(Number(event.target.value))} className="w-28 accent-primary" />
-                                    <span className="w-8 text-right tabular-nums">{previewBrightness.toFixed(2)}×</span>
-                                </label>
+
                                 <Button type="button" variant="outline" size="sm" onClick={() => { setPreviewCharacterId(null); setPreviewFrameReady(false); }}>Close preview</Button>
                             </div>
                         </div>
