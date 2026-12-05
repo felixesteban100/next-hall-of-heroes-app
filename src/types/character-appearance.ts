@@ -35,7 +35,8 @@ export type CharacterAttachmentPoint =
 export type CharacterPartGeometry =
     | "procedural"
     | "glb_asset"
-    | "primitive";
+    | "primitive"
+    | "vfx";
 
 export type CharacterPartConfig = {
     /** Stable key within this character's appearance profile. */
@@ -49,6 +50,8 @@ export type CharacterPartConfig = {
     position?: [number, number, number];
     rotation?: [number, number, number];
     scale?: [number, number, number];
+    /** Runtime particle effect settings for renderer-supported VFX parts. */
+    effect?: { kind: "fire"; intensity?: number; emissionRate?: number };
     material?: CharacterMaterialConfig;
 };
 
