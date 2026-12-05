@@ -51,7 +51,7 @@ export type CharacterPartConfig = {
     rotation?: [number, number, number];
     scale?: [number, number, number];
     /** Runtime particle effect settings for renderer-supported VFX parts. */
-    effect?: { kind: "fire" | "electricity" | "chaos_magic"; intensity?: number; emissionRate?: number };
+    effect?: { kind: "fire" | "electricity" | "chaos_magic" | "invisibility"; intensity?: number; emissionRate?: number };
     material?: CharacterMaterialConfig;
 };
 
