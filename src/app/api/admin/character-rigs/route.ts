@@ -110,7 +110,7 @@ export async function PATCH(request: NextRequest) {
 
         if (body.modelConfig === null) {
             const result = await collectionCharacters.updateOne(
-                { id: body.characterId, $or: [{ modelUrl: { $exists: false } }, { modelUrl: "" }] },
+                { id: body.characterId },
                 { $unset: { modelConfig: "" } }
             );
             if (!result.matchedCount) {
