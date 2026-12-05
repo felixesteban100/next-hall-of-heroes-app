@@ -50,6 +50,13 @@ export type CharacterPartConfig = {
     position?: [number, number, number];
     rotation?: [number, number, number];
     scale?: [number, number, number];
+    /** Cape-specific cloth shaping controls. */
+    capeTopWidth?: number;
+    capeBottomWidth?: number;
+    capeLength?: number;
+    capeShoulderCoverage?: number;
+    capeFoldIntensity?: number;
+    curvature?: number;
     /** Runtime particle effect settings for renderer-supported VFX parts. */
     effect?: { kind: "fire" | "electricity" | "chaos_magic" | "invisibility"; intensity?: number; emissionRate?: number; minOpacity?: number; pulseSpeed?: number };
     material?: CharacterMaterialConfig;
