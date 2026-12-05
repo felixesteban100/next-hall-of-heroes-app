@@ -622,6 +622,11 @@ export function CharacterRigsClient({ characters, query }: Props) {
                                                                         <input type="range" min="0" max="0.8" step="0.05" value={Number(part.effect?.minOpacity ?? 0.2)} onChange={(event) => updateCustomPart(character.id, index, { effect: { ...(part.effect ?? { kind: "invisibility" }), kind: "invisibility", minOpacity: Number(event.target.value) } })} className="w-full accent-primary" />
                                                                         <span className="text-muted-foreground">Controls how transparent the character becomes at the invisible point of each pulse</span>
                                                                     </label>
+                                                                    <label className="mt-3 block space-y-2 text-xs">
+                                                                        <span className="font-semibold">Pulse speed: {Number(part.effect?.pulseSpeed ?? 1.15).toFixed(1)} cycles/sec</span>
+                                                                        <input type="range" min="0.1" max="4" step="0.1" value={Number(part.effect?.pulseSpeed ?? 1.15)} onChange={(event) => updateCustomPart(character.id, index, { effect: { ...(part.effect ?? { kind: "invisibility" }), kind: "invisibility", pulseSpeed: Number(event.target.value) } })} className="w-full accent-primary" />
+                                                                        <span className="text-muted-foreground">Lower is slower; higher is faster</span>
+                                                                    </label>
                                                                 </div>
                                                             )}
                                                             {(part.assetId === "fire" || part.assetId === "electricity") && (
