@@ -2,9 +2,10 @@
 "use client";
 
 import { useState, Suspense } from "react";
+import Link from "next/link";
 import { NavbarActiveLinks } from "./NavbarActiveLinks";
 import { ModeToggle } from "./toggle-mode";
-import { PanelLeftClose, PanelLeftOpen, X } from "lucide-react";
+import { PanelLeftClose, PanelLeftOpen, X, Settings2 } from "lucide-react";
 
 export function Navbar() {
     const [collapsed, setCollapsed] = useState(false);
@@ -110,6 +111,19 @@ export function Navbar() {
                             onNavigate={() => setMobileOpen(false)}
                         />
                     </Suspense>
+                </div>
+
+                {/* Direct access to character rig administration */}
+                <div className="px-3 pb-3">
+                    <Link
+                        href="/admin/character-rigs"
+                        onClick={() => setMobileOpen(false)}
+                        title="Character Rig Admin"
+                        className={`flex items-center gap-3 rounded-xl border border-primary/20 bg-primary/5 px-3 py-3 text-sm font-semibold text-primary transition-colors hover:bg-primary/10 ${collapsed ? "justify-center" : ""}`}
+                    >
+                        <Settings2 className="h-5 w-5 shrink-0" />
+                        {!collapsed && <span>Character Rig Admin</span>}
+                    </Link>
                 </div>
 
                 {/* Sidebar footer */}
