@@ -16,7 +16,7 @@ export async function PATCH(request: NextRequest) {
             return NextResponse.json({ error: "A valid imageFocus value is required." }, { status: 400 });
         }
 
-        const match = body.imageFocus.trim().match(/^(\\d{1,3})%\\s+(\\d{1,3})%(?:\\s+([1-4](?:\\.\\d{1,2})?))?$/);
+        const match = body.imageFocus.trim().match(/^(\d{1,3})%\s+(\d{1,3})%(?:\s+([1-4](?:\.\d{1,2})?))?$/);
         if (!match) {
             return NextResponse.json({ error: "Use the format “X% Y%” with optional zoom from 1 to 4." }, { status: 400 });
         }
