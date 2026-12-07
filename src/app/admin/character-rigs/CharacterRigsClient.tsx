@@ -226,7 +226,8 @@ export function CharacterRigsClient({ characters, query }: Props) {
     useEffect(() => {
         const onPreviewReady = (event: MessageEvent) => {
             const frame = document.getElementById("character-appearance-preview-frame") as HTMLIFrameElement | null;
-            if (frame?.contentWindow && event.source === frame.contentWindow &&
+            if (HEROES_3D_COMBAT_ORIGIN && event.origin === HEROES_3D_COMBAT_ORIGIN &&
+                frame?.contentWindow && event.source === frame.contentWindow &&
                 event.data?.type === "HEROES_APPEARANCE_PREVIEW_READY") {
                 setPreviewFrameReady(true);
             }
