@@ -51,7 +51,7 @@ export type RigCharacter = {
 type Props = { characters: RigCharacter[]; query: string };
 const HEROES_3D_COMBAT_URL = (
     process.env.NEXT_PUBLIC_HEROES_3D_COMBAT_URL ||
-    (process.env.NODE_ENV === "development" ? "http://localhost:5173" : "")
+    (process.env.NODE_ENV === "development" ? "http://localhost:5173" : "https://heroes-3d-combat.vercel.app")
 ).replace(/\/+$/, "");
 const HEROES_3D_COMBAT_ORIGIN = HEROES_3D_COMBAT_URL ? new URL(HEROES_3D_COMBAT_URL).origin : "";
 type Draft = { bodyType: string; bodySize: string; proportions: Proportions; floorOffset: number };
