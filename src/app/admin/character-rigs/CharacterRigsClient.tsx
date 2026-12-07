@@ -52,7 +52,7 @@ type Props = { characters: RigCharacter[]; query: string };
 const HEROES_3D_COMBAT_URL = (
     process.env.NEXT_PUBLIC_HEROES_3D_COMBAT_URL ||
     (process.env.NODE_ENV === "development" ? "http://localhost:5173" : "")
-).replace(/\\/+$/, "");
+).replace(/\/+$/, "");
 const HEROES_3D_COMBAT_ORIGIN = HEROES_3D_COMBAT_URL ? new URL(HEROES_3D_COMBAT_URL).origin : "";
 type Draft = { bodyType: string; bodySize: string; proportions: Proportions; floorOffset: number };
 
@@ -943,7 +943,13 @@ export function CharacterRigsClient({ characters, query }: Props) {
                                 <Button type="button" variant="outline" size="sm" onClick={() => { setPreviewCharacterId(null); setPreviewFrameReady(false); }}>Close preview</Button>
                             </div>
                         </div>
-                        {HEROES_3D_COMBAT_URL ? (\n                            <iframe id="character-appearance-preview-frame" title={`3D character preview: ${previewCharacter.name}`} src={`${HEROES_3D_COMBAT_URL}/?appearancePreview=1`} className="min-h-0 w-full flex-1 bg-[#090f1b]" style={{ overscrollBehavior: "none", touchAction: "none" }} allow="fullscreen" />\n                        ) : (\n                            <div className="flex min-h-0 flex-1 items-center justify-center bg-[#090f1b] px-6 text-center text-sm text-white">\n                                Configure NEXT_PUBLIC_HEROES_3D_COMBAT_URL in the Hall of Heroes deployment to enable the live 3D preview.\n                            </div>\n                        )}
+                        {HEROES_3D_COMBAT_URL ? (
+                            <iframe id="character-appearance-preview-frame" title={`3D character preview: ${previewCharacter.name}`} src={`${HEROES_3D_COMBAT_URL}/?appearancePreview=1`} className="min-h-0 w-full flex-1 bg-[#090f1b]" style={{ overscrollBehavior: "none", touchAction: "none" }} allow="fullscreen" />
+                        ) : (
+                            <div className="flex min-h-0 flex-1 items-center justify-center bg-[#090f1b] px-6 text-center text-sm text-white">
+                                Configure NEXT_PUBLIC_HEROES_3D_COMBAT_URL in the Hall of Heroes deployment to enable the live 3D preview.
+                            </div>
+                        )}
                         <p className="border-t px-4 py-2 text-xs text-muted-foreground">Drag to rotate and use the mouse wheel to zoom. Draft appearance parts are previewed without approval or saving.</p>
                     </div>
                 </div>
