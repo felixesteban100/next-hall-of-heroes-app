@@ -24,6 +24,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
                         <Link href="/admin/model-generator" className="hover:text-foreground">Model Generator</Link>
                         <Link href="/admin/character-rigs" className="hover:text-foreground">Character Rigs</Link>
                         <Link href="/admin/focal-picker" className="hover:text-foreground">Focal Picker</Link>
+                        <Link href="/admin/image-focus" className="hover:text-foreground">Image Focus</Link>
                     </nav>
                 </div>
                 <form action="/api/admin/logout" method="post">
