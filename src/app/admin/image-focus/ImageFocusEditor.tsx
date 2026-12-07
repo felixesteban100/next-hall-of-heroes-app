@@ -15,7 +15,7 @@ export type ImageFocusCharacter = {
 };
 
 function parseFocus(value: string) {
-    const parts = value.trim().split(/\\s+/);
+    const parts = value.trim().split(/\s+/);
     const x = Number.parseFloat(parts[0] ?? "");
     const y = Number.parseFloat(parts[1] ?? "");
     const zoom = Number.parseFloat(parts[2] ?? "");
