@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Check, Download, LoaderCircle, PackagePlus, Search, SlidersHorizontal, Trash2 } from "lucide-react";
+import { Check, ChevronDown, Download, LoaderCircle, PackagePlus, Search, SlidersHorizontal, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -33,6 +33,7 @@ type RigConfig = {
 export type RigCharacter = {
     id: number;
     name: string;
+    image?: string;
     slug: string;
     gender: string;
     modelUrl: string;
@@ -199,6 +200,7 @@ function suggestProportions(profile: AppearanceProfile): Proportions | null {
 
 export function CharacterRigsClient({ characters, query }: Props) {
     const [previewCharacterId, setPreviewCharacterId] = useState<number | null>(null);
+    const [expandedCharacters, setExpandedCharacters] = useState<Record<number, boolean>>({});
     const [previewFrameReady, setPreviewFrameReady] = useState(false);
     const [previewTransformMode, setPreviewTransformMode] = useState<"position" | "rotation">("rotation");
     const [drafts, setDrafts] = useState<Record<number, Draft>>(() => Object.fromEntries(
@@ -614,7 +616,7 @@ export function CharacterRigsClient({ characters, query }: Props) {
                     </div>
                     {exportError && <p role="alert" className="text-sm text-destructive">{exportError}</p>}
                     <p className="text-xs text-muted-foreground">
-                        Export downloads every matching character ID and name (up to 10,000), including characters beyond the 100 displayed below.
+                        {characters.length} character{characters.length === 1 ? "" : "s"} shown · Select a character to expand its settings. Export includes every match, up to 10,000.
                     </p>
 
                     <div className="space-y-3">
@@ -629,7 +631,19 @@ export function CharacterRigsClient({ characters, query }: Props) {
                                 ? suggestProportions(character.appearanceProfile)
                                 : null;
                             return (
-                                <div key={character.id} className="rounded-xl border p-3 sm:p-4">
+                                <details key={character.id} open={Boolean(expandedCharacters[character.id])} onToggle={(event) => setExpandedCharacters((current) => ({ ...current, [character.id]: event.currentTarget.open }))} className="group overflow-hidden rounded-xl border bg-card shadow-sm">
+                                    <summary className="flex cursor-pointer list-none items-center gap-3 p-3 transition-colors hover:bg-muted/40 [&::-webkit-details-marker]:hidden sm:p-4">
+                                        <div className="size-14 shrink-0 overflow-hidden rounded-lg border bg-muted">
+                                            {character.image ? <img src={character.image} alt="" loading="lazy" className="size-full object-cover" /> : <div className="flex size-full items-center justify-center text-xl font-semibold text-muted-foreground">{character.name.slice(0, 1)}</div>}
+                                        </div>
+                                        <div className="min-w-0 flex-1">
+                                            <p className="truncate font-semibold">{character.name}</p>
+                                            <p className="text-xs text-muted-foreground">Character #{character.id} · {character.gender || "Gender unknown"} · {hasCustomModel ? "Custom 3D model" : character.modelConfig ? "Manual rig override" : "Automatic rig"}</p>
+                                        </div>
+                                        <Badge variant={hasCustomModel ? "secondary" : character.modelConfig ? "outline" : "secondary"}>{hasCustomModel ? "Custom GLB" : character.modelConfig ? "Configured" : "Default"}</Badge>
+                                        <ChevronDown className="size-5 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" />
+                                    </summary>
+                                    <div className="border-t p-3 sm:p-4">
                                     <div className="flex flex-wrap items-start justify-between gap-3">
                                         <div className="min-w-0">
                                             <p className="font-medium">{character.name}</p>
@@ -1058,7 +1072,8 @@ export function CharacterRigsClient({ characters, query }: Props) {
                                                 {errors[character.id] && <span className="text-xs text-destructive">{errors[character.id]}</span>}
                                             </div>
                                         </>
-                                </div>
+                                    </div>
+                                </details>
                             );
                         })}
                         {characters.length === 0 && (
