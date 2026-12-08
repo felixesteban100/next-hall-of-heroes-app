@@ -113,8 +113,8 @@ export function Navbar() {
                     </Suspense>
                 </div>
 
-                {/* Direct access to character rig administration */}
-                <div className="px-3 pb-3">
+                {/* Direct access to character and equipment administration */}
+                <div className="space-y-2 px-3 pb-3">
                     <Link
                         href="/admin/character-rigs"
                         onClick={() => setMobileOpen(false)}
@@ -123,6 +123,15 @@ export function Navbar() {
                     >
                         <Settings2 className="h-5 w-5 shrink-0" />
                         {!collapsed && <span>Character Rig Admin</span>}
+                    </Link>
+                    <Link
+                        href="/admin/object-library"
+                        onClick={() => setMobileOpen(false)}
+                        title="Object Library"
+                        className={`flex items-center gap-3 rounded-xl border border-border px-3 py-3 text-sm font-semibold text-foreground transition-colors hover:bg-accent ${collapsed ? "justify-center" : ""}`}
+                    >
+                        <span className="flex h-5 w-5 shrink-0 items-center justify-center">◈</span>
+                        {!collapsed && <span>Object Library</span>}
                     </Link>
                 </div>
 
