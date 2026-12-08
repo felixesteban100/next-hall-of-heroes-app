@@ -49,8 +49,8 @@ export type RigCharacter = {
     } | null;
 };
 
-type EquipmentAttachment = { objectId: string; attachmentPoint: string; position: [number, number, number]; rotation: [number, number, number]; scale: [number, number, number] };
-type LibraryItem = { id: string; name: string; category: string; abilities?: Array<{ name: string }> };
+type EquipmentAttachment = { objectId: string; attachmentPoint: string; position: [number, number, number]; rotation: [number, number, number]; scale: [number, number, number]; object?: LibraryItem };
+type LibraryItem = { id: string; name: string; category: string; geometry: Record<string, unknown>; materials: Record<string, unknown>; abilities?: Array<{ id: string; name: string; description: string; kind: "active" | "passive" | "ultimate"; target: "self" | "single-enemy" | "multiple-enemies" | "ally" | "area"; range: number; energyCost: number; cooldownTurns: number; damage: number; statusEffect?: string }>; behavior?: Record<string, unknown> };
 type Props = { characters: RigCharacter[]; query: string };
 const HEROES_3D_COMBAT_URL = (
     process.env.NEXT_PUBLIC_HEROES_3D_COMBAT_URL ||
@@ -278,10 +278,10 @@ export function CharacterRigsClient({ characters, query }: Props) {
                 modelUrl: previewCharacter.modelUrl || undefined,
                 modelConfig,
                 appearanceConfig,
-                equipment: equipmentDrafts[previewCharacter.id] ?? previewCharacter.equipment ?? [],
+                equipment: (equipmentDrafts[previewCharacter.id] ?? previewCharacter.equipment ?? []).map((attachment) => ({ ...attachment, object: libraryObjects.find((item) => item.id === attachment.objectId) })).filter((attachment) => Boolean(attachment.object)),
             },
         }, HEROES_3D_COMBAT_ORIGIN);
-    }, [previewCharacter, previewFrameReady, drafts, appearanceJson, equipmentDrafts]);
+    }, [previewCharacter, previewFrameReady, drafts, appearanceJson, equipmentDrafts, libraryObjects]);
 
 
 
