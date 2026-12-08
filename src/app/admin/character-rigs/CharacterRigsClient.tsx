@@ -50,7 +50,7 @@ export type RigCharacter = {
 };
 
 type EquipmentAttachment = { objectId: string; attachmentPoint: string; position: [number, number, number]; rotation: [number, number, number]; scale: [number, number, number]; object?: LibraryItem };
-type LibraryItem = { id: string; name: string; category: string; geometry: Record<string, unknown>; materials: Record<string, unknown>; abilities?: Array<{ id: string; name: string; description: string; kind: "active" | "passive" | "ultimate"; target: "self" | "single-enemy" | "multiple-enemies" | "ally" | "area"; range: number; energyCost: number; cooldownTurns: number; damage: number; statusEffect?: string }>; behavior?: Record<string, unknown> };
+type LibraryItem = { id: string; name: string; category: string; modelUrl?: string; geometry: Record<string, unknown>; materials: Record<string, unknown>; abilities?: Array<{ id: string; name: string; description: string; kind: "active" | "passive" | "ultimate"; target: "self" | "single-enemy" | "multiple-enemies" | "ally" | "area"; range: number; energyCost: number; cooldownTurns: number; damage: number; statusEffect?: string }>; behavior?: Record<string, unknown> };
 type Props = { characters: RigCharacter[]; query: string };
 const HEROES_3D_COMBAT_URL = (
     process.env.NEXT_PUBLIC_HEROES_3D_COMBAT_URL ||
