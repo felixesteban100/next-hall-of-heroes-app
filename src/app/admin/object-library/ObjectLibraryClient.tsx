@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Copy, Layers3, Plus, Save, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -19,6 +19,7 @@ function Preview({ draft }: { draft: Draft }) {
 
 export function ObjectLibraryClient({ initialObjects }: { initialObjects: LibraryObject[] }) {
  const [objects,setObjects]=useState(initialObjects), [selectedId,setSelectedId]=useState<string|null>(initialObjects[0]?.id??null), [draft,setDraft]=useState<Draft>(()=>initialObjects[0]?{name:initialObjects[0].name,category:initialObjects[0].category,description:initialObjects[0].description,schemaVersion:2,geometry:initialObjects[0].geometry,materials:initialObjects[0].materials,abilities:initialObjects[0].abilities??[],behavior:initialObjects[0].behavior}:fresh()), [clipboard,setClipboard]=useState<Draft|null>(null), [message,setMessage]=useState(""), [busy,setBusy]=useState(false);
+ useEffect(()=>{let cancelled=false;fetch("/api/admin/object-library",{credentials:"same-origin"}).then(async res=>{const data=await res.json();if(!res.ok)throw new Error(data.error||"Unable to load starter objects.");if(!cancelled&&Array.isArray(data.objects)){setObjects(data.objects);if(data.objects.length){select(data.objects[0]);}}}).catch(error=>{if(!cancelled)setMessage(error instanceof Error?error.message:"Unable to load the object library.");});return()=>{cancelled=true;};},[]);
  function select(item:LibraryObject){setSelectedId(item.id);setDraft({name:item.name,category:item.category,description:item.description,schemaVersion:2,geometry:{...item.geometry},materials:{...item.materials},abilities:item.abilities??[],behavior:item.behavior});setMessage("");}
  function patchGeometry(key:keyof Geometry,value:number){setDraft(d=>({...d,geometry:{...d.geometry,[key]:value}}));}
  function patchMaterial(key:keyof Materials,value:string|number){setDraft(d=>({...d,materials:{...d.materials,[key]:value}}));}
