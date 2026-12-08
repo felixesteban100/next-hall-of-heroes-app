@@ -40,7 +40,7 @@ export default async function CharacterRigsPage({ searchParams }: { searchParams
     const characters: RigCharacter[] = rows.map((character) => ({
         id: character.id,
         name: character.name,
-        image: character.images?.sm ?? "",
+        image: character.images?.md ?? "",
         slug: character.slug,
         gender: character.appearance?.gender ?? "",
         modelUrl: character.modelUrl ?? "",
