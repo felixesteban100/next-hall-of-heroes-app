@@ -5,6 +5,7 @@ import {
   collectionPowers,
   collectionTeams,
   collectionUniverses,
+  db,
 } from "@/db/mongodb";
 import type { Character, Power } from "@/types";
 
@@ -23,6 +24,29 @@ function hasValidApiKey(request: Request): boolean {
     timingSafeEqual(expectedBuffer, suppliedBuffer)
   );
 }
+
+type EquipmentAttachmentRecord = {
+  objectId: string;
+  attachmentPoint: string;
+  position: [number, number, number];
+  rotation: [number, number, number];
+  scale: [number, number, number];
+};
+
+type EquipmentObjectRecord = {
+  id: string;
+  name: string;
+  category: string;
+  description: string;
+  geometry: Record<string, unknown>;
+  materials: Record<string, unknown>;
+  abilities: Array<{
+    id: string; name: string; description: string; kind: "active" | "passive" | "ultimate";
+    target: "self" | "single-enemy" | "multiple-enemies" | "ally" | "area";
+    range: number; energyCost: number; cooldownTurns: number; damage: number; statusEffect?: string;
+  }>;
+  behavior?: Record<string, unknown>;
+};
 
 function normalizePowerName(name: string): string {
   return name.trim().toLocaleLowerCase();
@@ -77,16 +101,35 @@ export async function GET(request: Request) {
       collectionUniverses.find({}, { projection: { _id: 0 } }).toArray(),
     ]);
 
+    const equippedObjectIds = [...new Set(rawCharacters.flatMap((character) => {
+      const equipment = (character as typeof character & { equipment?: EquipmentAttachmentRecord[] }).equipment;
+      return Array.isArray(equipment) ? equipment.map((item) => item.objectId).filter((id) => typeof id === "string") : [];
+    }))];
+    const equipmentObjects = equippedObjectIds.length
+      ? await db.collection<EquipmentObjectRecord>("objectLibrary").find(
+          { id: { $in: equippedObjectIds } }, { projection: { _id: 0 } },
+        ).toArray()
+      : [];
+    const equipmentById = new Map(equipmentObjects.map((object) => [object.id, object]));
+
     const powersById = new Map(powers.map((power) => [power.id, power]));
     const powersByName = new Map(
       powers.map((power) => [normalizePowerName(power.name), power]),
     );
 
-    const characters = rawCharacters.map((character) => ({
-      ...character,
-      powerRefs: character.powers,
-      powers: resolveCharacterPowers(character.powers, powersById, powersByName),
-    }));
+    const characters = rawCharacters.map((character) => {
+      const equipment = (character as typeof character & { equipment?: EquipmentAttachmentRecord[] }).equipment ?? [];
+      const resolvedEquipment = equipment.flatMap((attachment) => {
+        const object = equipmentById.get(attachment.objectId);
+        return object ? [{ ...attachment, object }] : [];
+      });
+      return {
+        ...character,
+        equipment: resolvedEquipment,
+        powerRefs: character.powers,
+        powers: resolveCharacterPowers(character.powers, powersById, powersByName),
+      };
+    });
 
     return NextResponse.json(
       {
