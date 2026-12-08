@@ -179,8 +179,10 @@ export async function PATCH(request: NextRequest) {
         if (!name || !validGeometryAndMaterials(geometry, materials) || !validAbilities(abilities) || !validBehavior(behavior) || !validModelUrl(body.modelUrl ?? current.modelUrl)) {
             return NextResponse.json({ error: "The object geometry, materials, abilities, or behavior settings are invalid." }, { status: 400 });
         }
+        // MongoDB's immutable _id must never be included in a $set document.
+        const { _id: _mongoId, ...currentFields } = current as ObjectRecord & { _id?: unknown };
         const updated: ObjectRecord = {
-            ...current,
+            ...currentFields,
             name,
             category: typeof body.category === "string" ? body.category.slice(0, 40) : current.category,
             description: typeof body.description === "string" ? body.description.slice(0, 500) : current.description,
