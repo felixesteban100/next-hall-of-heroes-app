@@ -70,6 +70,26 @@ const BODY_SIZE_PRESETS: Record<RigConfig["bodySize"], Proportions> = {
     normal: { ...DEFAULT_PROPORTIONS },
     large: { ...DEFAULT_PROPORTIONS, stature: 1.25, torsoWidth: 1.14, shoulderWidth: 1.14, hipWidth: 1.12, armLength: 1.1, legLength: 1.12 },
 };
+// Approximate Earth-616 comic reference heights. These are editable per character;
+ // Iron Man uses the commonly listed armored height.
+const COMIC_REFERENCE_HEIGHTS_CM: Record<string, number> = {
+    "captain america": 188, "steve rogers": 188,
+    "wolverine": 160, "logan": 160,
+    "spider-man": 178, "spiderman": 178, "peter parker": 178,
+    "thor": 198,
+    "iron man": 198, "tony stark": 198,
+};
+const BASELINE_HEIGHT_CM = 170;
+function heightLabel(cm: number) {
+    const totalInches = Math.round(cm / 2.54);
+    return `${Math.floor(totalInches / 12)}′${totalInches % 12}″`;
+}
+function comicReferenceHeight(name: string) {
+    const normalized = name.toLowerCase().replace(/\s*\([^)]*\)\s*/g, " ").trim();
+    return COMIC_REFERENCE_HEIGHTS_CM[normalized] ??
+        Object.entries(COMIC_REFERENCE_HEIGHTS_CM).find(([key]) => normalized.includes(key))?.[1] ?? null;
+}
+
 const PROFILE_TRAIT_FIELDS: { key: string; label: string }[] = [
     { key: "build", label: "Build" },
     { key: "bodyFat", label: "Body fat" },
@@ -981,23 +1001,48 @@ export function CharacterRigsClient({ characters, query }: Props) {
                                                 </label>
                                             </div>
                                             <div className="mt-5 grid gap-x-6 gap-y-4 sm:grid-cols-2">
-                                                {PROPORTION_CONTROLS.map(({ key, label }) => (
-                                                    <label key={key} className="space-y-1.5 text-sm">
-                                                        <span className="flex items-center justify-between gap-3">
-                                                            <span className="font-medium">{label}</span>
-                                                            <span className="tabular-nums text-muted-foreground">{Math.round(draft.proportions[key] * 100)}%</span>
-                                                        </span>
-                                                        <input
-                                                            type="range"
-                                                            min="0.65"
-                                                            max={["neckWidth", "overallBodyWidth", "upperArmWidth", "forearmWidth", "thighWidth", "lowerLegWidth"].includes(key) ? "2.25" : "1.5"}
-                                                            step="0.05"
-                                                            value={draft.proportions[key]}
-                                                            onChange={(event) => updateProportion(character.id, key, Number(event.target.value))}
-                                                            className="w-full accent-primary"
-                                                        />
-                                                    </label>
-                                                ))}
+                                                {PROPORTION_CONTROLS.map(({ key, label }) => key === "stature" ? (() => {
+                                                    const heightCm = BASELINE_HEIGHT_CM * draft.proportions.stature;
+                                                    const referenceHeight = comicReferenceHeight(character.name);
+                                                    return <div key={key} className="space-y-2 rounded-lg border border-primary/30 bg-primary/5 p-3 text-sm sm:col-span-2">
+                                                        <div className="flex flex-wrap items-center justify-between gap-3">
+                                                            <div>
+                                                                <p className="font-semibold">Actual character height</p>
+                                                                <p className="text-xs text-muted-foreground">Normalized from a 170 cm base model; adjusts the whole character proportionally.</p>
+                                                            </div>
+                                                            <div className="text-right">
+                                                                <p className="text-lg font-bold tabular-nums">{heightCm.toFixed(1)} cm</p>
+                                                                <p className="text-xs text-muted-foreground">{heightLabel(heightCm)}</p>
+                                                            </div>
+                                                        </div>
+                                                        <input aria-label="Character height in centimeters" type="range" min="120" max="300" step="0.1" value={Math.min(300, Math.max(120, heightCm))} onChange={(event) => updateProportion(character.id, "stature", Number(event.target.value) / BASELINE_HEIGHT_CM)} className="w-full accent-primary" />
+                                                        <div className="flex flex-wrap items-center gap-2">
+                                                            <label className="flex items-center gap-2 text-xs font-medium">
+                                                                Height (cm)
+                                                                <input aria-label="Exact character height in centimeters" type="number" min="120" max="300" step="0.1" value={heightCm.toFixed(1)} onChange={(event) => {
+                                                                    const value = Number(event.target.value);
+                                                                    if (Number.isFinite(value) && value >= 120 && value <= 300) updateProportion(character.id, "stature", value / BASELINE_HEIGHT_CM);
+                                                                }} className="h-9 w-28 rounded-md border border-input bg-background px-2 text-sm tabular-nums" />
+                                                            </label>
+                                                            {referenceHeight !== null && <Button type="button" size="sm" variant="outline" onClick={() => updateProportion(character.id, "stature", referenceHeight / BASELINE_HEIGHT_CM)}>Use comic reference: {referenceHeight} cm ({heightLabel(referenceHeight)})</Button>}
+                                                        </div>
+                                                        <p className="text-[11px] text-muted-foreground">Reference heights are approximate Earth-616 comic values, not movie-actor heights. You can override them for another continuity or version.</p>
+                                                    </div>;
+                                                })() : <label key={key} className="space-y-1.5 text-sm">
+                                                    <span className="flex items-center justify-between gap-3">
+                                                        <span className="font-medium">{label}</span>
+                                                        <span className="tabular-nums text-muted-foreground">{Math.round(draft.proportions[key] * 100)}%</span>
+                                                    </span>
+                                                    <input
+                                                        type="range"
+                                                        min="0.65"
+                                                        max={["neckWidth", "overallBodyWidth", "upperArmWidth", "forearmWidth", "thighWidth", "lowerLegWidth"].includes(key) ? "2.25" : "1.5"}
+                                                        step="0.05"
+                                                        value={draft.proportions[key]}
+                                                        onChange={(event) => updateProportion(character.id, key, Number(event.target.value))}
+                                                        className="w-full accent-primary"
+                                                    />
+                                                </label>)}
                                             </div>
                                             <div className="mt-3 flex flex-wrap items-center gap-2">
                                                 <Button size="sm" onClick={() => save(character)} disabled={saving !== null}>
