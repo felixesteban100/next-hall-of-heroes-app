@@ -180,6 +180,7 @@ function suggestProportions(profile: AppearanceProfile): Proportions | null {
 export function CharacterRigsClient({ characters, query }: Props) {
     const [previewCharacterId, setPreviewCharacterId] = useState<number | null>(null);
     const [previewFrameReady, setPreviewFrameReady] = useState(false);
+    const [previewTransformMode, setPreviewTransformMode] = useState<"position" | "rotation">("rotation");
     const [drafts, setDrafts] = useState<Record<number, Draft>>(() => Object.fromEntries(
         characters.map((character) => [character.id, {
             bodyType: character.modelConfig?.bodyType ?? inferredBodyType(character.gender),
@@ -246,6 +247,7 @@ export function CharacterRigsClient({ characters, query }: Props) {
 
             if (event.data?.type === "HEROES_APPEARANCE_PREVIEW_READY") {
                 setPreviewFrameReady(true);
+                frame.contentWindow.postMessage({ type: "HEROES_APPEARANCE_PREVIEW_TRANSFORM_MODE", mode: previewTransformMode }, HEROES_3D_COMBAT_ORIGIN);
                 return;
             }
 
@@ -265,7 +267,7 @@ export function CharacterRigsClient({ characters, query }: Props) {
         };
         window.addEventListener("message", onPreviewMessage);
         return () => window.removeEventListener("message", onPreviewMessage);
-    }, [previewCharacterId]);
+    }, [previewCharacterId, previewTransformMode]);
 
     useEffect(() => {
         if (!HEROES_3D_COMBAT_ORIGIN || !previewCharacter || !previewFrameReady) return;
@@ -1027,8 +1029,10 @@ export function CharacterRigsClient({ characters, query }: Props) {
                     <div className="flex h-[100dvh] w-full max-w-none flex-col overflow-hidden bg-background">
                         <div className="flex items-center justify-between gap-4 border-b px-4 py-3">
                             <div className="min-w-0"><p className="font-semibold">Live 3D preview</p><p className="text-xs text-muted-foreground">{previewCharacter.name} · Unsaved editor changes</p></div>
-                            <div className="flex items-center gap-3">
-
+                            <div className="flex items-center gap-2">
+                                <span className="mr-1 hidden text-xs text-muted-foreground sm:inline">Equipment:</span>
+                                <Button type="button" size="sm" variant={previewTransformMode === "position" ? "default" : "outline"} onClick={() => { setPreviewTransformMode("position"); document.getElementById("character-appearance-preview-frame") && (document.getElementById("character-appearance-preview-frame") as HTMLIFrameElement).contentWindow?.postMessage({ type: "HEROES_APPEARANCE_PREVIEW_TRANSFORM_MODE", mode: "position" }, HEROES_3D_COMBAT_ORIGIN); }}>↔ Move</Button>
+                                <Button type="button" size="sm" variant={previewTransformMode === "rotation" ? "default" : "outline"} onClick={() => { setPreviewTransformMode("rotation"); document.getElementById("character-appearance-preview-frame") && (document.getElementById("character-appearance-preview-frame") as HTMLIFrameElement).contentWindow?.postMessage({ type: "HEROES_APPEARANCE_PREVIEW_TRANSFORM_MODE", mode: "rotation" }, HEROES_3D_COMBAT_ORIGIN); }}>⟳ Rotate</Button>
                                 <Button type="button" variant="outline" size="sm" onClick={() => { setPreviewCharacterId(null); setPreviewFrameReady(false); }}>Close preview</Button>
                             </div>
                         </div>
