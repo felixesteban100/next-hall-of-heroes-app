@@ -27,7 +27,7 @@ export default async function CharacterRigsPage({ searchParams }: { searchParams
             id: 1,
             name: 1,
             slug: 1,
-            "images.sm": 1,
+            "images.md": 1,
             "appearance.gender": 1,
             modelUrl: 1,
             modelConfig: 1,
