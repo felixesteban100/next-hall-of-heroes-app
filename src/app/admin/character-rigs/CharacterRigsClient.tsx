@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Check, Download, LoaderCircle, Search, SlidersHorizontal } from "lucide-react";
+import { Check, Download, LoaderCircle, PackagePlus, Search, SlidersHorizontal, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -38,6 +38,7 @@ export type RigCharacter = {
     modelUrl: string;
     modelConfig: RigConfig | null;
     appearanceConfig: Record<string, unknown> | null;
+    equipment?: EquipmentAttachment[];
     appearanceProfile: {
         build: string; bodyFat: string; muscleMass: string; bodyFrame: string; stature: string;
         shoulderShape: string; waistShape: string; hipShape: string; torsoShape: string;
@@ -48,6 +49,8 @@ export type RigCharacter = {
     } | null;
 };
 
+type EquipmentAttachment = { objectId: string; attachmentPoint: string; position: [number, number, number]; rotation: [number, number, number]; scale: [number, number, number] };
+type LibraryItem = { id: string; name: string; category: string; abilities?: Array<{ name: string }> };
 type Props = { characters: RigCharacter[]; query: string };
 const HEROES_3D_COMBAT_URL = (
     process.env.NEXT_PUBLIC_HEROES_3D_COMBAT_URL ||
@@ -188,6 +191,8 @@ export function CharacterRigsClient({ characters, query }: Props) {
     const [saved, setSaved] = useState<Record<number, string>>({});
     const [saving, setSaving] = useState<number | null>(null);
     const [exporting, setExporting] = useState(false);
+    const [libraryObjects, setLibraryObjects] = useState<LibraryItem[]>([]);
+    const [equipmentDrafts, setEquipmentDrafts] = useState<Record<number, EquipmentAttachment[]>>(() => Object.fromEntries(characters.map((character) => [character.id, character.equipment ?? []])));
     const [exportError, setExportError] = useState("");
     const [errors, setErrors] = useState<Record<number, string>>({});
     const [appearanceJson, setAppearanceJson] = useState<Record<number, string>>(() => Object.fromEntries(
@@ -222,6 +227,16 @@ export function CharacterRigsClient({ characters, query }: Props) {
     }
 
     const previewCharacter = characters.find((character) => character.id === previewCharacterId) ?? null;
+
+    useEffect(() => {
+        let cancelled = false;
+        fetch("/api/admin/object-library", { credentials: "same-origin", cache: "no-store" }).then(async (response) => {
+            const result = await response.json();
+            if (!response.ok) throw new Error(result.error || "Unable to load the Object Library.");
+            if (!cancelled && Array.isArray(result.objects)) setLibraryObjects(result.objects);
+        }).catch((error) => { if (!cancelled) setExportError(error instanceof Error ? error.message : "Unable to load the Object Library."); });
+        return () => { cancelled = true; };
+    }, []);
 
     useEffect(() => {
         const onPreviewReady = (event: MessageEvent) => {
@@ -263,12 +278,44 @@ export function CharacterRigsClient({ characters, query }: Props) {
                 modelUrl: previewCharacter.modelUrl || undefined,
                 modelConfig,
                 appearanceConfig,
+                equipment: equipmentDrafts[previewCharacter.id] ?? previewCharacter.equipment ?? [],
             },
         }, HEROES_3D_COMBAT_ORIGIN);
-    }, [previewCharacter, previewFrameReady, drafts, appearanceJson]);
+    }, [previewCharacter, previewFrameReady, drafts, appearanceJson, equipmentDrafts]);
 
 
 
+    function addEquipment(characterId: number, objectId: string) {
+        if (!objectId) return;
+        setEquipmentDrafts((current) => {
+            const existing = current[characterId] ?? [];
+            if (existing.some((item) => item.objectId === objectId) || existing.length >= 12) return current;
+            return { ...current, [characterId]: [...existing, { objectId, attachmentPoint: "right-hand", position: [0, 0, 0], rotation: [0, 0, 0], scale: [1, 1, 1] }] };
+        });
+        setSaved((current) => ({ ...current, [characterId]: "" }));
+    }
+
+    function updateEquipment(characterId: number, index: number, update: Partial<EquipmentAttachment>) {
+        setEquipmentDrafts((current) => ({ ...current, [characterId]: (current[characterId] ?? []).map((item, itemIndex) => itemIndex === index ? { ...item, ...update } : item) }));
+        setSaved((current) => ({ ...current, [characterId]: "" }));
+    }
+
+    function removeEquipment(characterId: number, index: number) {
+        setEquipmentDrafts((current) => ({ ...current, [characterId]: (current[characterId] ?? []).filter((_, itemIndex) => itemIndex !== index) }));
+        setSaved((current) => ({ ...current, [characterId]: "" }));
+    }
+
+    async function saveEquipment(character: RigCharacter) {
+        setSaving(character.id);
+        setErrors((current) => ({ ...current, [character.id]: "" }));
+        try {
+            const response = await fetch("/api/admin/character-rigs", { method: "PATCH", headers: { "Content-Type": "application/json" }, credentials: "same-origin", body: JSON.stringify({ characterId: character.id, equipmentConfigAction: "save", equipment: equipmentDrafts[character.id] ?? [] }) });
+            const result = await response.json();
+            if (!response.ok) throw new Error(result.error || "Unable to save equipment.");
+            setSaved((current) => ({ ...current, [character.id]: "Equipment saved" }));
+        } catch (error) { setErrors((current) => ({ ...current, [character.id]: error instanceof Error ? error.message : "Unable to save equipment." })); }
+        finally { setSaving(null); }
+    }
     async function exportCharacterList() {
         setExporting(true);
         setExportError("");
@@ -562,6 +609,32 @@ export function CharacterRigsClient({ characters, query }: Props) {
                                         </div>
                                     </div>
 
+                                    <div className="mt-3 rounded-lg border border-primary/25 bg-primary/[0.03] p-3">
+                                        <div className="flex flex-wrap items-center justify-between gap-2">
+                                            <div><p className="flex items-center gap-2 text-sm font-semibold"><PackagePlus className="size-4" /> Equipment loadout</p><p className="text-xs text-muted-foreground">Attach reusable Object Library items. Each character stores its own position, rotation, and scale.</p></div>
+                                            <div className="flex items-center gap-2">
+                                                <select aria-label={"Add equipment to " + character.name} defaultValue="" onChange={(event) => { addEquipment(character.id, event.target.value); event.target.value = ""; }} className="h-9 max-w-[220px] rounded-md border border-input bg-background px-2 text-xs">
+                                                    <option value="">Add library object…</option>{libraryObjects.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+                                                </select>
+                                                <Button type="button" size="sm" onClick={() => saveEquipment(character)} disabled={saving !== null}>{saving === character.id ? <LoaderCircle className="size-4 animate-spin" /> : <Check className="size-4" />} Save equipment</Button>
+                                            </div>
+                                        </div>
+                                        <div className="mt-3 space-y-2">
+                                            {(equipmentDrafts[character.id] ?? []).map((item, index) => {
+                                                const libraryItem = libraryObjects.find((object) => object.id === item.objectId);
+                                                return <div key={item.objectId} className="rounded-lg border bg-background p-3">
+                                                    <div className="flex flex-wrap items-center justify-between gap-2"><div><p className="text-sm font-medium">{libraryItem?.name ?? item.objectId}</p><p className="text-[11px] text-muted-foreground">{libraryItem?.category ?? "Library object"} · {libraryItem?.abilities?.length ?? 0} abilities</p></div><Button type="button" size="sm" variant="ghost" className="text-destructive" onClick={() => removeEquipment(character.id, index)}><Trash2 className="size-4" /> Remove</Button></div>
+                                                    <div className="mt-2 grid gap-2 sm:grid-cols-4">
+                                                        <label className="space-y-1 text-xs"><span>Attachment point</span><select value={item.attachmentPoint} onChange={(event) => updateEquipment(character.id, index, { attachmentPoint: event.target.value })} className="h-9 w-full rounded-md border border-input bg-background px-2"><option value="left-hand">Left hand</option><option value="right-hand">Right hand</option><option value="left-forearm">Left forearm</option><option value="right-forearm">Right forearm</option><option value="back">Back</option><option value="chest">Chest</option><option value="head">Head</option><option value="custom">Custom bone</option></select></label>
+                                                        {(["position", "rotation", "scale"] as const).map((field) => <div key={field} className="space-y-1 text-xs"><span className="capitalize">{field} (X / Y / Z)</span><div className="grid grid-cols-3 gap-1">{item[field].map((value, axis) => <input key={axis} aria-label={field + " " + "XYZ"[axis]} type="number" step={field === "rotation" ? 5 : 0.05} value={value} onChange={(event) => { const next = [...item[field]] as [number, number, number]; next[axis] = Number(event.target.value); updateEquipment(character.id, index, { [field]: next }); }} className="h-8 min-w-0 rounded border border-input bg-background px-1 tabular-nums" />)}</div></div>)}
+                                                    </div>
+                                                </div>;
+                                            })}
+                                            {!(equipmentDrafts[character.id] ?? []).length && <p className="rounded-md border border-dashed p-3 text-xs text-muted-foreground">No equipment assigned. Add a shield, Mjolnir, Infinity Gauntlet, or another saved library object.</p>}
+                                        </div>
+                                        {saved[character.id] === "Equipment saved" && <p className="mt-2 text-xs text-emerald-600">Equipment saved.</p>}
+                                        {errors[character.id] && <p className="mt-2 text-xs text-destructive">{errors[character.id]}</p>}
+                                    </div>
                                     <div className="mt-3 rounded-lg border p-3">
                                         <div className="flex flex-wrap items-center justify-between gap-2">
                                             <div>
