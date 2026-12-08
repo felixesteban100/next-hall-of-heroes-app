@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, Suspense } from "react";
+import { useState, useEffect, Suspense } from "react";
 import Link from "next/link";
 import { NavbarActiveLinks } from "./NavbarActiveLinks";
 import { ModeToggle } from "./toggle-mode";
@@ -10,6 +10,23 @@ import { PanelLeftClose, PanelLeftOpen, X, Settings2 } from "lucide-react";
 export function Navbar() {
     const [collapsed, setCollapsed] = useState(false);
     const [mobileOpen, setMobileOpen] = useState(false);
+    const [modelStats, setModelStats] = useState<{ withModels: number; total: number } | null>(null);
+
+    useEffect(() => {
+        let active = true;
+        fetch("/api/characters/model-stats", { cache: "no-store" })
+            .then((response) => response.ok ? response.json() : null)
+            .then((data: { withModels?: number; total?: number } | null) => {
+                if (active && typeof data?.withModels === "number" && typeof data.total === "number") {
+                    setModelStats({ withModels: data.withModels, total: data.total });
+                }
+            })
+            .catch(() => undefined);
+        return () => { active = false; };
+    }, []);
+
+    const modelCount = modelStats ? `${modelStats.withModels.toLocaleString()} / ${modelStats.total.toLocaleString()}` : "— / —";
+    const modelCountTitle = `${modelStats?.withModels ?? "Loading"} characters with 3D models / ${modelStats?.total ?? "loading"} total characters`;
 
     return (
         <>
