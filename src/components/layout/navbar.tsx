@@ -41,6 +41,9 @@ export function Navbar() {
                     <span className="font-bold tracking-tight">
                         Hall of Heroes
                     </span>
+                    <span title={modelCountTitle} aria-label={modelCountTitle} className="rounded-md border border-primary/20 bg-primary/5 px-2 py-1 text-[10px] font-semibold tabular-nums text-primary">
+                        {modelCount}
+                    </span>
                 </button>
 
 
@@ -85,6 +88,9 @@ export function Navbar() {
                                 Hall of Heroes
                             </span>
                         )}
+                        <span title={modelCountTitle} aria-label={modelCountTitle} className={"rounded-md border border-primary/20 bg-primary/5 px-1.5 py-1 text-[10px] font-semibold tabular-nums text-primary " + (collapsed ? "text-center" : "ml-1")}>
+                            {modelCount}
+                        </span>
                     </div>
 
                     {/* Desktop collapse */}
