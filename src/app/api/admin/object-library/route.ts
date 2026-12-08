@@ -53,10 +53,11 @@ const defaults = {
 
 function validModelUrl(value: unknown): value is string | undefined {
     if (value === undefined || value === null || value === "") return true;
-    if (typeof value !== "string" || value.length > 2048) return false;
-    if (value.startsWith("/") && !value.startsWith("//")) return /\.(glb|gltf)(\?.*)?$/i.test(value);
+    if (typeof value !== "string" || value.trim().length > 2048) return false;
+    const normalized = value.trim();
+    if (normalized.startsWith("/") && !normalized.startsWith("//")) return /\.(glb|gltf)(\?.*)?$/i.test(normalized);
     try {
-        const url = new URL(value);
+        const url = new URL(normalized);
         return url.protocol === "https:" && /\.(glb|gltf)$/i.test(url.pathname);
     } catch {
         return false;
@@ -146,7 +147,7 @@ export async function POST(request: NextRequest) {
             category: typeof body.category === "string" ? body.category.slice(0, 40) : defaults.category,
             description: typeof body.description === "string" ? body.description.slice(0, 500) : defaults.description,
             schemaVersion: 2,
-            modelUrl: body.modelUrl || undefined,
+            modelUrl: body.modelUrl?.trim() || undefined,
             geometry,
             materials,
             abilities,
@@ -184,7 +185,7 @@ export async function PATCH(request: NextRequest) {
             category: typeof body.category === "string" ? body.category.slice(0, 40) : current.category,
             description: typeof body.description === "string" ? body.description.slice(0, 500) : current.description,
             schemaVersion: 2,
-            modelUrl: body.modelUrl !== undefined ? (body.modelUrl || undefined) : current.modelUrl,
+            modelUrl: body.modelUrl !== undefined ? (body.modelUrl.trim() || undefined) : current.modelUrl,
             geometry,
             materials,
             abilities,
