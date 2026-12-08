@@ -631,8 +631,8 @@ export function CharacterRigsClient({ characters, query }: Props) {
                                 ? suggestProportions(character.appearanceProfile)
                                 : null;
                             return (
-                                <details key={character.id} open={Boolean(expandedCharacters[character.id])} onToggle={(event) => { const isOpen = event.currentTarget.open; setExpandedCharacters((current) => ({ ...current, [character.id]: isOpen })); }} className="group overflow-hidden rounded-xl border bg-card shadow-sm">
-                                    <summary className="flex cursor-pointer list-none items-center gap-3 p-3 transition-colors hover:bg-muted/40 [&::-webkit-details-marker]:hidden sm:p-4">
+                                <details key={character.id} open={Boolean(expandedCharacters[character.id])} onToggle={(event) => { const isOpen = event.currentTarget.open; setExpandedCharacters((current) => ({ ...current, [character.id]: isOpen })); }} className="group relative rounded-xl border bg-card shadow-sm">
+                                    <summary className="sticky top-0 z-30 flex cursor-pointer list-none items-center gap-3 rounded-xl border-b border-transparent bg-card p-3 shadow-sm transition-colors hover:bg-muted/40 group-open:rounded-b-none group-open:border-border [&::-webkit-details-marker]:hidden sm:p-4">
                                         <div className="size-14 shrink-0 overflow-hidden rounded-lg border bg-muted">
                                             {character.image ? <img src={character.image} alt="" loading="lazy" className="size-full object-cover" /> : <div className="flex size-full items-center justify-center text-xl font-semibold text-muted-foreground">{character.name.slice(0, 1)}</div>}
                                         </div>
