@@ -55,10 +55,12 @@ function validModelUrl(value: unknown): value is string | undefined {
     if (value === undefined || value === null || value === "") return true;
     if (typeof value !== "string" || value.trim().length > 2048) return false;
     const normalized = value.trim();
-    if (normalized.startsWith("/") && !normalized.startsWith("//")) return /\.(glb|gltf)(\?.*)?$/i.test(normalized);
+    // Signed/CDN model URLs do not always expose a .glb/.gltf file extension.
+    // Accept HTTPS asset endpoints and let the preview report unsupported content.
+    if (normalized.startsWith("/") && !normalized.startsWith("//")) return true;
     try {
         const url = new URL(normalized);
-        return url.protocol === "https:" && /\.(glb|gltf)$/i.test(url.pathname);
+        return url.protocol === "https:";
     } catch {
         return false;
     }
@@ -137,8 +139,17 @@ export async function POST(request: NextRequest) {
         const materials = body.materials ?? defaults.materials;
         const abilities = body.abilities ?? defaults.abilities;
         const behavior = body.behavior ?? defaults.behavior;
-        if (!validGeometryAndMaterials(geometry, materials) || !validAbilities(abilities) || !validBehavior(behavior) || !validModelUrl(body.modelUrl)) {
-            return NextResponse.json({ error: "The object geometry, materials, abilities, or behavior settings are invalid." }, { status: 400 });
+        if (!validGeometryAndMaterials(geometry, materials)) {
+            return NextResponse.json({ error: "Invalid geometry or material values. Check the geometry type, numeric dimensions, color values, metalness, and roughness." }, { status: 400 });
+        }
+        if (!validAbilities(abilities)) {
+            return NextResponse.json({ error: "One or more ability definitions are invalid." }, { status: 400 });
+        }
+        if (!validBehavior(behavior)) {
+            return NextResponse.json({ error: "The equipment behavior settings are invalid." }, { status: 400 });
+        }
+        if (!validModelUrl(body.modelUrl)) {
+            return NextResponse.json({ error: "Model URL must be a valid HTTPS URL or a same-site asset path." }, { status: 400 });
         }
         const now = new Date().toISOString();
         const record: ObjectRecord = {
@@ -176,8 +187,18 @@ export async function PATCH(request: NextRequest) {
         const materials = body.materials ?? current.materials;
         const abilities = body.abilities ?? current.abilities ?? [];
         const behavior = body.behavior ?? current.behavior ?? defaults.behavior;
-        if (!name || !validGeometryAndMaterials(geometry, materials) || !validAbilities(abilities) || !validBehavior(behavior) || !validModelUrl(body.modelUrl ?? current.modelUrl)) {
-            return NextResponse.json({ error: "The object geometry, materials, abilities, or behavior settings are invalid." }, { status: 400 });
+        if (!name) return NextResponse.json({ error: "Object name is required." }, { status: 400 });
+        if (!validGeometryAndMaterials(geometry, materials)) {
+            return NextResponse.json({ error: "Invalid geometry or material values. Check the geometry type, numeric dimensions, color values, metalness, and roughness." }, { status: 400 });
+        }
+        if (!validAbilities(abilities)) {
+            return NextResponse.json({ error: "One or more ability definitions are invalid." }, { status: 400 });
+        }
+        if (!validBehavior(behavior)) {
+            return NextResponse.json({ error: "The equipment behavior settings are invalid." }, { status: 400 });
+        }
+        if (!validModelUrl(body.modelUrl ?? current.modelUrl)) {
+            return NextResponse.json({ error: "Model URL must be a valid HTTPS URL or a same-site asset path." }, { status: 400 });
         }
         // MongoDB's immutable _id must never be included in a $set document.
         const { _id: _mongoId, ...currentFields } = current as ObjectRecord & { _id?: unknown };
