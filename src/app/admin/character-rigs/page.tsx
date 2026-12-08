@@ -45,7 +45,7 @@ export default async function CharacterRigsPage({ searchParams }: { searchParams
         modelConfig: character.modelConfig ?? null,
         appearanceProfile: character.appearanceProfile ?? null,
         appearanceConfig: character.appearanceConfig ?? null,
-        equipment: character.equipment ?? [],
+        equipment: (character as typeof character & { equipment?: RigCharacter["equipment"] }).equipment ?? [],
     }));
 
     return <CharacterRigsClient characters={characters} query={query} />;
