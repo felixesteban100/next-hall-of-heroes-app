@@ -30,6 +30,7 @@ type ObjectRecord = {
     category: string;
     description: string;
     schemaVersion: 2;
+    modelUrl?: string;
     geometry: { type: "concentric-shield" | "mjolnir-hammer" | "infinity-gauntlet"; diameter: number; depth: number; rimWidth: number; starSize: number; handleLength: number; headWidth: number; fingerCount: number };
     materials: { rim: string; red: string; white: string; blue: string; metalness: number; roughness: number };
     abilities: AbilityDefinition[];
@@ -49,6 +50,18 @@ const defaults = {
     abilities: [] as AbilityDefinition[],
     behavior: { activation: "manual" as const, returnsToOwner: true, canRicochet: false, maxTargets: 1, grantsFlight: false, compatibility: [] as string[] },
 };
+
+function validModelUrl(value: unknown): value is string | undefined {
+    if (value === undefined || value === null || value === "") return true;
+    if (typeof value !== "string" || value.length > 2048) return false;
+    if (value.startsWith("/") && !value.startsWith("//")) return /\.(glb|gltf)(\?.*)?$/i.test(value);
+    try {
+        const url = new URL(value);
+        return url.protocol === "https:" && /\.(glb|gltf)$/i.test(url.pathname);
+    } catch {
+        return false;
+    }
+}
 
 function validHex(value: unknown): value is string {
     return typeof value === "string" && /^#[0-9a-fA-F]{6}$/.test(value);
@@ -123,7 +136,7 @@ export async function POST(request: NextRequest) {
         const materials = body.materials ?? defaults.materials;
         const abilities = body.abilities ?? defaults.abilities;
         const behavior = body.behavior ?? defaults.behavior;
-        if (!validGeometryAndMaterials(geometry, materials) || !validAbilities(abilities) || !validBehavior(behavior)) {
+        if (!validGeometryAndMaterials(geometry, materials) || !validAbilities(abilities) || !validBehavior(behavior) || !validModelUrl(body.modelUrl)) {
             return NextResponse.json({ error: "The object geometry, materials, abilities, or behavior settings are invalid." }, { status: 400 });
         }
         const now = new Date().toISOString();
@@ -133,6 +146,7 @@ export async function POST(request: NextRequest) {
             category: typeof body.category === "string" ? body.category.slice(0, 40) : defaults.category,
             description: typeof body.description === "string" ? body.description.slice(0, 500) : defaults.description,
             schemaVersion: 2,
+            modelUrl: body.modelUrl || undefined,
             geometry,
             materials,
             abilities,
@@ -159,7 +173,7 @@ export async function PATCH(request: NextRequest) {
         const materials = body.materials ?? current.materials;
         const abilities = body.abilities ?? current.abilities ?? [];
         const behavior = body.behavior ?? current.behavior ?? defaults.behavior;
-        if (!name || !validGeometryAndMaterials(geometry, materials) || !validAbilities(abilities) || !validBehavior(behavior)) {
+        if (!name || !validGeometryAndMaterials(geometry, materials) || !validAbilities(abilities) || !validBehavior(behavior) || !validModelUrl(body.modelUrl ?? current.modelUrl)) {
             return NextResponse.json({ error: "The object geometry, materials, abilities, or behavior settings are invalid." }, { status: 400 });
         }
         const updated: ObjectRecord = {
@@ -168,6 +182,7 @@ export async function PATCH(request: NextRequest) {
             category: typeof body.category === "string" ? body.category.slice(0, 40) : current.category,
             description: typeof body.description === "string" ? body.description.slice(0, 500) : current.description,
             schemaVersion: 2,
+            modelUrl: body.modelUrl !== undefined ? (body.modelUrl || undefined) : current.modelUrl,
             geometry,
             materials,
             abilities,
