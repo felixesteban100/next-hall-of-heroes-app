@@ -239,17 +239,33 @@ export function CharacterRigsClient({ characters, query }: Props) {
     }, []);
 
     useEffect(() => {
-        const onPreviewReady = (event: MessageEvent) => {
+        const onPreviewMessage = (event: MessageEvent) => {
             const frame = document.getElementById("character-appearance-preview-frame") as HTMLIFrameElement | null;
-            if (HEROES_3D_COMBAT_ORIGIN && event.origin === HEROES_3D_COMBAT_ORIGIN &&
-                frame?.contentWindow && event.source === frame.contentWindow &&
-                event.data?.type === "HEROES_APPEARANCE_PREVIEW_READY") {
+            if (!HEROES_3D_COMBAT_ORIGIN || event.origin !== HEROES_3D_COMBAT_ORIGIN ||
+                !frame?.contentWindow || event.source !== frame.contentWindow) return;
+
+            if (event.data?.type === "HEROES_APPEARANCE_PREVIEW_READY") {
                 setPreviewFrameReady(true);
+                return;
             }
+
+            if (event.data?.type !== "HEROES_EQUIPMENT_TRANSFORM_CHANGE") return;
+            const characterId = previewCharacterId;
+            const payload = event.data.payload;
+            if (characterId === null || !payload || !Number.isInteger(payload.index) || payload.index < 0) return;
+            const validVector = (value: unknown): value is [number, number, number] =>
+                Array.isArray(value) && value.length === 3 && value.every((part) => typeof part === "number" && Number.isFinite(part));
+            if (!validVector(payload.position) || !validVector(payload.rotation) || !validVector(payload.scale)) return;
+
+            updateEquipment(characterId, payload.index, {
+                position: payload.position,
+                rotation: payload.rotation,
+                scale: payload.scale,
+            });
         };
-        window.addEventListener("message", onPreviewReady);
-        return () => window.removeEventListener("message", onPreviewReady);
-    }, []);
+        window.addEventListener("message", onPreviewMessage);
+        return () => window.removeEventListener("message", onPreviewMessage);
+    }, [previewCharacterId]);
 
     useEffect(() => {
         if (!HEROES_3D_COMBAT_ORIGIN || !previewCharacter || !previewFrameReady) return;
