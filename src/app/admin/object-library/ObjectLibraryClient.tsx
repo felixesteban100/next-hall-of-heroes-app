@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { createElement, useEffect, useState } from "react";
 import { Copy, Layers3, Plus, Save, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -13,10 +13,27 @@ export type LibraryObject = { id: string; name: string; category: string; descri
 type Draft = Omit<LibraryObject, "id" | "createdAt" | "updatedAt">;
 const fresh = (): Draft => ({ name: "Captain's Shield", category: "shield", description: "A layered circular shield with metallic rim and star centerpiece.", schemaVersion: 2, modelUrl: "", geometry: { type: "concentric-shield", diameter: 1, depth: .12, rimWidth: .075, starSize: .22, handleLength: 1, headWidth: .5, fingerCount: 5 }, abilities: [], behavior: { activation: "manual", returnsToOwner: false, canRicochet: false, maxTargets: 1, grantsFlight: false, compatibility: [] }, materials: { rim: "#c8d0dc", red: "#c92832", white: "#e8edf4", blue: "#174a91", metalness: .92, roughness: .24 } });
 
-function Preview({ draft }: { draft: Draft }) {
+function PresetPreview({ draft }: { draft: Draft }) {
  const g = draft.geometry, m = draft.materials;
  const points = Array.from({length:10}, (_,i) => { const a=-Math.PI/2+i*Math.PI/5, r=i%2===0?g.starSize*100:g.starSize*43; return (50+Math.cos(a)*r)+","+(50+Math.sin(a)*r); }).join(" ");
  return <div className="relative flex aspect-square items-center justify-center overflow-hidden rounded-2xl border bg-[radial-gradient(circle_at_50%_35%,#26384d,#0b111b_72%)] p-5"><svg viewBox="0 0 100 100" className="relative z-10 h-full max-h-[340px] w-full drop-shadow-[0_18px_18px_rgba(0,0,0,.55)]" role="img" aria-label="Layered shield preview"><defs><radialGradient id="metal" cx="35%" cy="25%"><stop stopColor="#fff"/><stop offset=".5" stopColor={m.rim}/><stop offset="1" stopColor="#596575"/></radialGradient><radialGradient id="blue" cx="35%" cy="25%"><stop stopColor="#5d8ecb"/><stop offset="1" stopColor={m.blue}/></radialGradient><linearGradient id="gloss" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#fff" stopOpacity=".4"/><stop offset=".5" stopColor="#fff" stopOpacity="0"/><stop offset="1" stopColor="#fff" stopOpacity=".12"/></linearGradient></defs>{g.type === "concentric-shield" ? <><circle cx="50" cy="50" r="47" fill="url(#metal)" stroke="#e8edf4" strokeWidth=".8"/><circle cx="50" cy="50" r={45-g.rimWidth*9} fill={m.red}/><circle cx="50" cy="50" r="34" fill={m.white}/><circle cx="50" cy="50" r="26" fill={m.red}/><circle cx="50" cy="50" r="18" fill="url(#blue)"/><polygon points={points} fill="#fff" stroke="#dce6f3" strokeWidth=".6"/></> : g.type === "mjolnir-hammer" ? <><rect x="44" y="42" width="12" height="48" rx="5" fill="#72513b" stroke="#d7b98c" strokeWidth="2"/><rect x="13" y="19" width="74" height="34" rx="7" fill="url(#metal)" stroke="#f5f7fb" strokeWidth="2"/><path d="M20 25h60M20 46h60" stroke="#fff" strokeOpacity=".35" strokeWidth="2"/></> : <><path d="M29 12Q50 4 71 12L82 42 74 89 61 83 50 95 39 83 26 89 18 42Z" fill="url(#metal)" stroke="#f5d98d" strokeWidth="2"/>{[0,1,2,3,4].map((n)=><rect key={n} x={27+n*9} y="48" width="7" height="34" rx="3.5" fill="#c99b42" stroke="#f7d889" strokeWidth="1"/>)}<circle cx="50" cy="27" r="8" fill="#45a7e8" stroke="#fff" strokeWidth="2"/><circle cx="34" cy="39" r="5" fill="#a94ee0"/><circle cx="66" cy="39" r="5" fill="#42c66b"/><circle cx="50" cy="58" r="5" fill="#e7c23b"/></>}<circle cx="50" cy="50" r="46.5" fill="url(#gloss)"/><circle cx="50" cy="50" r="47" fill="none" stroke="#fff" strokeOpacity=".65"/></svg><span className="absolute bottom-3 right-4 text-[10px] uppercase tracking-[.2em] text-white/45">Object preview</span></div>;
+}
+
+function Preview({ draft }: { draft: Draft }) {
+ const [modelError,setModelError]=useState(false);
+ useEffect(()=>{
+  if(!draft.modelUrl)return;
+  setModelError(false);
+  const src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js";
+  if(customElements.get("model-viewer"))return;
+  let script=document.querySelector<HTMLScriptElement>('script[data-object-model-viewer="true"]');
+  if(!script){script=document.createElement("script");script.type="module";script.src=src;script.dataset.objectModelViewer="true";document.head.appendChild(script);}
+ },[draft.modelUrl]);
+ if(!draft.modelUrl)return <PresetPreview draft={draft}/>;
+ return <div className="relative flex aspect-square items-center justify-center overflow-hidden rounded-2xl border bg-[radial-gradient(circle_at_50%_35%,#26384d,#0b111b_72%)] p-3">
+  {!modelError ? createElement("model-viewer" as any,{key:draft.modelUrl,src:draft.modelUrl,"camera-controls":true,"auto-rotate":true,"rotation-per-second":"18deg","shadow-intensity":"1","exposure":"1","environment-image":"neutral","interaction-prompt":"auto",style:{width:"100%",height:"100%",minHeight:"280px",backgroundColor:"transparent"},"onError":()=>setModelError(true)}) : <div className="max-w-xs text-center text-sm text-amber-200">The 3D model could not be loaded. Check that this is a direct GLB/GLTF URL and that the host allows cross-origin loading.</div>}
+  <span className="pointer-events-none absolute bottom-3 right-4 rounded bg-black/40 px-2 py-1 text-[10px] uppercase tracking-[.2em] text-white/60">{modelError?"Model unavailable":"Custom 3D model · drag to rotate"}</span>
+ </div>;
 }
 
 export function ObjectLibraryClient({ initialObjects }: { initialObjects: LibraryObject[] }) {
