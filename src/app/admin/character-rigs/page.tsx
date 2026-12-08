@@ -27,6 +27,7 @@ export default async function CharacterRigsPage({ searchParams }: { searchParams
             id: 1,
             name: 1,
             slug: 1,
+            "images.sm": 1,
             "appearance.gender": 1,
             modelUrl: 1,
             modelConfig: 1,
@@ -39,6 +40,7 @@ export default async function CharacterRigsPage({ searchParams }: { searchParams
     const characters: RigCharacter[] = rows.map((character) => ({
         id: character.id,
         name: character.name,
+        image: character.images?.sm ?? "",
         slug: character.slug,
         gender: character.appearance?.gender ?? "",
         modelUrl: character.modelUrl ?? "",
