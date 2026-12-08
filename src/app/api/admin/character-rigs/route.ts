@@ -1,8 +1,20 @@
 import { NextRequest, NextResponse } from "next/server";
-import { collectionCharacters } from "@/db/mongodb";
+import { collectionCharacters, db } from "@/db/mongodb";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
 import type { CharacterModelConfig } from "@/types";
 import type { CharacterAppearanceConfig } from "@/types/character-appearance";
+
+type EquipmentAttachment = {
+    objectId: string;
+    attachmentPoint: string;
+    position: [number, number, number];
+    rotation: [number, number, number];
+    scale: [number, number, number];
+};
+
+const objectLibrary = db.collection<{ id: string }>("objectLibrary");
+const validVector = (value: unknown, min: number, max: number): value is [number, number, number] =>
+    Array.isArray(value) && value.length === 3 && value.every((n) => typeof n === "number" && Number.isFinite(n) && n >= min && n <= max);
 
 export async function PATCH(request: NextRequest) {
     if (!(await isAdminAuthenticated())) {
@@ -16,6 +28,8 @@ export async function PATCH(request: NextRequest) {
             appearanceConfigAction?: "save_draft" | "approve" | "reject";
             appearanceConfig?: unknown;
             reviewNotes?: string;
+            equipmentConfigAction?: "save";
+            equipment?: EquipmentAttachment[];
             modelConfig?: {
                 bodyType?: string;
                 bodySize?: string;
@@ -32,6 +46,34 @@ export async function PATCH(request: NextRequest) {
             return NextResponse.json({ error: "A valid characterId is required." }, { status: 400 });
         }
 
+        if (body.equipmentConfigAction !== undefined) {
+            if (body.equipmentConfigAction !== "save" || !Array.isArray(body.equipment) || body.equipment.length > 12) {
+                return NextResponse.json({ error: "Equipment must be an array containing no more than 12 objects." }, { status: 400 });
+            }
+            const attachmentPoints = ["left-hand", "right-hand", "left-forearm", "right-forearm", "back", "chest", "head", "custom"];
+            const ids = new Set<string>();
+            for (const item of body.equipment) {
+                if (!item || typeof item.objectId !== "string" || !item.objectId.trim() || ids.has(item.objectId)
+                    || !attachmentPoints.includes(item.attachmentPoint)
+                    || !validVector(item.position, -5, 5)
+                    || !validVector(item.rotation, -360, 360)
+                    || !validVector(item.scale, 0.05, 5)) {
+                    return NextResponse.json({ error: "An equipment item has invalid attachment settings." }, { status: 400 });
+                }
+                ids.add(item.objectId);
+            }
+            const existing = await objectLibrary.find({ id: { $in: [...ids] } }, { projection: { _id: 0, id: 1 } }).toArray();
+            if (existing.length !== ids.size) {
+                return NextResponse.json({ error: "One or more selected objects no longer exist in the Object Library." }, { status: 400 });
+            }
+            const equipment = body.equipment.map((item) => ({
+                objectId: item.objectId, attachmentPoint: item.attachmentPoint,
+                position: item.position, rotation: item.rotation, scale: item.scale,
+            }));
+            const result = await collectionCharacters.updateOne({ id: body.characterId }, { $set: { equipment } });
+            if (!result.matchedCount) return NextResponse.json({ error: "Character not found." }, { status: 404 });
+            return NextResponse.json({ success: true, equipment });
+        }
         if (body.appearanceConfigAction !== undefined) {
             if (!["save_draft", "approve", "reject"].includes(body.appearanceConfigAction)) {
                 return NextResponse.json({ error: "Invalid appearance configuration action." }, { status: 400 });
