@@ -97,6 +97,7 @@ export function BabylonEnvironmentPreview({draft}:{draft:Draft}){
       const imported=await B.SceneLoader.ImportMeshAsync("",rootUrl,filename,scene);
       if(cancelled){imported.meshes.forEach((mesh:any)=>mesh.dispose());return;}
       const root=imported.meshes.find((mesh:any)=>!mesh.parent)||imported.meshes[0];if(!root)continue;
+      if(asset.kind==="floor")ground.isVisible=false;
       root.position.set(asset.position?.[0]||0,(asset.position?.[1]||0)-(asset.kind==="floor"?.12:0),asset.position?.[2]||0);
       root.rotation.set(asset.rotation?.[0]||0,asset.rotation?.[1]||0,asset.rotation?.[2]||0);root.scaling.setAll(asset.scale||1);
       imported.meshes.forEach((mesh:any)=>{mesh.isPickable=false;mesh.checkCollisions=false;});
@@ -105,7 +106,7 @@ export function BabylonEnvironmentPreview({draft}:{draft:Draft}){
     }
     if(cancelled)return;
     setStatus(`LIVE BABYLON.JS · ${draft.assets.filter(a=>a.kind==="floor"||a.kind==="prop").length} registered models · drag to orbit / scroll to zoom`);
-    engine.runRenderLoop(()=>{if(scene&&!scene.isDisposed)scene.render();});
+    engine.runRenderLoop(()=>{if(scene&&!scene.isDisposed){sky.rotation.y+=.00008;scene.render();}});
     const resize=()=>engine?.resize();window.addEventListener("resize",resize);
     cleanup=()=>window.removeEventListener("resize",resize);
    }catch(error){if(!cancelled){setFailed(true);setStatus(error instanceof Error?error.message:"3D preview failed");}}
