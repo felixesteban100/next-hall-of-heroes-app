@@ -72,7 +72,7 @@ export function BabylonEnvironmentPreview({draft,onAssetTransform}:{draft:Draft;
     skyTexture.update();
     const skyMaterial=new B.StandardMaterial("preview-sky-material",scene);
     skyMaterial.backFaceCulling=false;skyMaterial.disableLighting=true;skyMaterial.emissiveTexture=skyTexture;sky.material=skyMaterial;
-    const hasModelFloor=draft.assets.some(asset=>asset.kind==="floor"&&!!asset.url&&/^https?:\\/\\//i.test(asset.url));
+    const hasModelFloor=draft.assets.some(asset=>asset.kind==="floor"&&!!asset.url&&/^https?:\/\//i.test(asset.url));
     const ground=B.MeshBuilder.CreateGround("preview-ground",{width:52,height:52},scene);
     const groundMaterial=new B.PBRMaterial("preview-ground-material",scene);
     groundMaterial.albedoColor=groundColor;groundMaterial.roughness=.9;ground.material=groundMaterial;
@@ -97,7 +97,7 @@ export function BabylonEnvironmentPreview({draft,onAssetTransform}:{draft:Draft;
      particles.gravity=draft.weather.type==="snow"?new B.Vector3(0,-.12,0):new B.Vector3(0,-1,0);particles.start();
     }
     const importedRoots=new Map<string,any>();
-    for(const asset of draft.assets.filter(a=>(a.kind==="floor"||a.kind==="prop")&&/\.(glb|gltf)(?:$|[?#])/i.test(a.url))){
+    for(const asset of draft.assets.filter(a=>(a.kind==="floor"||a.kind==="prop")&&!!a.url&&/^https?:\/\//i.test(a.url))){
      try{
       const url=new URL(asset.url,window.location.origin);const filename=decodeURIComponent(url.pathname.split("/").pop()||"");
       if(!filename)continue;
