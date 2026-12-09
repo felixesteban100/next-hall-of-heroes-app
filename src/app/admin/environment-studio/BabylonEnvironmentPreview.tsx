@@ -85,7 +85,7 @@ export function BabylonEnvironmentPreview({draft,onAssetTransform}:{draft:Draft;
      const tile=B.MeshBuilder.CreateCylinder("preview-hex",{diameter:1.98,height:.045,tessellation:6},scene);
      tile.position.set(x,.04,z);tile.rotation.y=Math.PI/6;tile.isPickable=false;
      const material=new B.StandardMaterial("preview-hex-material",scene);
-     material.diffuseColor=groundColor.scale(hasModelFloor ? .28 : .72);material.emissiveColor=groundColor.scale(hasModelFloor ? .05 : .12);material.alpha=hasModelFloor ? .22 : .96;tile.material=material;
+     material.diffuseColor=groundColor.scale(hasModelFloor ? .28 : .72);material.emissiveColor=groundColor.scale(hasModelFloor ? .05 : .12);material.alpha=.96;tile.material=material;
     }
     if(draft.weather.type==="fog"){scene.fogMode=B.Scene.FOGMODE_EXP;scene.fogDensity=.002+draft.weather.intensity*.012;scene.fogColor=horizon;}
     if(draft.weather.type==="rain"||draft.weather.type==="storm"||draft.weather.type==="snow"){
