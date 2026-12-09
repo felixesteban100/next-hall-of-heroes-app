@@ -661,7 +661,7 @@ export function CharacterRigsClient({ characters, query }: Props) {
                                         </div>
                                     </div>
 
-                                    <div className="mt-3 rounded-lg border border-primary/25 bg-primary/[0.03] p-3">
+                                    <div className="mt-4 rounded-xl border-l-4 border-l-sky-500 border-y border-r border-y-sky-500/20 border-r-sky-500/20 bg-sky-500/[0.045] p-3 sm:p-4">
                                         <div className="flex flex-wrap items-center justify-between gap-2">
                                             <div><p className="flex items-center gap-2 text-sm font-semibold"><PackagePlus className="size-4" /> Equipment loadout</p><p className="text-xs text-muted-foreground">Attach reusable Object Library items. Each character stores its own position, rotation, and scale.</p></div>
                                             <div className="flex items-center gap-2">
@@ -687,10 +687,10 @@ export function CharacterRigsClient({ characters, query }: Props) {
                                         {saved[character.id] === "Equipment saved" && <p className="mt-2 text-xs text-emerald-600">Equipment saved.</p>}
                                         {errors[character.id] && <p className="mt-2 text-xs text-destructive">{errors[character.id]}</p>}
                                     </div>
-                                    <div className="mt-3 rounded-lg border p-3">
+                                    <div className="mt-4 rounded-xl border-l-4 border-l-violet-500 border-y border-r border-y-violet-500/20 border-r-violet-500/20 bg-violet-500/[0.045] p-3 sm:p-4">
                                         <div className="flex flex-wrap items-center justify-between gap-2">
                                             <div>
-                                                <p className="text-sm font-semibold">Character-specific 3D appearance</p>
+                                                <p className="text-sm font-semibold text-violet-700 dark:text-violet-300">Character-specific 3D appearance</p>
                                                 <p className="text-xs text-muted-foreground">Edit face, hair, costume, armor, accessories, materials, and custom parts. This is a manual configuration workspace, not automatic image analysis.</p>
                                             </div>
                                             <Badge variant={character.appearanceConfig?.status === "approved" ? "default" : "outline"}>
@@ -706,7 +706,7 @@ export function CharacterRigsClient({ characters, query }: Props) {
                                         )}
                                         <div className="mt-4 space-y-4">
                                             <div className="rounded-lg border p-3">
-                                                <p className="text-sm font-semibold">Model brightness</p>
+                                                <p className="border-b border-sky-500/30 pb-2 text-sm font-semibold text-sky-700 dark:text-sky-300">Model brightness · Lighting</p>
                                                 <p className="mt-1 text-xs text-muted-foreground">Permanent setting saved with this character and applied in combat.</p>
                                                 <div className="mt-3 flex items-center gap-3">
                                                     <input aria-label="Model brightness" type="range" min="0.5" max="4" step="0.05" value={Number(readAppearanceConfig(character.id).modelBrightness ?? 1)} onChange={(event) => updateAppearanceField(character.id, ["modelBrightness"], Number(event.target.value))} className="w-full accent-primary" />
@@ -714,7 +714,7 @@ export function CharacterRigsClient({ characters, query }: Props) {
                                                 </div>
                                             </div>
                                             <div>
-                                                <p className="text-sm font-semibold">Face and head</p>
+                                                <p className="border-b border-violet-500/30 pb-2 text-sm font-semibold text-violet-700 dark:text-violet-300">Face and head · Facial features</p>
                                                 <div className="mt-2 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                                                     <label className="space-y-1 text-xs"><span className="font-medium">Head shape</span><select value={String(readAppearanceConfig(character.id).face?.headShape ?? "oval")} onChange={(event) => updateAppearanceField(character.id, ["face", "headShape"], event.target.value)} className="h-9 w-full rounded-md border border-input bg-background px-2"><option value="oval">Oval</option><option value="round">Round</option><option value="square">Square</option><option value="long">Long</option><option value="heart">Heart</option><option value="angular">Angular</option><option value="custom">Custom</option></select></label>
                                                     <label className="space-y-1 text-xs"><span className="font-medium">Jaw shape</span><select value={String(readAppearanceConfig(character.id).face?.jawShape ?? "soft")} onChange={(event) => updateAppearanceField(character.id, ["face", "jawShape"], event.target.value)} className="h-9 w-full rounded-md border border-input bg-background px-2"><option value="soft">Soft</option><option value="narrow">Narrow</option><option value="square">Square</option><option value="wide">Wide</option><option value="angular">Angular</option><option value="custom">Custom</option></select></label>
@@ -725,7 +725,7 @@ export function CharacterRigsClient({ characters, query }: Props) {
                                                 </div>
                                             </div>
                                             <div>
-                                                <p className="text-sm font-semibold">Hair</p>
+                                                <p className="border-b border-fuchsia-500/30 pb-2 text-sm font-semibold text-fuchsia-700 dark:text-fuchsia-300">Hair · Style and color</p>
                                                 <div className="mt-2 grid gap-3 sm:grid-cols-2">
                                                     <label className="space-y-1 text-xs"><span className="font-medium">Hair style</span><select value={String(readAppearanceConfig(character.id).hair?.style ?? "none")} onChange={(event) => updateAppearanceField(character.id, ["hair", "style"], event.target.value)} className="h-9 w-full rounded-md border border-input bg-background px-2"><option value="none">None</option><option value="bald">Bald</option><option value="short">Short</option><option value="medium">Medium</option><option value="long">Long</option><option value="ponytail">Ponytail</option><option value="spiky">Spiky</option><option value="curly">Curly</option><option value="mohawk">Mohawk</option><option value="braided">Braided</option><option value="tentacles">Tentacles</option><option value="custom">Custom</option></select></label>
                                                     <label className="space-y-1 text-xs"><span className="font-medium">Hair color</span><input type="color" value={String(readAppearanceConfig(character.id).hair?.color ?? "#808080")} onChange={(event) => updateAppearanceField(character.id, ["hair", "color"], event.target.value)} className="h-9 w-full rounded-md border border-input bg-background p-1" /></label>
@@ -734,7 +734,7 @@ export function CharacterRigsClient({ characters, query }: Props) {
                                             <div className="rounded-md border p-3">
                                                 <div className="flex flex-wrap items-center justify-between gap-2">
                                                     <div>
-                                                        <p className="text-sm font-semibold">3D parts</p>
+                                                        <p className="text-sm font-semibold text-rose-700 dark:text-rose-300">3D parts · Geometry and effects</p>
                                                         <p className="text-xs text-muted-foreground">Add rig-attached geometry or real-time particle effects. Approved parts appear on the character in combat.</p>
                                                     </div>
                                                     <Button type="button" size="sm" variant="outline" onClick={() => addCustomPart(character.id)}>Add 3D part</Button>
@@ -849,7 +849,7 @@ export function CharacterRigsClient({ characters, query }: Props) {
                                                 </div>
                                             </div>
                                             <details className="rounded-md border p-3">
-                                                <summary className="cursor-pointer text-sm font-medium">Advanced configuration (JSON)</summary>
+                                                <summary className="cursor-pointer text-sm font-semibold text-slate-700 dark:text-slate-200">Advanced configuration · Raw JSON</summary>
                                                 <p className="mb-2 mt-2 text-xs text-muted-foreground">Use this for costume pieces, armor, accessories, reference images, materials, and custom geometry not yet covered by the visual controls.</p>
                                                 <textarea
                                                     value={appearanceJson[character.id] ?? ""}
@@ -869,9 +869,9 @@ export function CharacterRigsClient({ characters, query }: Props) {
                                     </div>
 
                                     {character.appearanceProfile && (
-                                        <div className="mt-3 rounded-lg border bg-muted/30 p-3 text-sm">
+                                        <div className="mt-4 rounded-xl border-l-4 border-l-amber-500 border-y border-r border-y-amber-500/20 border-r-amber-500/20 bg-amber-500/[0.045] p-3 text-sm">
                                             <div className="flex flex-wrap items-center justify-between gap-2">
-                                                <p className="font-medium">Appearance profile</p>
+                                                <p className="font-semibold text-amber-700 dark:text-amber-300">Appearance profile · Reference data</p>
                                                 <Badge variant={character.appearanceProfile.status === "approved" ? "default" : "outline"}>
                                                     {character.appearanceProfile.status}{character.appearanceProfile.needsReview ? " · review needed" : ""}
                                                 </Badge>
@@ -916,10 +916,10 @@ export function CharacterRigsClient({ characters, query }: Props) {
                                     )}
 
                                     {character.appearanceProfile && !hasCustomModel && (
-                                        <div className="mt-3 rounded-lg border border-primary/20 bg-primary/5 p-3">
+                                        <div className="mt-4 rounded-xl border-l-4 border-l-emerald-500 border-y border-r border-y-emerald-500/20 border-r-emerald-500/20 bg-emerald-500/[0.045] p-3 sm:p-4">
                                             <div className="flex flex-wrap items-center justify-between gap-2">
                                                 <div>
-                                                    <p className="text-sm font-medium">Suggested rig proportions</p>
+                                                    <p className="text-sm font-semibold text-emerald-700 dark:text-emerald-300">Suggested rig proportions · Profile-based</p>
                                                     <p className="text-xs text-muted-foreground">
                                                         Estimates from the appearance profile. These are starting points, not measured anatomy.
                                                     </p>
@@ -970,7 +970,7 @@ export function CharacterRigsClient({ characters, query }: Props) {
                                     )}
 
                                     <>
-                                            <div className="mt-3 rounded-md border border-primary/20 bg-primary/5 p-3 text-xs text-muted-foreground">
+                                            <div className="mt-4 rounded-xl border-l-4 border-l-indigo-500 border-y border-r border-y-indigo-500/20 border-r-indigo-500/20 bg-indigo-500/[0.045] p-3 text-xs text-muted-foreground">
                                                 These controls also work with custom GLB models when their skeleton exposes matching body-bone names. Stature and overall width affect the whole model; individual sliders affect matching bones only.
                                             </div>
                                             <div className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -1021,7 +1021,7 @@ export function CharacterRigsClient({ characters, query }: Props) {
                                                     return <div key={key} className="space-y-2 rounded-lg border border-primary/30 bg-primary/5 p-3 text-sm sm:col-span-2">
                                                         <div className="flex flex-wrap items-center justify-between gap-3">
                                                             <div>
-                                                                <p className="font-semibold">Actual character height</p>
+                                                                <p className="font-semibold text-indigo-700 dark:text-indigo-300">Actual character height · Scale</p>
                                                                 <p className="text-xs text-muted-foreground">Normalized from a 170 cm base model; adjusts the whole character proportionally.</p>
                                                             </div>
                                                             <div className="text-right">
