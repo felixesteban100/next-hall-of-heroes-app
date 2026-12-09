@@ -26,11 +26,14 @@ function loadBabylon(){
 export function BabylonEnvironmentPreview({draft,onAssetTransform}:{draft:Draft;onAssetTransform:(id:string,position:[number,number,number],rotation:[number,number,number],scale:number)=>void}){
  const canvasRef=useRef<HTMLCanvasElement>(null);
  const gizmoRef=useRef<any>(null);
+ const importedRootsRef=useRef<Map<string,any>>(new Map());
  const transformCallbackRef=useRef(onAssetTransform);transformCallbackRef.current=onAssetTransform;
  const gizmoModeRef=useRef<"position"|"rotation"|"scale">("position");
  const [gizmoMode,setGizmoMode]=useState<"position"|"rotation"|"scale">("position");
  const [status,setStatus]=useState("Starting 3D viewport…");
  const [failed,setFailed]=useState(false);
+ const assetLoadSignature=JSON.stringify(draft.assets.map(asset=>({id:asset.id,kind:asset.kind,url:asset.url})));
+ useEffect(()=>{for(const asset of draft.assets){const root=importedRootsRef.current.get(asset.id);if(!root)continue;root.position.set(asset.position?.[0]??0,(asset.position?.[1]??0)-(asset.kind==="floor"?.12:0),asset.position?.[2]??0);root.rotation.set(asset.rotation?.[0]??0,asset.rotation?.[1]??0,asset.rotation?.[2]??0);root.scaling.setAll(asset.scale||1);root.computeWorldMatrix(true);}},[draft.assets]);
  useEffect(()=>{gizmoModeRef.current=gizmoMode;const manager=gizmoRef.current;if(manager){manager.positionGizmoEnabled=gizmoMode==="position";manager.rotationGizmoEnabled=gizmoMode==="rotation";manager.scaleGizmoEnabled=gizmoMode==="scale";}},[gizmoMode]);
  useEffect(()=>{
   let cancelled=false;
@@ -109,15 +112,16 @@ export function BabylonEnvironmentPreview({draft,onAssetTransform}:{draft:Draft;
       if(asset.kind==="floor")ground.isVisible=false;
       root.position.set(asset.position?.[0]||0,(asset.position?.[1]||0)-(asset.kind==="floor"?.12:0),asset.position?.[2]||0);
       root.rotation.set(asset.rotation?.[0]||0,asset.rotation?.[1]||0,asset.rotation?.[2]||0);root.scaling.setAll(asset.scale||1);
-      root.metadata={...(root.metadata||{}),environmentAssetId:asset.id,environmentAssetRoot:true};
-      imported.meshes.forEach((mesh:any)=>{mesh.isPickable=true;mesh.checkCollisions=false;mesh.metadata={...(mesh.metadata||{}),environmentAssetId:asset.id};});
+      root.metadata={...(root.metadata||{}),environmentAssetId:asset.id,environmentAssetKind:asset.kind,environmentAssetRoot:true};
+      imported.meshes.forEach((mesh:any)=>{mesh.isPickable=true;mesh.checkCollisions=false;mesh.metadata={...(mesh.metadata||{}),environmentAssetId:asset.id,environmentAssetKind:asset.kind};});
       importedRoots.set(asset.id,root);
+      importedRootsRef.current.set(asset.id,root);
      }catch(error){console.warn("Environment preview asset failed",asset.name,error);}
     }
     if(cancelled)return;
     gizmoManager=new B.GizmoManager(scene);gizmoManager.usePointerToAttachGizmos=false;
     gizmoManager.positionGizmoEnabled=true;gizmoManager.rotationGizmoEnabled=true;gizmoManager.scaleGizmoEnabled=true;
-    const saveGizmoTransform=()=>{const mesh=gizmoManager?.attachedMesh;const assetId=mesh?.metadata?.environmentAssetId;if(!mesh||!assetId)return;transformCallbackRef.current(assetId,[mesh.position.x,mesh.position.y,mesh.position.z],[mesh.rotation.x,mesh.rotation.y,mesh.rotation.z],mesh.scaling.x);};
+    const saveGizmoTransform=()=>{const mesh=gizmoManager?.attachedMesh;const assetId=mesh?.metadata?.environmentAssetId;if(!mesh||!assetId)return;const kind=mesh.metadata?.environmentAssetKind;transformCallbackRef.current(assetId,[mesh.position.x,mesh.position.y+(kind==="floor"?.12:0),mesh.position.z],[mesh.rotation.x,mesh.rotation.y,mesh.rotation.z],mesh.scaling.x);};
     gizmoManager.positionGizmo?.onDragEndObservable.add(saveGizmoTransform);gizmoManager.rotationGizmo?.onDragEndObservable.add(saveGizmoTransform);gizmoManager.scaleGizmo?.onDragEndObservable.add(saveGizmoTransform);
     gizmoManager.positionGizmoEnabled=gizmoModeRef.current==="position";gizmoManager.rotationGizmoEnabled=gizmoModeRef.current==="rotation";gizmoManager.scaleGizmoEnabled=gizmoModeRef.current==="scale";
     pickObserver=scene.onPointerObservable.add((pointer:any)=>{if(pointer.type!==B.PointerEventTypes.POINTERPICK)return;const picked=pointer.pickInfo?.pickedMesh;const assetId=picked?.metadata?.environmentAssetId;gizmoManager.attachToMesh(assetId?importedRoots.get(assetId)||null:null);});
@@ -130,7 +134,7 @@ export function BabylonEnvironmentPreview({draft,onAssetTransform}:{draft:Draft;
   };
   let cleanup=()=>{};
   void run();
-  return()=>{cancelled=true;cleanup();if(scene&&!scene.isDisposed){if(pickObserver)scene.onPointerObservable.remove(pickObserver);if(gizmoManager)gizmoManager.dispose();scene.dispose();}if(gizmoRef.current===gizmoManager)gizmoRef.current=null;if(engine)engine.dispose();};
- },[draft]);
+  return()=>{cancelled=true;cleanup();importedRootsRef.current.clear();if(scene&&!scene.isDisposed){if(pickObserver)scene.onPointerObservable.remove(pickObserver);if(gizmoManager)gizmoManager.dispose();scene.dispose();}if(gizmoRef.current===gizmoManager)gizmoRef.current=null;if(engine)engine.dispose();};
+ },[draft.sky,draft.weather,draft.lighting,assetLoadSignature]);
  return <div className="overflow-hidden rounded-xl border bg-black"><div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 px-3 py-2 text-xs text-white"><strong>LIVE 3D EDITOR</strong><div className="flex gap-1">{(["position","rotation","scale"] as const).map(mode=><button key={mode} type="button" onClick={()=>setGizmoMode(mode)} className={"rounded px-2 py-1 uppercase "+(gizmoMode===mode?"bg-white text-black":"bg-white/10 text-white")}>{mode}</button>)}</div></div><canvas ref={canvasRef} className="block aspect-video w-full touch-pan-y" style={{minHeight:260}}/><div className="px-3 py-2 text-xs text-white/70" role="status">{status} · X/Y/Z transform values sync back to the asset controls.</div></div>;
 }
