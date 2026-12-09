@@ -114,9 +114,10 @@ export function BabylonEnvironmentPreview({draft,onAssetTransform}:{draft:Draft;
     }
     if(cancelled)return;
     gizmoManager=new B.GizmoManager(scene);gizmoManager.usePointerToAttachGizmos=false;
-    gizmoManager.positionGizmoEnabled=gizmoModeRef.current==="position";gizmoManager.rotationGizmoEnabled=gizmoModeRef.current==="rotation";gizmoManager.scaleGizmoEnabled=gizmoModeRef.current==="scale";
+    gizmoManager.positionGizmoEnabled=true;gizmoManager.rotationGizmoEnabled=true;gizmoManager.scaleGizmoEnabled=true;
     const saveGizmoTransform=()=>{const mesh=gizmoManager?.attachedMesh;const assetId=mesh?.metadata?.environmentAssetId;if(!mesh||!assetId)return;transformCallbackRef.current(assetId,[mesh.position.x,mesh.position.y,mesh.position.z],[mesh.rotation.x,mesh.rotation.y,mesh.rotation.z],mesh.scaling.x);};
     gizmoManager.positionGizmo?.onDragEndObservable.add(saveGizmoTransform);gizmoManager.rotationGizmo?.onDragEndObservable.add(saveGizmoTransform);gizmoManager.scaleGizmo?.onDragEndObservable.add(saveGizmoTransform);
+    gizmoManager.positionGizmoEnabled=gizmoModeRef.current==="position";gizmoManager.rotationGizmoEnabled=gizmoModeRef.current==="rotation";gizmoManager.scaleGizmoEnabled=gizmoModeRef.current==="scale";
     pickObserver=scene.onPointerObservable.add((pointer:any)=>{if(pointer.type!==B.PointerEventTypes.POINTERPICK)return;const picked=pointer.pickInfo?.pickedMesh;const assetId=picked?.metadata?.environmentAssetId;gizmoManager.attachToMesh(assetId?importedRoots.get(assetId)||null:null);});
     gizmoRef.current=gizmoManager;
     setStatus(`LIVE 3D EDITOR · ${importedRoots.size} models · select a model, then drag its gizmo`);
