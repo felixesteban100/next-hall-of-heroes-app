@@ -72,6 +72,7 @@ export function BabylonEnvironmentPreview({draft,onAssetTransform}:{draft:Draft;
     skyTexture.update();
     const skyMaterial=new B.StandardMaterial("preview-sky-material",scene);
     skyMaterial.backFaceCulling=false;skyMaterial.disableLighting=true;skyMaterial.emissiveTexture=skyTexture;sky.material=skyMaterial;
+    const hasModelFloor=draft.assets.some(asset=>asset.kind==="floor"&&!!asset.url&&/^https?:\\/\\//i.test(asset.url));
     const ground=B.MeshBuilder.CreateGround("preview-ground",{width:52,height:52},scene);
     const groundMaterial=new B.PBRMaterial("preview-ground-material",scene);
     groundMaterial.albedoColor=groundColor;groundMaterial.roughness=.9;ground.material=groundMaterial;
@@ -100,8 +101,9 @@ export function BabylonEnvironmentPreview({draft,onAssetTransform}:{draft:Draft;
      try{
       const url=new URL(asset.url,window.location.origin);const filename=decodeURIComponent(url.pathname.split("/").pop()||"");
       if(!filename)continue;
+      const extension=/\\.gltf$/i.test(url.pathname)?".gltf":".glb";
       const rootUrl=url.href.slice(0,url.href.lastIndexOf("/")+1);
-      const imported=await B.SceneLoader.ImportMeshAsync("",rootUrl,filename,scene);
+      const imported=await B.SceneLoader.ImportMeshAsync("",rootUrl,filename+url.search,scene,undefined,extension);
       if(cancelled){imported.meshes.forEach((mesh:any)=>mesh.dispose());return;}
       const root=imported.meshes.find((mesh:any)=>!mesh.parent)||imported.meshes[0];if(!root)continue;
       if(asset.kind==="floor")ground.isVisible=false;
