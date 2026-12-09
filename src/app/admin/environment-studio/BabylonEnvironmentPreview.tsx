@@ -83,13 +83,13 @@ export function BabylonEnvironmentPreview({draft}:{draft:Draft}){
      const particles=new B.ParticleSystem("preview-weather",1800,scene);particles.particleTexture=texture;particles.emitter=B.Vector3.Zero();
      particles.minEmitBox=new B.Vector3(-22,4,-22);particles.maxEmitBox=new B.Vector3(22,14,22);
      particles.color1=new B.Color4(.82,.9,1,.9);particles.color2=new B.Color4(1,1,1,.8);particles.colorDead=new B.Color4(1,1,1,0);
-     particles.minSize=draft.weather.type==="snow"?.08:.12;particles.maxSize=draft.weather.type==="snow"?.2:.22;
+     particles.minSize=draft.weather.type==="snow" ? .08 : .12;particles.maxSize=draft.weather.type==="snow" ? .2 : .22;
      particles.minLifeTime=1;particles.maxLifeTime=3;particles.emitRate=Math.round(150+draft.weather.intensity*1500);
      particles.direction1=new B.Vector3(-draft.weather.wind*.8,-1,0);particles.direction2=new B.Vector3(-draft.weather.wind*.4,-.4,.3);
      particles.gravity=draft.weather.type==="snow"?new B.Vector3(0,-.12,0):new B.Vector3(0,-1,0);particles.start();
     }
     const importedRoots:any[]=[];
-    for(const asset of draft.assets.filter(a=>(a.kind==="floor"||a.kind==="prop")&&/\\.(glb|gltf)(?:$|[?#])/i.test(a.url))){
+    for(const asset of draft.assets.filter(a=>(a.kind==="floor"||a.kind==="prop")&&/\.(glb|gltf)(?:$|[?#])/i.test(a.url))){
      try{
       const url=new URL(asset.url,window.location.origin);const filename=decodeURIComponent(url.pathname.split("/").pop()||"");
       if(!filename)continue;
@@ -105,14 +105,14 @@ export function BabylonEnvironmentPreview({draft}:{draft:Draft}){
     }
     if(cancelled)return;
     setStatus(`LIVE BABYLON.JS · ${draft.assets.filter(a=>a.kind==="floor"||a.kind==="prop").length} registered models · drag to orbit / scroll to zoom`);
-    engine.runRenderLoop(()=>{if(scene&&!scene.isDisposed())scene.render();});
+    engine.runRenderLoop(()=>{if(scene&&!scene.isDisposed)scene.render();});
     const resize=()=>engine?.resize();window.addEventListener("resize",resize);
     cleanup=()=>window.removeEventListener("resize",resize);
    }catch(error){if(!cancelled){setFailed(true);setStatus(error instanceof Error?error.message:"3D preview failed");}}
   };
   let cleanup=()=>{};
   void run();
-  return()=>{cancelled=true;cleanup();if(scene&&!scene.isDisposed())scene.dispose();if(engine)engine.dispose();};
+  return()=>{cancelled=true;cleanup();if(scene&&!scene.isDisposed)scene.dispose();if(engine)engine.dispose();};
  },[draft]);
  return <div className="overflow-hidden rounded-xl border bg-black"><div className="flex items-center justify-between gap-2 border-b border-white/10 px-3 py-2 text-xs text-white"><strong>LIVE 3D BATTLEFIELD</strong><span>{failed?"VIEWPORT UNAVAILABLE":"BABYLON.JS"}</span></div><canvas ref={canvasRef} className="block aspect-video w-full touch-pan-y" style={{minHeight:260}}/><div className="px-3 py-2 text-xs text-white/70" role="status">{status}</div></div>;
 }
