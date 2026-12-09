@@ -23,14 +23,21 @@ function loadBabylon(){
  return babylonLoader;
 }
 
-export function BabylonEnvironmentPreview({draft}:{draft:Draft}){
+export function BabylonEnvironmentPreview({draft,onAssetTransform}:{draft:Draft;onAssetTransform:(id:string,position:[number,number,number],rotation:[number,number,number],scale:number)=>void}){
  const canvasRef=useRef<HTMLCanvasElement>(null);
+ const gizmoRef=useRef<any>(null);
+ const transformCallbackRef=useRef(onAssetTransform);transformCallbackRef.current=onAssetTransform;
+ const gizmoModeRef=useRef<"position"|"rotation"|"scale">("position");
+ const [gizmoMode,setGizmoMode]=useState<"position"|"rotation"|"scale">("position");
  const [status,setStatus]=useState("Starting 3D viewport…");
  const [failed,setFailed]=useState(false);
+ useEffect(()=>{gizmoModeRef.current=gizmoMode;const manager=gizmoRef.current;if(manager){manager.positionGizmoEnabled=gizmoMode==="position";manager.rotationGizmoEnabled=gizmoMode==="rotation";manager.scaleGizmoEnabled=gizmoMode==="scale";}},[gizmoMode]);
  useEffect(()=>{
   let cancelled=false;
   let engine:any=null;
   let scene:any=null;
+  let gizmoManager:any=null;
+  let pickObserver:any=null;
   const run=async()=>{
    try{
     const B=await loadBabylon();
@@ -88,7 +95,7 @@ export function BabylonEnvironmentPreview({draft}:{draft:Draft}){
      particles.direction1=new B.Vector3(-draft.weather.wind*.8,-1,0);particles.direction2=new B.Vector3(-draft.weather.wind*.4,-.4,.3);
      particles.gravity=draft.weather.type==="snow"?new B.Vector3(0,-.12,0):new B.Vector3(0,-1,0);particles.start();
     }
-    const importedRoots:any[]=[];
+    const importedRoots=new Map<string,any>();
     for(const asset of draft.assets.filter(a=>(a.kind==="floor"||a.kind==="prop")&&/\.(glb|gltf)(?:$|[?#])/i.test(a.url))){
      try{
       const url=new URL(asset.url,window.location.origin);const filename=decodeURIComponent(url.pathname.split("/").pop()||"");
@@ -100,12 +107,19 @@ export function BabylonEnvironmentPreview({draft}:{draft:Draft}){
       if(asset.kind==="floor")ground.isVisible=false;
       root.position.set(asset.position?.[0]||0,(asset.position?.[1]||0)-(asset.kind==="floor"?.12:0),asset.position?.[2]||0);
       root.rotation.set(asset.rotation?.[0]||0,asset.rotation?.[1]||0,asset.rotation?.[2]||0);root.scaling.setAll(asset.scale||1);
-      imported.meshes.forEach((mesh:any)=>{mesh.isPickable=false;mesh.checkCollisions=false;});
-      importedRoots.push(root);
+      root.metadata={...(root.metadata||{}),environmentAssetId:asset.id,environmentAssetRoot:true};
+      imported.meshes.forEach((mesh:any)=>{mesh.isPickable=true;mesh.checkCollisions=false;mesh.metadata={...(mesh.metadata||{}),environmentAssetId:asset.id};});
+      importedRoots.set(asset.id,root);
      }catch(error){console.warn("Environment preview asset failed",asset.name,error);}
     }
     if(cancelled)return;
-    setStatus(`LIVE BABYLON.JS · ${draft.assets.filter(a=>a.kind==="floor"||a.kind==="prop").length} registered models · drag to orbit / scroll to zoom`);
+    gizmoManager=new B.GizmoManager(scene);gizmoManager.usePointerToAttachGizmos=false;
+    gizmoManager.positionGizmoEnabled=gizmoModeRef.current==="position";gizmoManager.rotationGizmoEnabled=gizmoModeRef.current==="rotation";gizmoManager.scaleGizmoEnabled=gizmoModeRef.current==="scale";
+    const saveGizmoTransform=()=>{const mesh=gizmoManager?.attachedMesh;const assetId=mesh?.metadata?.environmentAssetId;if(!mesh||!assetId)return;transformCallbackRef.current(assetId,[mesh.position.x,mesh.position.y,mesh.position.z],[mesh.rotation.x,mesh.rotation.y,mesh.rotation.z],mesh.scaling.x);};
+    gizmoManager.positionGizmo?.onDragEndObservable.add(saveGizmoTransform);gizmoManager.rotationGizmo?.onDragEndObservable.add(saveGizmoTransform);gizmoManager.scaleGizmo?.onDragEndObservable.add(saveGizmoTransform);
+    pickObserver=scene.onPointerObservable.add((pointer:any)=>{if(pointer.type!==B.PointerEventTypes.POINTERPICK)return;const picked=pointer.pickInfo?.pickedMesh;const assetId=picked?.metadata?.environmentAssetId;gizmoManager.attachToMesh(assetId?importedRoots.get(assetId)||null:null);});
+    gizmoRef.current=gizmoManager;
+    setStatus(`LIVE 3D EDITOR · ${importedRoots.size} models · select a model, then drag its gizmo`);
     engine.runRenderLoop(()=>{if(scene&&!scene.isDisposed){sky.rotation.y+=.00008;scene.render();}});
     const resize=()=>engine?.resize();window.addEventListener("resize",resize);
     cleanup=()=>window.removeEventListener("resize",resize);
@@ -113,7 +127,7 @@ export function BabylonEnvironmentPreview({draft}:{draft:Draft}){
   };
   let cleanup=()=>{};
   void run();
-  return()=>{cancelled=true;cleanup();if(scene&&!scene.isDisposed)scene.dispose();if(engine)engine.dispose();};
+  return()=>{cancelled=true;cleanup();if(scene&&!scene.isDisposed){if(pickObserver)scene.onPointerObservable.remove(pickObserver);if(gizmoManager)gizmoManager.dispose();scene.dispose();}if(gizmoRef.current===gizmoManager)gizmoRef.current=null;if(engine)engine.dispose();};
  },[draft]);
- return <div className="overflow-hidden rounded-xl border bg-black"><div className="flex items-center justify-between gap-2 border-b border-white/10 px-3 py-2 text-xs text-white"><strong>LIVE 3D BATTLEFIELD</strong><span>{failed?"VIEWPORT UNAVAILABLE":"BABYLON.JS"}</span></div><canvas ref={canvasRef} className="block aspect-video w-full touch-pan-y" style={{minHeight:260}}/><div className="px-3 py-2 text-xs text-white/70" role="status">{status}</div></div>;
+ return <div className="overflow-hidden rounded-xl border bg-black"><div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 px-3 py-2 text-xs text-white"><strong>LIVE 3D EDITOR</strong><div className="flex gap-1">{(["position","rotation","scale"] as const).map(mode=><button key={mode} type="button" onClick={()=>setGizmoMode(mode)} className={"rounded px-2 py-1 uppercase "+(gizmoMode===mode?"bg-white text-black":"bg-white/10 text-white")}>{mode}</button>)}</div></div><canvas ref={canvasRef} className="block aspect-video w-full touch-pan-y" style={{minHeight:260}}/><div className="px-3 py-2 text-xs text-white/70" role="status">{status} · X/Y/Z transform values sync back to the asset controls.</div></div>;
 }
