@@ -10,8 +10,8 @@ export const metadata: Metadata = {
 
 type SearchParams = Promise<{ q?: string }>;
 
-    return value.replace(/[.*+?^${}()|[\\]\\]/g, "\\$&");
-    return value.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\$&");
+function escapeRegex(value: string) {
+    return value.replace(/[.*+?^\${}()|[\]\\]/g, "\\$&");
 }
 
 async function CharacterRigsData({ searchParams }: { searchParams: SearchParams }) {
