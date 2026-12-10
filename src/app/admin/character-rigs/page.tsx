@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { connection } from "next/server";
+import { Suspense } from "react";
 import { collectionCharacters } from "@/db/mongodb";
 import { CharacterRigsClient, type RigCharacter } from "./CharacterRigsClient";
 
@@ -11,11 +11,10 @@ export const metadata: Metadata = {
 type SearchParams = Promise<{ q?: string }>;
 
 function escapeRegex(value: string) {
-    return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return value.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\$&");
 }
 
-export default async function CharacterRigsPage({ searchParams }: { searchParams: SearchParams }) {
-    await connection();
+async function CharacterRigsData({ searchParams }: { searchParams: SearchParams }) {
     const params = await searchParams;
     const query = (params.q ?? "").trim().slice(0, 80);
     const filter: Record<string, unknown> = {
@@ -53,4 +52,20 @@ export default async function CharacterRigsPage({ searchParams }: { searchParams
     }));
 
     return <CharacterRigsClient characters={characters} query={query} />;
+}
+
+function CharacterRigsFallback() {
+    return (
+        <div className="flex min-h-[320px] items-center justify-center rounded-xl border border-white/10 bg-black/20 text-sm text-white/60">
+            Loading character rigs…
+        </div>
+    );
+}
+
+export default function CharacterRigsPage({ searchParams }: { searchParams: SearchParams }) {
+    return (
+        <Suspense fallback={<CharacterRigsFallback />}>
+            <CharacterRigsData searchParams={searchParams} />
+        </Suspense>
+    );
 }
