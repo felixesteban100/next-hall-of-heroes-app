@@ -17,6 +17,8 @@ type AbilityDefinition = {
     cooldownTurns: number;
     damage: number;
     statusEffect?: string;
+    visualEffect?: AbilityVisualEffect;
+    animation?: AbilityAnimation;
 };
 type ObjectBehavior = {
     activation: "manual" | "passive" | "on-hit" | "on-block";
