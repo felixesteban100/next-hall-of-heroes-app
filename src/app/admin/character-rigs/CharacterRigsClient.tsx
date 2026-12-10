@@ -51,6 +51,36 @@ export type RigCharacter = {
 };
 
 type EquipmentAttachment = { objectId: string; attachmentPoint: string; position: [number, number, number]; rotation: [number, number, number]; scale: [number, number, number]; object?: LibraryItem };
+
+const VALID_EQUIPMENT_ATTACHMENT_POINTS = new Set(["left-hand", "right-hand", "left-forearm", "right-forearm", "back", "chest", "head", "custom"]);
+
+function normalizeEquipmentAttachments(value: unknown): EquipmentAttachment[] {
+    if (!Array.isArray(value)) return [];
+    const seen = new Set<string>();
+    const normalized: EquipmentAttachment[] = [];
+    for (const raw of value) {
+        if (!raw || typeof raw !== "object") continue;
+        const item = raw as Partial<EquipmentAttachment>;
+        if (typeof item.objectId !== "string" || !item.objectId.trim() || seen.has(item.objectId)) continue;
+        seen.add(item.objectId);
+        const vector = (input: unknown, fallback: [number, number, number], min: number, max: number): [number, number, number] => {
+            if (!Array.isArray(input) || input.length !== 3) return fallback;
+            return input.map((part, index) => {
+                const number = typeof part === "number" && Number.isFinite(part) ? part : fallback[index];
+                return Math.min(max, Math.max(min, number));
+            }) as [number, number, number];
+        };
+        normalized.push({
+            objectId: item.objectId,
+            attachmentPoint: typeof item.attachmentPoint === "string" && VALID_EQUIPMENT_ATTACHMENT_POINTS.has(item.attachmentPoint)
+                ? item.attachmentPoint : "right-hand",
+            position: vector(item.position, [0, 0, 0], -5, 5),
+            rotation: vector(item.rotation, [0, 0, 0], -360, 360),
+            scale: vector(item.scale, [1, 1, 1], 0.05, 5),
+        });
+    }
+    return normalized.slice(0, 12);
+}
 type LibraryItem = { id: string; name: string; category: string; modelUrl?: string; geometry: Record<string, unknown>; materials: Record<string, unknown>; abilities?: Array<{ id: string; name: string; description: string; kind: "active" | "passive" | "ultimate"; target: "self" | "single-enemy" | "multiple-enemies" | "ally" | "area"; range: number; energyCost: number; cooldownTurns: number; damage: number; statusEffect?: string }>; behavior?: Record<string, unknown> };
 type Props = { characters: RigCharacter[]; query: string };
 const HEROES_3D_COMBAT_URL = (
@@ -215,7 +245,7 @@ export function CharacterRigsClient({ characters, query }: Props) {
     const [saving, setSaving] = useState<number | null>(null);
     const [exporting, setExporting] = useState(false);
     const [libraryObjects, setLibraryObjects] = useState<LibraryItem[]>([]);
-    const [equipmentDrafts, setEquipmentDrafts] = useState<Record<number, EquipmentAttachment[]>>(() => Object.fromEntries(characters.map((character) => [character.id, character.equipment ?? []])));
+    const [equipmentDrafts, setEquipmentDrafts] = useState<Record<number, EquipmentAttachment[]>>(() => Object.fromEntries(characters.map((character) => [character.id, normalizeEquipmentAttachments(character.equipment)])));
     const [exportError, setExportError] = useState("");
     const [errors, setErrors] = useState<Record<number, string>>({});
     const [appearanceJson, setAppearanceJson] = useState<Record<number, string>>(() => Object.fromEntries(
@@ -349,7 +379,7 @@ export function CharacterRigsClient({ characters, query }: Props) {
         setSaving(character.id);
         setErrors((current) => ({ ...current, [character.id]: "" }));
         try {
-            const response = await fetch("/api/admin/character-rigs", { method: "PATCH", headers: { "Content-Type": "application/json" }, credentials: "same-origin", body: JSON.stringify({ characterId: character.id, equipmentConfigAction: "save", equipment: equipmentDrafts[character.id] ?? [] }) });
+            const response = await fetch("/api/admin/character-rigs", { method: "PATCH", headers: { "Content-Type": "application/json" }, credentials: "same-origin", body: JSON.stringify({ characterId: character.id, equipmentConfigAction: "save", equipment: normalizeEquipmentAttachments(equipmentDrafts[character.id] ?? []) }) });
             const result = await response.json();
             if (!response.ok) throw new Error(result.error || "Unable to save equipment.");
             setSaved((current) => ({ ...current, [character.id]: "Equipment saved" }));
