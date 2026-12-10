@@ -380,8 +380,16 @@ export function CharacterRigsClient({ characters, query }: Props) {
         setErrors((current) => ({ ...current, [character.id]: "" }));
         try {
             const response = await fetch("/api/admin/character-rigs", { method: "PATCH", headers: { "Content-Type": "application/json" }, credentials: "same-origin", body: JSON.stringify({ characterId: character.id, equipmentConfigAction: "save", equipment: normalizeEquipmentAttachments(equipmentDrafts[character.id] ?? []) }) });
-            const result = await response.json();
+            const result = await response.json() as { error?: string; equipment?: Array<Omit<EquipmentAttachment, "object">> };
             if (!response.ok) throw new Error(result.error || "Unable to save equipment.");
+            if (!Array.isArray(result.equipment)) throw new Error("The server did not return the saved equipment configuration.");
+            // Treat the database response as authoritative so the editor and its
+            // next preview render use exactly the values that were persisted.
+            const savedEquipment: EquipmentAttachment[] = result.equipment.map((item) => ({
+                ...item,
+                object: libraryObjects.find((libraryItem) => libraryItem.id === item.objectId),
+            }));
+            setEquipmentDrafts((current) => ({ ...current, [character.id]: savedEquipment }));
             setSaved((current) => ({ ...current, [character.id]: "Equipment saved" }));
         } catch (error) { setErrors((current) => ({ ...current, [character.id]: error instanceof Error ? error.message : "Unable to save equipment." })); }
         finally { setSaving(null); }
