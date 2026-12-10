@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 type SearchParams = Promise<{ q?: string }>;
 
-function escapeRegex(value: string) {
+    return value.replace(/[.*+?^${}()|[\\]\\]/g, "\\$&");
     return value.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\$&");
 }
 
