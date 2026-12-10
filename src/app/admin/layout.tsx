@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
 import Link from "next/link";
 
@@ -11,6 +12,8 @@ export const metadata: Metadata = {
 };
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
+    // Authentication reads request cookies, so opt this route out of prerendering.
+    await connection();
     if (!(await isAdminAuthenticated())) {
         redirect("/admin-login");
     }
