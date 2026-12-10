@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import { collectionCharacters } from "@/db/mongodb";
 import { CharacterRigsClient, type RigCharacter } from "./CharacterRigsClient";
 
@@ -14,6 +15,7 @@ function escapeRegex(value: string) {
 }
 
 export default async function CharacterRigsPage({ searchParams }: { searchParams: SearchParams }) {
+    await connection();
     const params = await searchParams;
     const query = (params.q ?? "").trim().slice(0, 80);
     const filter: Record<string, unknown> = {
