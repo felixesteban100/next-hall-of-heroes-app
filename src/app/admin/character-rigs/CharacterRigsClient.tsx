@@ -348,7 +348,7 @@ export function CharacterRigsClient({ characters, query }: Props) {
                 modelUrl: previewCharacter.modelUrl || undefined,
                 modelConfig,
                 appearanceConfig,
-                equipment: (equipmentDrafts[previewCharacter.id] ?? previewCharacter.equipment ?? []).map((attachment) => ({ ...attachment, object: libraryObjects.find((item) => item.id === attachment.objectId) })).filter((attachment) => Boolean(attachment.object)),
+                equipment: (equipmentDrafts[previewCharacter.id] ?? previewCharacter.equipment ?? []).map((attachment) => ({ ...attachment, object: libraryObjects.find((item) => item.id === attachment.objectId) })),
             },
         }, HEROES_3D_COMBAT_ORIGIN);
     }, [previewCharacter, previewFrameReady, drafts, appearanceJson, equipmentDrafts, libraryObjects]);
