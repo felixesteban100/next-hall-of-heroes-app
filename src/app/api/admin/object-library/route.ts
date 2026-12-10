@@ -4,7 +4,9 @@ import { isAdminAuthenticated } from "@/lib/admin-auth";
 
 type AbilityKind = "active" | "passive" | "ultimate";
 type AbilityTarget = "self" | "single-enemy" | "multiple-enemies" | "ally" | "area";
-type AbilityVisualEffect = { type: "beam" | "projectile" | "force-field" | "construct" | "chains" | "aura" | "shockwave" | "impact"; color: string; secondaryColor: string; intensity: number; duration: number; shape?: string };\ntype AbilityAnimation = { cast: string; movement: string; impact: string };\ntype AbilityDefinition = {
+type AbilityVisualEffect = { type: "beam" | "projectile" | "force-field" | "construct" | "chains" | "aura" | "shockwave" | "impact"; color: string; secondaryColor: string; intensity: number; duration: number; shape?: string };
+type AbilityAnimation = { cast: string; movement: string; impact: string };
+type AbilityDefinition = {
     id: string;
     name: string;
     description: string;
@@ -85,7 +87,23 @@ function validAbilities(value: unknown): value is AbilityDefinition[] {
             || typeof item.energyCost !== "number" || !Number.isFinite(item.energyCost) || item.energyCost < 0 || item.energyCost > 100
             || typeof item.cooldownTurns !== "number" || !Number.isInteger(item.cooldownTurns) || item.cooldownTurns < 0 || item.cooldownTurns > 20
             || typeof item.damage !== "number" || !Number.isFinite(item.damage) || item.damage < 0 || item.damage > 10000
-            || (item.statusEffect !== undefined && (typeof item.statusEffect !== "string" || item.statusEffect.length > 60))\n            || (item.visualEffect !== undefined && (!item.visualEffect || !["beam","projectile","force-field","construct","chains","aura","shockwave","impact"].includes(item.visualEffect.type) || !validHex(item.visualEffect.color) || !validHex(item.visualEffect.secondaryColor) || typeof item.visualEffect.intensity !== "number" || item.visualEffect.intensity < 0.1 || item.visualEffect.intensity > 3 || typeof item.visualEffect.duration !== "number" || item.visualEffect.duration < 0.1 || item.visualEffect.duration > 20 || (item.visualEffect.shape !== undefined && (typeof item.visualEffect.shape !== "string" || item.visualEffect.shape.length > 40))))\n            || (item.animation !== undefined && (!item.animation || !["hand-cast","raise-arm","channel","slam"].includes(item.animation.cast) || !["none","projectile","beam","orbit","follow-owner","flight"].includes(item.animation.movement) || !["none","burst","pulse","bind","shield-flash"].includes(item.animation.impact)))) return false;
+            || (item.statusEffect !== undefined && (typeof item.statusEffect !== "string" || item.statusEffect.length > 60))) return false;
+        if (item.visualEffect !== undefined) {
+            if (!item.visualEffect || typeof item.visualEffect !== "object") return false;
+            const effect = item.visualEffect as Record<string, unknown>;
+            if (!["beam", "projectile", "force-field", "construct", "chains", "aura", "shockwave", "impact"].includes(String(effect.type))
+                || !validHex(effect.color) || !validHex(effect.secondaryColor)
+                || typeof effect.intensity !== "number" || effect.intensity < 0.1 || effect.intensity > 3
+                || typeof effect.duration !== "number" || effect.duration < 0.1 || effect.duration > 20
+                || (effect.shape !== undefined && (typeof effect.shape !== "string" || effect.shape.length > 40))) return false;
+        }
+        if (item.animation !== undefined) {
+            if (!item.animation || typeof item.animation !== "object") return false;
+            const animation = item.animation as Record<string, unknown>;
+            if (!["hand-cast", "raise-arm", "channel", "slam"].includes(String(animation.cast))
+                || !["none", "projectile", "beam", "orbit", "follow-owner", "flight"].includes(String(animation.movement))
+                || !["none", "burst", "pulse", "bind", "shield-flash"].includes(String(animation.impact))) return false;
+        }
         ids.add(item.id);
         return true;
     });
