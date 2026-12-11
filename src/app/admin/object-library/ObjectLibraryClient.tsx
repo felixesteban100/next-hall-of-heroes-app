@@ -42,11 +42,11 @@ function Preview({ draft }: { draft: Draft }) {
    if(!modelMaterials?.length)return;
    const palette=draft.materials;
    const toFactor=(hex:string)=>{const value=hex.replace("#","");return [parseInt(value.slice(0,2),16)/255,parseInt(value.slice(2,4),16)/255,parseInt(value.slice(4,6),16)/255,1];};
-   for(const material of modelMaterials){
+   for(const [index,material] of modelMaterials.entries()){
     const pbr=material.pbrMetallicRoughness;
     if(!pbr)continue;
     const name=String(material.name??"").toLowerCase();
-    const color=name.includes("red")?palette.red:name.includes("white")?palette.white:name.includes("blue")?palette.blue:palette.rim;
+    const color=name.includes("red")?palette.red:name.includes("white")?palette.white:name.includes("blue")?palette.blue:name.includes("rim")||name.includes("metal")?palette.rim:[palette.rim,palette.red,palette.white,palette.blue][index%4];
     pbr.setBaseColorFactor(toFactor(color));
     pbr.setMetallicFactor(palette.metalness);
     pbr.setRoughnessFactor(palette.roughness);
