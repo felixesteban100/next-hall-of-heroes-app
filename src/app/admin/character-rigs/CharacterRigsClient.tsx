@@ -1177,6 +1177,7 @@ export function CharacterRigsClient({ characters, query }: Props) {
                                 <span className="mr-1 hidden text-xs text-muted-foreground sm:inline">Equipment:</span>
                                 <Button type="button" size="sm" variant={previewTransformMode === "position" ? "default" : "outline"} onClick={() => { setPreviewTransformMode("position"); document.getElementById("character-appearance-preview-frame") && (document.getElementById("character-appearance-preview-frame") as HTMLIFrameElement).contentWindow?.postMessage({ type: "HEROES_APPEARANCE_PREVIEW_TRANSFORM_MODE", mode: "position" }, HEROES_3D_COMBAT_ORIGIN); }}>↔ Move</Button>
                                 <Button type="button" size="sm" variant={previewTransformMode === "rotation" ? "default" : "outline"} onClick={() => { setPreviewTransformMode("rotation"); document.getElementById("character-appearance-preview-frame") && (document.getElementById("character-appearance-preview-frame") as HTMLIFrameElement).contentWindow?.postMessage({ type: "HEROES_APPEARANCE_PREVIEW_TRANSFORM_MODE", mode: "rotation" }, HEROES_3D_COMBAT_ORIGIN); }}>⟳ Rotate</Button>
+                                <Button type="button" size="sm" variant={previewTransformMode === "scale" ? "default" : "outline"} onClick={() => { setPreviewTransformMode("scale"); document.getElementById("character-appearance-preview-frame") && (document.getElementById("character-appearance-preview-frame") as HTMLIFrameElement).contentWindow?.postMessage({ type: "HEROES_APPEARANCE_PREVIEW_TRANSFORM_MODE", mode: "scale" }, HEROES_3D_COMBAT_ORIGIN); }}>⤢ Scale</Button>
                                 <Button type="button" variant="outline" size="sm" onClick={() => { setPreviewCharacterId(null); setPreviewFrameReady(false); }}>Close preview</Button>
                             </div>
                         </div>
@@ -1187,7 +1188,6 @@ export function CharacterRigsClient({ characters, query }: Props) {
                                 Configure NEXT_PUBLIC_HEROES_3D_COMBAT_URL in the Hall of Heroes deployment to enable the live 3D preview.
                             </div>
                         )}
-                        <p className="border-t px-4 py-2 text-xs text-muted-foreground">Drag to rotate and use the mouse wheel to zoom. Draft appearance parts are previewed without approval or saving.</p>
                     </div>
                 </div>
             )}
