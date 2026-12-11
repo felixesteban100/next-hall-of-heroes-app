@@ -1,5 +1,5 @@
 "use client";
-import { createElement, useEffect, useState } from "react";
+import { createElement, useEffect, useRef, useState } from "react";
 import { Copy, Layers3, Plus, Save, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -21,6 +21,7 @@ function PresetPreview({ draft }: { draft: Draft }) {
 
 function Preview({ draft }: { draft: Draft }) {
  const [modelError,setModelError]=useState(false);
+ const viewerRef = useRef<any>(null);
  useEffect(()=>{
   if(!draft.modelUrl)return;
   setModelError(false);
@@ -29,9 +30,35 @@ function Preview({ draft }: { draft: Draft }) {
   let script=document.querySelector<HTMLScriptElement>('script[data-object-model-viewer="true"]');
   if(!script){script=document.createElement("script");script.type="module";script.src=src;script.dataset.objectModelViewer="true";document.head.appendChild(script);}
  },[draft.modelUrl]);
+ useEffect(()=>{
+  if(!draft.modelUrl)return;
+  const viewer=viewerRef.current;
+  if(!viewer)return;
+  let cancelled=false;
+  const applyMaterials=()=>{
+   if(cancelled)return;
+   const model=viewer.model;
+   const modelMaterials=model?.materials;
+   if(!modelMaterials?.length)return;
+   const palette=draft.materials;
+   const toFactor=(hex:string)=>{const value=hex.replace("#","");return [parseInt(value.slice(0,2),16)/255,parseInt(value.slice(2,4),16)/255,parseInt(value.slice(4,6),16)/255,1];};
+   for(const material of modelMaterials){
+    const pbr=material.pbrMetallicRoughness;
+    if(!pbr)continue;
+    const name=String(material.name??"").toLowerCase();
+    const color=name.includes("red")?palette.red:name.includes("white")?palette.white:name.includes("blue")?palette.blue:palette.rim;
+    pbr.setBaseColorFactor(toFactor(color));
+    pbr.setMetallicFactor(palette.metalness);
+    pbr.setRoughnessFactor(palette.roughness);
+   }
+  };
+  viewer.addEventListener("load",applyMaterials);
+  if(viewer.loaded)applyMaterials();
+  return()=>{cancelled=true;viewer.removeEventListener("load",applyMaterials);};
+ },[draft.modelUrl,draft.materials.rim,draft.materials.red,draft.materials.white,draft.materials.blue,draft.materials.metalness,draft.materials.roughness]);
  if(!draft.modelUrl)return <PresetPreview draft={draft}/>;
  return <div className="relative flex aspect-square items-center justify-center overflow-hidden rounded-2xl border bg-[radial-gradient(circle_at_50%_35%,#26384d,#0b111b_72%)] p-3">
-  {!modelError ? createElement("model-viewer" as any,{key:draft.modelUrl,src:draft.modelUrl,"camera-controls":true,"auto-rotate":true,"rotation-per-second":"18deg","shadow-intensity":"1","exposure":String(draft.materials.brightness??1),"environment-image":"neutral","interaction-prompt":"auto",style:{width:"100%",height:"100%",minHeight:"280px",backgroundColor:"transparent"},"onError":()=>setModelError(true)}) : <div className="max-w-xs text-center text-sm text-amber-200">The 3D model could not be loaded. Check that this is a direct GLB/GLTF URL and that the host allows cross-origin loading.</div>}
+  {!modelError ? createElement("model-viewer" as any,{ref:viewerRef,key:draft.modelUrl,src:draft.modelUrl,"camera-controls":true,"auto-rotate":true,"rotation-per-second":"18deg","shadow-intensity":"1","exposure":String(draft.materials.brightness??1),"environment-image":"neutral","interaction-prompt":"auto",style:{width:"100%",height:"100%",minHeight:"280px",backgroundColor:"transparent"},onError:()=>setModelError(true)}) : <div className="max-w-xs text-center text-sm text-amber-200">The 3D model could not be loaded. Check that this is a direct GLB/GLTF URL and that the host allows cross-origin loading.</div>}
   <span className="pointer-events-none absolute bottom-3 right-4 rounded bg-black/40 px-2 py-1 text-[10px] uppercase tracking-[.2em] text-white/60">{modelError?"Model unavailable":"Custom 3D model · drag to rotate"}</span>
  </div>;
 }
