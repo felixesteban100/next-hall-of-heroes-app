@@ -139,7 +139,6 @@ export async function PATCH(request: NextRequest) {
                     return NextResponse.json({ error: "Review notes must be 1,000 characters or fewer." }, { status: 400 });
                 }
                 update["appearanceProfile.reviewNotes"] = body.reviewNotes;
-                update["appearanceProfile.needsReview"] = true;
             }
             const result = await collectionCharacters.updateOne(
                 { id: body.characterId, appearanceProfile: { $exists: true } },
