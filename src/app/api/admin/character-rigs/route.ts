@@ -39,6 +39,7 @@ export async function PATCH(request: NextRequest) {
                     armLength: number; legLength: number; headSize: number; neckWidth: number;
                     handSize: number; footSize: number;
                 }>;
+                floorOffset?: number;
             } | null;
         };
 
@@ -168,6 +169,11 @@ export async function PATCH(request: NextRequest) {
             return NextResponse.json({ error: "Choose a valid base rig and body size." }, { status: 400 });
         }
 
+        const floorOffset = body.modelConfig?.floorOffset ?? 0;
+        if (typeof floorOffset !== "number" || !Number.isFinite(floorOffset) || floorOffset < -1 || floorOffset > 1) {
+            return NextResponse.json({ error: "Character floor offset must be between -1 and 1." }, { status: 400 });
+        }
+
         const allowedProportions = [
             "overallBodyWidth", "stature", "torsoWidth", "shoulderWidth", "hipWidth",
             "upperArmWidth", "forearmWidth", "thighWidth", "lowerLegWidth",
@@ -190,6 +196,7 @@ export async function PATCH(request: NextRequest) {
             bodyType: bodyType as CharacterModelConfig["bodyType"],
             bodySize: bodySize as CharacterModelConfig["bodySize"],
             ...(Object.keys(suppliedProportions).length > 0 ? { proportions: suppliedProportions } : {}),
+            floorOffset,
         };
         const result = await collectionCharacters.updateOne(
             { id: body.characterId },
