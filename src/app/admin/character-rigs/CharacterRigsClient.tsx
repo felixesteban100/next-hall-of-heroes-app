@@ -375,25 +375,6 @@ export function CharacterRigsClient({ characters, query }: Props) {
         setSaved((current) => ({ ...current, [characterId]: "" }));
     }
 
-    async function saveEquipment(character: RigCharacter) {
-        setSaving(character.id);
-        setErrors((current) => ({ ...current, [character.id]: "" }));
-        try {
-            const response = await fetch("/api/admin/character-rigs", { method: "PATCH", headers: { "Content-Type": "application/json" }, credentials: "same-origin", body: JSON.stringify({ characterId: character.id, equipmentConfigAction: "save", equipment: normalizeEquipmentAttachments(equipmentDrafts[character.id] ?? []) }) });
-            const result = await response.json() as { error?: string; equipment?: Array<Omit<EquipmentAttachment, "object">> };
-            if (!response.ok) throw new Error(result.error || "Unable to save equipment.");
-            if (!Array.isArray(result.equipment)) throw new Error("The server did not return the saved equipment configuration.");
-            // Treat the database response as authoritative so the editor and its
-            // next preview render use exactly the values that were persisted.
-            const savedEquipment: EquipmentAttachment[] = result.equipment.map((item) => ({
-                ...item,
-                object: libraryObjects.find((libraryItem) => libraryItem.id === item.objectId),
-            }));
-            setEquipmentDrafts((current) => ({ ...current, [character.id]: savedEquipment }));
-            setSaved((current) => ({ ...current, [character.id]: "Equipment saved" }));
-        } catch (error) { setErrors((current) => ({ ...current, [character.id]: error instanceof Error ? error.message : "Unable to save equipment." })); }
-        finally { setSaving(null); }
-    }
     async function exportCharacterList() {
         setExporting(true);
         setExportError("");
@@ -554,32 +535,63 @@ export function CharacterRigsClient({ characters, query }: Props) {
         }
     }
 
-    async function save(character: RigCharacter) {
-        const draft = drafts[character.id];
+    async function saveAllCharacter(character: RigCharacter) {
+        const draft = drafts[character.id] ?? {
+            bodyType: inferredBodyType(character.gender),
+            bodySize: "normal",
+            proportions: { ...DEFAULT_PROPORTIONS },
+            floorOffset: 0,
+        };
+        let appearanceConfig: Record<string, unknown>;
+        try {
+            const parsed = JSON.parse(appearanceJson[character.id] ?? "{}");
+            if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error();
+            appearanceConfig = parsed;
+        } catch {
+            setErrors((current) => ({ ...current, [character.id]: "Appearance configuration must be a valid JSON object before saving." }));
+            return;
+        }
         if (!draft.bodyType || !draft.bodySize) {
-            setErrors((current) => ({ ...current, [character.id]: "Choose a base rig and body size." }));
+            setErrors((current) => ({ ...current, [character.id]: "Choose a base rig and body size before saving." }));
             return;
         }
 
         setSaving(character.id);
         setErrors((current) => ({ ...current, [character.id]: "" }));
         try {
-            const response = await fetch("/api/admin/character-rigs", {
-                method: "PATCH",
-                headers: { "Content-Type": "application/json" },
-                credentials: "same-origin",
-                body: JSON.stringify({
-                    characterId: character.id,
-                    modelConfig: { bodyType: draft.bodyType, bodySize: draft.bodySize, proportions: draft.proportions, floorOffset: draft.floorOffset },
+            const requests = [
+                fetch("/api/admin/character-rigs", {
+                    method: "PATCH", headers: { "Content-Type": "application/json" }, credentials: "same-origin",
+                    body: JSON.stringify({ characterId: character.id, modelConfig: { bodyType: draft.bodyType, bodySize: draft.bodySize, proportions: draft.proportions, floorOffset: draft.floorOffset } }),
                 }),
-            });
-            const result = await response.json() as { error?: string };
-            if (!response.ok) throw new Error(result.error || "Unable to save.");
-            setSaved((current) => ({ ...current, [character.id]: "Saved" }));
+                fetch("/api/admin/character-rigs", {
+                    method: "PATCH", headers: { "Content-Type": "application/json" }, credentials: "same-origin",
+                    body: JSON.stringify({ characterId: character.id, equipmentConfigAction: "save", equipment: normalizeEquipmentAttachments(equipmentDrafts[character.id] ?? []) }),
+                }),
+                fetch("/api/admin/character-rigs", {
+                    method: "PATCH", headers: { "Content-Type": "application/json" }, credentials: "same-origin",
+                    body: JSON.stringify({ characterId: character.id, appearanceConfigAction: "save_draft", appearanceConfig }),
+                }),
+            ];
+            const responses = await Promise.all(requests);
+            const results = await Promise.all(responses.map(async (response) => {
+                const result = await response.json() as { error?: string; equipment?: Array<Omit<EquipmentAttachment, "object">> };
+                if (!response.ok) throw new Error(result.error || "One or more sections could not be saved.");
+                return result;
+            }));
+            if (!Array.isArray(results[1]?.equipment)) throw new Error("The server did not confirm the saved equipment.");
+            setEquipmentDrafts((current) => ({
+                ...current,
+                [character.id]: (results[1].equipment ?? []).map((item) => ({
+                    ...item,
+                    object: libraryObjects.find((libraryItem) => libraryItem.id === item.objectId),
+                })),
+            }));
+            setSaved((current) => ({ ...current, [character.id]: "All changes saved" }));
         } catch (error) {
             setErrors((current) => ({
                 ...current,
-                [character.id]: error instanceof Error ? error.message : "Unable to save.",
+                [character.id]: error instanceof Error ? error.message : "Unable to save all changes. Please try again.",
             }));
         } finally {
             setSaving(null);
@@ -699,6 +711,9 @@ export function CharacterRigsClient({ characters, query }: Props) {
                                         </div>
                                     </div>
 
+<details className="mt-4 overflow-hidden rounded-xl border bg-background/60">
+<summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 font-semibold hover:bg-muted/40 [&::-webkit-details-marker]:hidden"><span>Equipment loadout<span className="mt-0.5 block text-xs font-normal text-muted-foreground">Assign and position reusable objects on this character.</span></span><ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform [&_details[open]_&]:rotate-180" /></summary>
+<div className="border-t p-3 sm:p-4">
                                     <div className="mt-4 rounded-xl border-l-4 border-l-sky-500 border-y border-r border-y-sky-500/20 border-r-sky-500/20 bg-sky-500/[0.045] p-3 sm:p-4">
                                         <div className="flex flex-wrap items-center justify-between gap-2">
                                             <div><p className="flex items-center gap-2 text-sm font-semibold"><PackagePlus className="size-4" /> Equipment loadout</p><p className="text-xs text-muted-foreground">Attach reusable Object Library items. Each character stores its own position, rotation, and scale.</p></div>
@@ -706,7 +721,7 @@ export function CharacterRigsClient({ characters, query }: Props) {
                                                 <select aria-label={"Add equipment to " + character.name} defaultValue="" onChange={(event) => { addEquipment(character.id, event.target.value); event.target.value = ""; }} className="h-9 max-w-[220px] rounded-md border border-input bg-background px-2 text-xs">
                                                     <option value="">Add library object…</option>{libraryObjects.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
                                                 </select>
-                                                <Button type="button" size="sm" onClick={() => saveEquipment(character)} disabled={saving !== null}>{saving === character.id ? <LoaderCircle className="size-4 animate-spin" /> : <Check className="size-4" />} Save equipment</Button>
+                                                
                                             </div>
                                         </div>
                                         <div className="mt-3 space-y-2">
@@ -725,6 +740,12 @@ export function CharacterRigsClient({ characters, query }: Props) {
                                         {saved[character.id] === "Equipment saved" && <p className="mt-2 text-xs text-emerald-600">Equipment saved.</p>}
                                         {errors[character.id] && <p className="mt-2 text-xs text-destructive">{errors[character.id]}</p>}
                                     </div>
+
+</div>
+</details>
+<details className="mt-4 overflow-hidden rounded-xl border bg-background/60">
+<summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 font-semibold hover:bg-muted/40 [&::-webkit-details-marker]:hidden"><span>Character appearance<span className="mt-0.5 block text-xs font-normal text-muted-foreground">Face, hair, costume, armor, accessories, lighting and custom 3D parts.</span></span><ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform [&_details[open]_&]:rotate-180" /></summary>
+<div className="border-t p-3 sm:p-4">
                                     <div className="mt-4 rounded-xl border-l-4 border-l-violet-500 border-y border-r border-y-violet-500/20 border-r-violet-500/20 bg-violet-500/[0.045] p-3 sm:p-4">
                                         <div className="flex flex-wrap items-center justify-between gap-2">
                                             <div>
@@ -900,12 +921,18 @@ export function CharacterRigsClient({ characters, query }: Props) {
                                         </div>
                                         <p className="mt-1 text-xs text-muted-foreground">Only configurations marked approved and not needing review are applied by the 3D renderer. Save as draft while editing; approve only after checking the result.</p>
                                         <div className="mt-2 flex flex-wrap gap-2">
-                                            <Button size="sm" variant="outline" onClick={() => saveCharacterAppearance(character, "save_draft")} disabled={saving !== null}>Save appearance draft</Button>
+                                            
                                             <Button size="sm" onClick={() => saveCharacterAppearance(character, "approve")} disabled={saving !== null}>Approve 3D appearance</Button>
                                             <Button size="sm" variant="destructive" onClick={() => saveCharacterAppearance(character, "reject")} disabled={saving !== null}>Reject appearance</Button>
                                         </div>
                                     </div>
 
+
+</div>
+</details>
+<details className="mt-4 overflow-hidden rounded-xl border bg-background/60">
+<summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 font-semibold hover:bg-muted/40 [&::-webkit-details-marker]:hidden"><span>Appearance profile<span className="mt-0.5 block text-xs font-normal text-muted-foreground">Reference anatomy, review notes and approval status.</span></span><ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform [&_details[open]_&]:rotate-180" /></summary>
+<div className="border-t p-3 sm:p-4">
                                     {character.appearanceProfile && (
                                         <div className="mt-4 rounded-xl border-l-4 border-l-amber-500 border-y border-r border-y-amber-500/20 border-r-amber-500/20 bg-amber-500/[0.045] p-3 text-sm">
                                             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -953,6 +980,12 @@ export function CharacterRigsClient({ characters, query }: Props) {
                                         </div>
                                     )}
 
+
+</div>
+</details>
+<details className="mt-4 overflow-hidden rounded-xl border bg-background/60">
+<summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 font-semibold hover:bg-muted/40 [&::-webkit-details-marker]:hidden"><span>Generic rig and proportions<span className="mt-0.5 block text-xs font-normal text-muted-foreground">Base rig, body scale, floor offset and individual body controls.</span></span><ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform [&_details[open]_&]:rotate-180" /></summary>
+<div className="border-t p-3 sm:p-4">
                                     {character.appearanceProfile && !hasCustomModel && (
                                         <div className="mt-4 rounded-xl border-l-4 border-l-emerald-500 border-y border-r border-y-emerald-500/20 border-r-emerald-500/20 bg-emerald-500/[0.045] p-3 sm:p-4">
                                             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1098,11 +1131,6 @@ export function CharacterRigsClient({ characters, query }: Props) {
                                                 </label>)}
                                             </div>
                                             <div className="mt-3 flex flex-wrap items-center gap-2">
-                                                <Button size="sm" onClick={() => save(character)} disabled={saving !== null}>
-                                                    {saving === character.id
-                                                        ? <><LoaderCircle className="size-4 animate-spin" /> Saving…</>
-                                                        : <><Check className="size-4" /> Save settings</>}
-                                                </Button>
                                                 <Button size="sm" variant="outline" onClick={() => reset(character)} disabled={saving !== null}>
                                                     Reset to automatic
                                                 </Button>
@@ -1110,6 +1138,19 @@ export function CharacterRigsClient({ characters, query }: Props) {
                                                 {errors[character.id] && <span className="text-xs text-destructive">{errors[character.id]}</span>}
                                             </div>
                                         </>
+
+</div>
+</details>
+                                        <div className="sticky bottom-0 z-20 -mx-3 mt-5 flex flex-wrap items-center justify-between gap-3 border-t bg-card/95 px-3 py-3 shadow-[0_-8px_24px_rgba(0,0,0,0.08)] backdrop-blur sm:-mx-4 sm:px-4">
+                                            <div className="min-w-0 text-xs">
+                                                {saved[character.id] === "All changes saved" && <span className="font-medium text-emerald-600">All changes saved</span>}
+                                                {errors[character.id] && <span role="alert" className="font-medium text-destructive">{errors[character.id]}</span>}
+                                                {!saved[character.id] && !errors[character.id] && <span className="text-muted-foreground">Save rig, equipment and appearance changes together.</span>}
+                                            </div>
+                                            <Button type="button" onClick={() => saveAllCharacter(character)} disabled={saving !== null} className="min-w-40">
+                                                {saving === character.id ? <><LoaderCircle className="size-4 animate-spin" /> Saving all…</> : <><Check className="size-4" /> Save all changes</>}
+                                            </Button>
+                                        </div>
                                     </div>
                                 </details>
                             );
