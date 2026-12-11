@@ -233,6 +233,7 @@ export function CharacterRigsClient({ characters, query }: Props) {
     const [expandedCharacters, setExpandedCharacters] = useState<Record<number, boolean>>({});
     const [previewFrameReady, setPreviewFrameReady] = useState(false);
     const [previewTransformMode, setPreviewTransformMode] = useState<"position" | "rotation" | "scale">("rotation");
+    const [previewEquipmentIndex, setPreviewEquipmentIndex] = useState(0);
     const [drafts, setDrafts] = useState<Record<number, Draft>>(() => Object.fromEntries(
         characters.map((character) => [character.id, {
             bodyType: character.modelConfig?.bodyType ?? inferredBodyType(character.gender),
@@ -320,6 +321,12 @@ export function CharacterRigsClient({ characters, query }: Props) {
         window.addEventListener("message", onPreviewMessage);
         return () => window.removeEventListener("message", onPreviewMessage);
     }, [previewCharacterId, previewTransformMode]);
+
+    useEffect(() => {
+        if (!HEROES_3D_COMBAT_ORIGIN || !previewCharacter || !previewFrameReady) return;
+        const frame = document.getElementById("character-appearance-preview-frame") as HTMLIFrameElement | null;
+        frame?.contentWindow?.postMessage({ type: "HEROES_APPEARANCE_PREVIEW_SELECT_EQUIPMENT", index: previewEquipmentIndex }, HEROES_3D_COMBAT_ORIGIN);
+    }, [previewCharacterId, previewFrameReady, previewEquipmentIndex]);
 
     useEffect(() => {
         if (!HEROES_3D_COMBAT_ORIGIN || !previewCharacter || !previewFrameReady) return;
@@ -704,7 +711,7 @@ export function CharacterRigsClient({ characters, query }: Props) {
                                             <p className="text-xs text-muted-foreground">#{character.id} · Gender: {character.gender || "Unknown"}</p>
                                         </div>
                                         <div className="flex flex-wrap items-center gap-2">
-                                            <Button type="button" size="sm" variant="outline" onClick={() => { setPreviewCharacterId(character.id); setPreviewFrameReady(false); }}>
+                                            <Button type="button" size="sm" variant="outline" onClick={() => { setPreviewCharacterId(character.id); setPreviewEquipmentIndex(0); setPreviewFrameReady(false); }}>
                                                 Live 3D preview
                                             </Button>
                                             {hasCustomModel
@@ -1175,6 +1182,9 @@ export function CharacterRigsClient({ characters, query }: Props) {
                             <div className="min-w-0"><p className="font-semibold">Live 3D preview</p><p className="text-xs text-muted-foreground">{previewCharacter.name} · Unsaved editor changes</p></div>
                             <div className="flex items-center gap-2">
                                 <span className="mr-1 hidden text-xs text-muted-foreground sm:inline">Equipment:</span>
+                                                <select aria-label="Select equipment to edit" value={previewEquipmentIndex} onChange={(event) => { const index = Number(event.target.value); setPreviewEquipmentIndex(index); document.getElementById("character-appearance-preview-frame") && (document.getElementById("character-appearance-preview-frame") as HTMLIFrameElement).contentWindow?.postMessage({ type: "HEROES_APPEARANCE_PREVIEW_SELECT_EQUIPMENT", index }, HEROES_3D_COMBAT_ORIGIN); }} className="h-9 max-w-40 rounded-md border border-input bg-background px-2 text-xs">
+                                    {(equipmentDrafts[previewCharacter.id] ?? previewCharacter.equipment ?? []).map((item, index) => <option key={item.objectId} value={index}>{libraryObjects.find((object) => object.id === item.objectId)?.name ?? item.objectId}</option>)}
+                                </select>
                                 <Button type="button" size="sm" variant={previewTransformMode === "position" ? "default" : "outline"} onClick={() => { setPreviewTransformMode("position"); document.getElementById("character-appearance-preview-frame") && (document.getElementById("character-appearance-preview-frame") as HTMLIFrameElement).contentWindow?.postMessage({ type: "HEROES_APPEARANCE_PREVIEW_TRANSFORM_MODE", mode: "position" }, HEROES_3D_COMBAT_ORIGIN); }}>↔ Move</Button>
                                 <Button type="button" size="sm" variant={previewTransformMode === "rotation" ? "default" : "outline"} onClick={() => { setPreviewTransformMode("rotation"); document.getElementById("character-appearance-preview-frame") && (document.getElementById("character-appearance-preview-frame") as HTMLIFrameElement).contentWindow?.postMessage({ type: "HEROES_APPEARANCE_PREVIEW_TRANSFORM_MODE", mode: "rotation" }, HEROES_3D_COMBAT_ORIGIN); }}>⟳ Rotate</Button>
                                 <Button type="button" size="sm" variant={previewTransformMode === "scale" ? "default" : "outline"} onClick={() => { setPreviewTransformMode("scale"); document.getElementById("character-appearance-preview-frame") && (document.getElementById("character-appearance-preview-frame") as HTMLIFrameElement).contentWindow?.postMessage({ type: "HEROES_APPEARANCE_PREVIEW_TRANSFORM_MODE", mode: "scale" }, HEROES_3D_COMBAT_ORIGIN); }}>⤢ Scale</Button>
