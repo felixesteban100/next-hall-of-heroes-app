@@ -232,7 +232,7 @@ export function CharacterRigsClient({ characters, query }: Props) {
     const [previewCharacterId, setPreviewCharacterId] = useState<number | null>(null);
     const [expandedCharacters, setExpandedCharacters] = useState<Record<number, boolean>>({});
     const [previewFrameReady, setPreviewFrameReady] = useState(false);
-    const [previewTransformMode, setPreviewTransformMode] = useState<"position" | "rotation">("rotation");
+    const [previewTransformMode, setPreviewTransformMode] = useState<"position" | "rotation" | "scale">("rotation");
     const [drafts, setDrafts] = useState<Record<number, Draft>>(() => Object.fromEntries(
         characters.map((character) => [character.id, {
             bodyType: character.modelConfig?.bodyType ?? inferredBodyType(character.gender),
