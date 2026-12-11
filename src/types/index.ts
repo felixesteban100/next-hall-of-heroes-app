@@ -36,6 +36,7 @@ export type CharacterModelConfig = {
         handSize: number;
         footSize: number;
     }>;
+    floorOffset?: number;
 };
 
 export type CharacterAppearanceProfile = {
