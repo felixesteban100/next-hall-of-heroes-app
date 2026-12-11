@@ -572,6 +572,10 @@ export function CharacterRigsClient({ characters, query }: Props) {
                     method: "PATCH", headers: { "Content-Type": "application/json" }, credentials: "same-origin",
                     body: JSON.stringify({ characterId: character.id, appearanceConfigAction: "save_draft", appearanceConfig }),
                 }),
+                ...(character.appearanceProfile ? [fetch("/api/admin/character-rigs", {
+                    method: "PATCH", headers: { "Content-Type": "application/json" }, credentials: "same-origin",
+                    body: JSON.stringify({ characterId: character.id, appearanceProfileAction: "save_notes", reviewNotes: reviewNotes[character.id] ?? "" }),
+                })] : []),
             ];
             const responses = await Promise.all(requests);
             const results = await Promise.all(responses.map(async (response) => {
@@ -711,8 +715,8 @@ export function CharacterRigsClient({ characters, query }: Props) {
                                         </div>
                                     </div>
 
-<details className="mt-4 overflow-hidden rounded-xl border bg-background/60">
-<summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 font-semibold hover:bg-muted/40 [&::-webkit-details-marker]:hidden"><span>Equipment loadout<span className="mt-0.5 block text-xs font-normal text-muted-foreground">Assign and position reusable objects on this character.</span></span><ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform [&_details[open]_&]:rotate-180" /></summary>
+<details className="group mt-4 overflow-hidden rounded-xl border bg-background/60">
+<summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 font-semibold hover:bg-muted/40 [&::-webkit-details-marker]:hidden"><span>Equipment loadout<span className="mt-0.5 block text-xs font-normal text-muted-foreground">Assign and position reusable objects on this character.</span></span><ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" /></summary>
 <div className="border-t p-3 sm:p-4">
                                     <div className="mt-4 rounded-xl border-l-4 border-l-sky-500 border-y border-r border-y-sky-500/20 border-r-sky-500/20 bg-sky-500/[0.045] p-3 sm:p-4">
                                         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -737,7 +741,7 @@ export function CharacterRigsClient({ characters, query }: Props) {
                                             })}
                                             {!(equipmentDrafts[character.id] ?? []).length && <p className="rounded-md border border-dashed p-3 text-xs text-muted-foreground">No equipment assigned. Add a shield, Mjolnir, Infinity Gauntlet, or another saved library object.</p>}
                                         </div>
-                                        {saved[character.id] === "Equipment saved" && <p className="mt-2 text-xs text-emerald-600">Equipment saved.</p>}
+                                        
                                         {errors[character.id] && <p className="mt-2 text-xs text-destructive">{errors[character.id]}</p>}
                                     </div>
 
@@ -919,7 +923,7 @@ export function CharacterRigsClient({ characters, query }: Props) {
                                                 />
                                             </details>
                                         </div>
-                                        <p className="mt-1 text-xs text-muted-foreground">Only configurations marked approved and not needing review are applied by the 3D renderer. Save as draft while editing; approve only after checking the result.</p>
+                                        <p className="mt-1 text-xs text-muted-foreground">Only configurations marked approved and not needing review are applied by the 3D renderer. Save all changes to keep an appearance draft; approve only after checking the result.</p>
                                         <div className="mt-2 flex flex-wrap gap-2">
                                             
                                             <Button size="sm" onClick={() => saveCharacterAppearance(character, "approve")} disabled={saving !== null}>Approve 3D appearance</Button>
@@ -970,7 +974,7 @@ export function CharacterRigsClient({ characters, query }: Props) {
                                                 />
                                             </label>
                                             <div className="mt-2 flex flex-wrap gap-2">
-                                                <Button size="sm" variant="outline" onClick={() => updateAppearanceProfile(character, "save_notes")} disabled={saving !== null}>Save notes</Button>
+                                                
                                                 <Button size="sm" onClick={() => updateAppearanceProfile(character, "approve")} disabled={saving !== null || character.appearanceProfile.status === "approved"}>Approve profile</Button>
                                                 <Button size="sm" variant="destructive" onClick={() => updateAppearanceProfile(character, "reject")} disabled={saving !== null || character.appearanceProfile.status === "rejected"}>Reject profile</Button>
                                             </div>
@@ -1035,7 +1039,7 @@ export function CharacterRigsClient({ characters, query }: Props) {
                                                 </p>
                                             )}
                                             <p className="mt-2 text-xs text-muted-foreground">
-                                                Applying suggestions only updates the unsaved sliders below. Select “Save settings” to persist them.
+                                                Applying suggestions only updates the unsaved sliders below. Select “Save all changes” to persist them.
                                             </p>
                                         </div>
                                     )}
@@ -1082,7 +1086,7 @@ export function CharacterRigsClient({ characters, query }: Props) {
                                                 <label className="block space-y-2 text-sm">
                                                     <span className="flex items-center justify-between gap-3"><span className="font-semibold">Character height above / below floor</span><span className="tabular-nums text-muted-foreground">{draft.floorOffset.toFixed(2)}</span></span>
                                                     <input type="range" min="-1" max="1" step="0.01" value={draft.floorOffset} onChange={(event) => { const floorOffset = Number(event.target.value); setDrafts((current) => ({ ...current, [character.id]: { ...current[character.id], floorOffset } })); setSaved((current) => ({ ...current, [character.id]: "" })); }} className="w-full accent-primary" />
-                                                    <span className="text-xs text-muted-foreground">Move the model vertically relative to the preview floor. Negative lowers it; positive raises it. Save settings to keep the adjustment.</span>
+                                                    <span className="text-xs text-muted-foreground">Move the model vertically relative to the preview floor. Negative lowers it; positive raises it. Use “Save all changes” to keep the adjustment.</span>
                                                 </label>
                                             </div>
                                             <div className="mt-5 grid gap-x-6 gap-y-4 sm:grid-cols-2">
