@@ -36,7 +36,7 @@ type ObjectRecord = {
     schemaVersion: 2;
     modelUrl?: string;
     geometry: { type: "concentric-shield" | "mjolnir-hammer" | "infinity-gauntlet" | "lantern-ring"; diameter: number; depth: number; rimWidth: number; starSize: number; handleLength: number; headWidth: number; fingerCount: number };
-    materials: { rim: string; red: string; white: string; blue: string; metalness: number; roughness: number };
+    materials: { rim: string; red: string; white: string; blue: string; metalness: number; roughness: number; brightness?: number };
     abilities: AbilityDefinition[];
     behavior: ObjectBehavior;
     createdAt: string;
@@ -50,7 +50,7 @@ const defaults = {
     category: "shield",
     description: "A reusable, layered circular shield with metallic rim and star centerpiece.",
     geometry: { type: "concentric-shield" as const, diameter: 1, depth: 0.12, rimWidth: 0.075, starSize: 0.22, handleLength: 1, headWidth: 0.5, fingerCount: 5 },
-    materials: { rim: "#c8d0dc", red: "#c92832", white: "#e8edf4", blue: "#174a91", metalness: 0.92, roughness: 0.24 },
+    materials: { rim: "#c8d0dc", red: "#c92832", white: "#e8edf4", blue: "#174a91", metalness: 0.92, roughness: 0.24, brightness: 1 },
     abilities: [] as AbilityDefinition[],
     behavior: { activation: "manual" as const, returnsToOwner: true, canRicochet: false, maxTargets: 1, grantsFlight: false, compatibility: [] as string[] },
 };
@@ -129,7 +129,7 @@ function validGeometryAndMaterials(geometry: ObjectRecord["geometry"], materials
         && [geometry.diameter, geometry.depth, geometry.rimWidth, geometry.starSize, geometry.handleLength, geometry.headWidth, geometry.fingerCount].every((n) => typeof n === "number" && Number.isFinite(n) && n >= 0 && n <= 5)
         && [materials.rim, materials.red, materials.white, materials.blue].every(validHex)
         && typeof materials.metalness === "number" && materials.metalness >= 0 && materials.metalness <= 1
-        && typeof materials.roughness === "number" && materials.roughness >= 0 && materials.roughness <= 1;
+        && typeof materials.roughness === "number" && materials.roughness >= 0 && materials.roughness <= 1\n        && (materials.brightness === undefined || (typeof materials.brightness === "number" && Number.isFinite(materials.brightness) && materials.brightness >= 0 && materials.brightness <= 2));
 }
 
 export async function GET() {
@@ -156,7 +156,7 @@ export async function POST(request: NextRequest) {
         const name = typeof body.name === "string" ? body.name.trim().slice(0, 80) : "";
         if (!name) return NextResponse.json({ error: "Object name is required." }, { status: 400 });
         const geometry = body.geometry ?? defaults.geometry;
-        const materials = body.materials ?? defaults.materials;
+        const materials = { ...(body.materials ?? defaults.materials), brightness: body.materials?.brightness ?? 1 };
         const abilities = body.abilities ?? defaults.abilities;
         const behavior = body.behavior ?? defaults.behavior;
         if (!validGeometryAndMaterials(geometry, materials)) {
@@ -204,7 +204,7 @@ export async function PATCH(request: NextRequest) {
         if (!current) return NextResponse.json({ error: "Object not found." }, { status: 404 });
         const name = typeof body.name === "string" ? body.name.trim().slice(0, 80) : current.name;
         const geometry = body.geometry ?? current.geometry;
-        const materials = body.materials ?? current.materials;
+        const materials = { ...(body.materials ?? current.materials), brightness: body.materials?.brightness ?? current.materials?.brightness ?? 1 };
         const abilities = body.abilities ?? current.abilities ?? [];
         const behavior = body.behavior ?? current.behavior ?? defaults.behavior;
         if (!name) return NextResponse.json({ error: "Object name is required." }, { status: 400 });
