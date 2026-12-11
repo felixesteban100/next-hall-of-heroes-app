@@ -129,7 +129,8 @@ function validGeometryAndMaterials(geometry: ObjectRecord["geometry"], materials
         && [geometry.diameter, geometry.depth, geometry.rimWidth, geometry.starSize, geometry.handleLength, geometry.headWidth, geometry.fingerCount].every((n) => typeof n === "number" && Number.isFinite(n) && n >= 0 && n <= 5)
         && [materials.rim, materials.red, materials.white, materials.blue].every(validHex)
         && typeof materials.metalness === "number" && materials.metalness >= 0 && materials.metalness <= 1
-        && typeof materials.roughness === "number" && materials.roughness >= 0 && materials.roughness <= 1\n        && (materials.brightness === undefined || (typeof materials.brightness === "number" && Number.isFinite(materials.brightness) && materials.brightness >= 0 && materials.brightness <= 2));
+        && typeof materials.roughness === "number" && materials.roughness >= 0 && materials.roughness <= 1
+        && (materials.brightness === undefined || (typeof materials.brightness === "number" && Number.isFinite(materials.brightness) && materials.brightness >= 0 && materials.brightness <= 2));
 }
 
 export async function GET() {
