@@ -8,6 +8,7 @@ type DraftAction = PowerAction & { execution?: NonNullable<PowerAction["executio
 
 const mechanics = ["elasticity", "energy-projection", "force-field", "flight", "teleport", "strength", "restraint", "healing", "generic"] as const;
 const motions = ["strike", "grab", "whip", "leap", "extend", "pull", "sweep", "guard", "project"] as const;
+const actionRoles = ["Offensive", "Defensive", "Control", "Utility"] as const;
 const bodyParts = ["left-arm", "right-arm", "both-arms", "left-leg", "right-leg", "both-legs", "torso", "whole-body"] as const;
 
 export function PowerActionsClient({ powers }: { powers: PowerActionRow[] }) {
@@ -51,7 +52,7 @@ export function PowerActionsClient({ powers }: { powers: PowerActionRow[] }) {
     return (
         <main className="mx-auto grid w-full max-w-7xl gap-5 p-4 sm:p-6 lg:grid-cols-[280px_minmax(0,1fr)]">
             <aside className="space-y-3">
-                <div><h1 className="text-xl font-semibold">Powers Engine</h1><p className="text-sm text-muted-foreground">Configure reusable techniques on each power record.</p></div>
+                <div><h1 className="text-xl font-semibold">Powers Engine</h1><p className="text-sm text-muted-foreground">Configure independent actions, roles, targets, and execution on each power record.</p></div>
                 <input value={query} onChange={event => setQuery(event.target.value)} placeholder="Search powers…" className="w-full rounded-lg border bg-background px-3 py-2 text-sm" />
                 <div className="max-h-[70vh] space-y-1 overflow-y-auto rounded-xl border p-2">
                     {filtered.map(power => <button key={power.id} onClick={() => setSelectedId(power.id)} className={`w-full rounded-lg px-3 py-2 text-left text-sm ${selectedId === power.id ? "bg-primary text-primary-foreground" : "hover:bg-muted"}`}>
@@ -62,13 +63,14 @@ export function PowerActionsClient({ powers }: { powers: PowerActionRow[] }) {
             <section className="min-w-0 space-y-4">
                 {selected ? <>
                     <div className="flex flex-wrap items-start justify-between gap-3 border-b pb-4">
-                        <div><h2 className="text-2xl font-semibold">{selected.name}</h2><p className="text-sm text-muted-foreground">#{selected.id} · {selected.combatRole || "Unclassified"}</p><p className="mt-2 max-w-3xl text-sm text-muted-foreground">{selected.description}</p></div>
+                        <div><h2 className="text-2xl font-semibold">{selected.name}</h2><p className="text-sm text-muted-foreground">#{selected.id} · Legacy parent role: {selected.combatRole || "Unclassified"}</p><p className="mt-2 max-w-3xl text-sm text-muted-foreground">{selected.description}</p></div>
                         <button onClick={save} disabled={saving} className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-50">{saving ? "Saving…" : "Save actions"}</button>
                     </div>
                     {actions.map((action, index) => <article key={action.id ?? index} className="space-y-3 rounded-xl border p-4">
                         <div className="flex items-center justify-between gap-3"><h3 className="font-semibold">Technique {index + 1}</h3><button onClick={() => updateActions(actions.filter((_, i) => i !== index))} className="text-sm text-destructive">Remove</button></div>
                         <div className="grid gap-3 sm:grid-cols-2">
                             <label className="space-y-1 text-sm"><span>Name</span><input value={action.name} onChange={event => patchAction(index, { name: event.target.value })} className="w-full rounded-md border bg-background px-3 py-2" /></label>
+                            <label className="space-y-1 text-sm"><span>Action role</span><select value={action.combatRole ?? (action.execution?.motion === "guard" ? "Defensive" : action.execution?.motion === "grab" || action.execution?.motion === "pull" || action.execution?.motion === "sweep" ? "Control" : action.execution?.motion === "strike" || action.execution?.motion === "whip" || action.execution?.motion === "project" ? "Offensive" : "Utility")} onChange={event => patchAction(index, { combatRole: event.target.value as NonNullable<PowerAction["combatRole"]> })} className="w-full rounded-md border bg-background px-3 py-2">{actionRoles.map(value => <option key={value}>{value}</option>)}</select></label>
                             <label className="space-y-1 text-sm"><span>Activation</span><select value={action.activationType ?? "Action"} onChange={event => patchAction(index, { activationType: event.target.value as PowerAction["activationType"] })} className="w-full rounded-md border bg-background px-3 py-2"><option>Instant</option><option>Action</option><option>Passive</option><option>Channeled</option></select></label>
                             <label className="space-y-1 text-sm"><span>Range</span><select value={action.range ?? "Ranged"} onChange={event => patchAction(index, { range: event.target.value as PowerAction["range"] })} className="w-full rounded-md border bg-background px-3 py-2"><option>Self</option><option>Touch</option><option>Melee</option><option>Ranged</option><option>Global</option></select></label>
                             <label className="space-y-1 text-sm"><span>Target type</span><select value={action.targetType ?? "Single Target"} onChange={event => patchAction(index, { targetType: event.target.value as PowerAction["targetType"] })} className="w-full rounded-md border bg-background px-3 py-2"><option>Self</option><option>Single Target</option><option>Area of Effect (AoE)</option><option>Single Target / AoE</option><option>Self / AoE</option></select></label>
@@ -87,7 +89,7 @@ export function PowerActionsClient({ powers }: { powers: PowerActionRow[] }) {
                             </div>
                         </div>
                     </article>)}
-                    <button onClick={() => updateActions([...actions, { id: crypto.randomUUID(), name: "New technique", description: "", activationType: "Action" }])} className="rounded-lg border px-4 py-2 text-sm hover:bg-muted">+ Add technique</button>
+                    <button onClick={() => updateActions([...actions, { id: crypto.randomUUID(), name: "New technique", description: "", combatRole: "Offensive", activationType: "Action", range: "Ranged", targetType: "Single Target" }])} className="rounded-lg border px-4 py-2 text-sm hover:bg-muted">+ Add technique</button>
                     {message && <p className="text-sm text-muted-foreground">{message}</p>}
                 </> : <div className="rounded-xl border p-8 text-sm text-muted-foreground">Select a power to configure its techniques.</div>}
             </section>
