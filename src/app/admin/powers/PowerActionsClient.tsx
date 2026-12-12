@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import type { PowerAction } from "@/types";
 import { POWER_BEHAVIOR_LIBRARY, getPowerBehavior } from "@/lib/power-behaviors";
+import type { StatusEffectType } from "@/lib/matchup/combat/types/types";
 
 export type PowerActionRow = { id: number; name: string; description: string; combatRole: string; actions: PowerAction[] };
 type DraftAction = PowerAction & { execution?: NonNullable<PowerAction["execution"]> };
@@ -29,6 +30,7 @@ function inferredTarget(action: PowerAction): NonNullable<PowerAction["targetTyp
 }
 
 const bodyParts = ["left-arm", "right-arm", "both-arms", "left-leg", "right-leg", "both-legs", "torso", "whole-body"] as const;
+const configurableStatuses: StatusEffectType[] = ["burn", "bleed", "poison", "stun", "root", "slow", "speed_up", "strength_up", "strength_down", "damage_up", "damage_down", "damage_reduction", "shield", "regen", "focus", "blind", "silence", "freeze", "paralyze", "evasion_up", "invisibility", "invulnerable", "exposed", "armor_break", "healing_block", "energy_drain"];
 
 export function PowerActionsClient({ powers }: { powers: PowerActionRow[] }) {
     const [query, setQuery] = useState("");
@@ -103,6 +105,15 @@ export function PowerActionsClient({ powers }: { powers: PowerActionRow[] }) {
                         </div>
                         <label className="block space-y-1 text-sm"><span>Description</span><textarea value={action.description} onChange={event => patchAction(index, { description: event.target.value })} rows={2} className="w-full rounded-md border bg-background px-3 py-2" /></label>
                         <div className="flex flex-wrap items-center gap-4 text-sm"><label className="flex items-center gap-2"><input type="checkbox" checked={action.isDefault === true} onChange={event => updateActions(actions.map((item, i) => ({ ...item, isDefault: i === index ? event.target.checked : event.target.checked ? false : item.isDefault })))} />Default technique</label></div>
+                        <div className="space-y-3 rounded-lg border p-3">
+                            <div className="flex flex-wrap items-center justify-between gap-2"><div><h4 className="text-sm font-semibold">Action-specific status effects</h4><p className="text-xs text-muted-foreground">These effects override the parent Power's effects for this action. An empty list means no inherited effects.</p></div><button type="button" onClick={() => patchAction(index, { statusEffects: [...(action.statusEffects ?? []), { type: "burn", duration: 2, value: 1 }] })} className="rounded-md border px-3 py-1.5 text-xs hover:bg-muted">+ Add effect</button></div>
+                            {(action.statusEffects ?? []).length === 0 ? <p className="text-xs text-muted-foreground">No action-specific effects configured. {action.statusEffects === undefined ? "Legacy parent effects remain in effect until you add an explicit action effect list." : "This action will not inherit parent effects."}</p> : (action.statusEffects ?? []).map((effect, effectIndex) => <div key={effectIndex} className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_100px_100px_auto]">
+                                <label className="space-y-1 text-xs"><span>Status</span><select value={effect.type} onChange={event => patchAction(index, { statusEffects: (action.statusEffects ?? []).map((item, i) => i === effectIndex ? { ...item, type: event.target.value as StatusEffectType } : item) })} className="w-full rounded-md border bg-background px-2 py-2">{configurableStatuses.map(status => <option key={status} value={status}>{status.replaceAll("_", " ")}</option>)}</select></label>
+                                <label className="space-y-1 text-xs"><span>Duration</span><input type="number" min="1" max="20" step="1" value={effect.duration} onChange={event => patchAction(index, { statusEffects: (action.statusEffects ?? []).map((item, i) => i === effectIndex ? { ...item, duration: Number(event.target.value) } : item) })} className="w-full rounded-md border bg-background px-2 py-2" /></label>
+                                <label className="space-y-1 text-xs"><span>Value</span><input type="number" min="0" max="1000" step="0.1" value={effect.value} onChange={event => patchAction(index, { statusEffects: (action.statusEffects ?? []).map((item, i) => i === effectIndex ? { ...item, value: Number(event.target.value) } : item) })} className="w-full rounded-md border bg-background px-2 py-2" /></label>
+                                <button type="button" onClick={() => patchAction(index, { statusEffects: (action.statusEffects ?? []).filter((_, i) => i !== effectIndex) })} className="self-end rounded-md border px-3 py-2 text-xs text-destructive">Remove</button>
+                            </div>)}
+                        </div>
                         <div className="space-y-3 rounded-lg bg-muted/40 p-3">
                             <h4 className="text-sm font-semibold">Reusable action behavior</h4>
                             <div className="grid gap-3 sm:grid-cols-2">
