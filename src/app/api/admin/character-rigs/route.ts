@@ -30,6 +30,8 @@ export async function PATCH(request: NextRequest) {
             reviewNotes?: string;
             equipmentConfigAction?: "save";
             equipment?: EquipmentAttachment[];
+            equipmentPowerActionsConfigAction?: "save";
+            equipmentPowerActions?: Array<{ powerId: number; equipmentObjectId: string | null; action: string }>;
             modelConfig?: {
                 bodyType?: string;
                 bodySize?: string;
@@ -45,6 +47,38 @@ export async function PATCH(request: NextRequest) {
 
         if (typeof body.characterId !== "number" || !Number.isInteger(body.characterId) || body.characterId < 1) {
             return NextResponse.json({ error: "A valid characterId is required." }, { status: 400 });
+        }
+
+        if (body.equipmentPowerActionsConfigAction !== undefined) {
+            const allowedActions = ["none", "throw", "throw-return", "ricochet", "block", "melee", "energy-projection", "return", "passive"];
+            if (body.equipmentPowerActionsConfigAction !== "save" || !Array.isArray(body.equipmentPowerActions) || body.equipmentPowerActions.length > 100) {
+                return NextResponse.json({ error: "Power actions must be an array containing no more than 100 mappings." }, { status: 400 });
+            }
+            const character = await collectionCharacters.findOne({ id: body.characterId }, { projection: { _id: 0, powers: 1, equipment: 1 } });
+            if (!character) return NextResponse.json({ error: "Character not found." }, { status: 404 });
+            const linkedPowerIds = new Set((Array.isArray(character.powers) ? character.powers : []).map((power: unknown) => String(power && typeof power === "object" ? (power as { id?: unknown }).id : power)));
+            const seenPowerIds = new Set<number>();
+            const objectIds = new Set<string>();
+            for (const mapping of body.equipmentPowerActions) {
+                if (!mapping || !Number.isInteger(mapping.powerId) || !linkedPowerIds.has(String(mapping.powerId)) || seenPowerIds.has(mapping.powerId)
+                    || !allowedActions.includes(mapping.action)
+                    || (mapping.equipmentObjectId !== null && (typeof mapping.equipmentObjectId !== "string" || !mapping.equipmentObjectId.trim()))
+                    || (mapping.action !== "none" && !mapping.equipmentObjectId)
+                    || (mapping.action === "none" && mapping.equipmentObjectId !== null)) {
+                    return NextResponse.json({ error: "A power action contains an invalid power, equipment object, or action." }, { status: 400 });
+                }
+                seenPowerIds.add(mapping.powerId);
+                if (mapping.equipmentObjectId) objectIds.add(mapping.equipmentObjectId);
+            }
+            if (objectIds.size) {
+                const existingObjects = await objectLibrary.find({ id: { $in: [...objectIds] } }, { projection: { _id: 0, id: 1 } }).toArray();
+                if (existingObjects.length !== objectIds.size) return NextResponse.json({ error: "One or more selected equipment objects no longer exist." }, { status: 400 });
+                const equippedIds = new Set(((character as { equipment?: Array<{ objectId: string }> }).equipment ?? []).map((item) => item.objectId));
+                if ([...objectIds].some((id) => !equippedIds.has(id))) return NextResponse.json({ error: "Only equipment currently attached to this character can be assigned to a power." }, { status: 400 });
+            }
+            const equipmentPowerActions = body.equipmentPowerActions.map((mapping) => ({ powerId: mapping.powerId, equipmentObjectId: mapping.equipmentObjectId, action: mapping.action }));
+            await collectionCharacters.updateOne({ id: body.characterId }, { $set: { equipmentPowerActions } });
+            return NextResponse.json({ success: true, equipmentPowerActions });
         }
 
         if (body.equipmentConfigAction !== undefined) {
