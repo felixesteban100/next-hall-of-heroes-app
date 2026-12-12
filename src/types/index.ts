@@ -213,6 +213,8 @@ export type PowerAction = {
     targetType?: PowerTargetType;
     isDefault?: boolean;
     execution?: PowerActionExecution;
+    /** Explicit action-level effects override parent effects; [] means no inherited effects. */
+    statusEffects?: PowerStatusEffect[];
 };
 
 export type PowerRole =
