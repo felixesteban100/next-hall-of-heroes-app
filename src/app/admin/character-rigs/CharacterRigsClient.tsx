@@ -83,7 +83,7 @@ function normalizeEquipmentAttachments(value: unknown): EquipmentAttachment[] {
     }
     return normalized.slice(0, 12);
 }
-type LibraryItem = { id: string; name: string; category: string; modelUrl?: string; geometry: Record<string, unknown>; materials: Record<string, unknown>; abilities?: Array<{ id: string; name: string; description: string; kind: "active" | "passive" | "ultimate"; target: "self" | "single-enemy" | "multiple-enemies" | "ally" | "area"; range: number; energyCost: number; cooldownTurns: number; damage: number; statusEffect?: string }>; behavior?: Record<string, unknown> };
+type LibraryItem = { id: string; name: string; category: string; modelUrl?: string; geometry: Record<string, unknown>; materials: Record<string, unknown>; abilities?: Array<{ id: string; name: string; description: string; kind: "active" | "passive" | "ultimate"; target: "self" | "single-enemy" | "multiple-enemies" | "ally" | "area"; range: number | "battlefield"; energyCost: number; cooldownTurns: number; damage: number; statusEffect?: string }>; behavior?: Record<string, unknown> };
 type EquipmentPowerAction = { powerId: number; equipmentObjectId: string | null; action: "none" | "throw" | "throw-return" | "ricochet" | "block" | "melee" | "energy-projection" | "return" | "passive" };
 type Props = { characters: RigCharacter[]; query: string };
 const HEROES_3D_COMBAT_URL = (
