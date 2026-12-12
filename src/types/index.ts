@@ -192,12 +192,25 @@ export type PowerStatusEffect = {
 
 type PowerTargetType = "Self" | "Single Target" | "Area of Effect (AoE)" | "Single Target / AoE" | "Self / AoE"
 
+export type PowerActionExecution = {
+    mechanic: "elasticity" | "energy-projection" | "force-field" | "flight" | "teleport" | "strength" | "restraint" | "healing" | "generic";
+    motion?: "strike" | "grab" | "whip" | "leap" | "extend" | "pull" | "sweep" | "guard" | "project";
+    bodyPart?: "left-arm" | "right-arm" | "both-arms" | "left-leg" | "right-leg" | "both-legs" | "torso" | "whole-body";
+    extensionMultiplier?: number;
+    durationMs?: number;
+    recoveryMs?: number;
+    maxTargets?: number;
+};
+
 export type PowerAction = {
+    id?: string;
     name: string;
     description: string;
     activationType?: "Instant" | "Action" | "Passive" | "Channeled";
     range?: "Self" | "Touch" | "Melee" | "Ranged" | "Global";
     targetType?: PowerTargetType;
+    isDefault?: boolean;
+    execution?: PowerActionExecution;
 };
 
 export type PowerRole =
