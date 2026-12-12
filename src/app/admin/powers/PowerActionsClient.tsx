@@ -30,7 +30,7 @@ function inferredTarget(action: PowerAction): NonNullable<PowerAction["targetTyp
 }
 
 const bodyParts = ["left-arm", "right-arm", "both-arms", "left-leg", "right-leg", "both-legs", "torso", "whole-body"] as const;
-const configurableStatuses: StatusEffectType[] = ["burn", "bleed", "poison", "stun", "root", "slow", "speed_up", "strength_up", "strength_down", "damage_up", "damage_down", "damage_reduction", "shield", "regen", "focus", "blind", "silence", "freeze", "paralyze", "evasion_up", "invisibility", "invulnerable", "exposed", "armor_break", "healing_block", "energy_drain"];
+const configurableStatuses: StatusEffectType[] = ["burn", "bleed", "poison", "lifesteal", "life_drain", "stun", "root", "slow", "speed_up", "strength_up", "strength_down", "damage_up", "damage_down", "damage_reduction", "shield", "regen", "focus", "blind", "silence", "freeze", "paralyze", "evasion_up", "invisibility", "invulnerable", "exposed", "armor_break", "healing_block", "energy_drain"];
 
 export function PowerActionsClient({ powers }: { powers: PowerActionRow[] }) {
     const [query, setQuery] = useState("");
