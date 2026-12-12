@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Check, ChevronDown, Download, LoaderCircle, PackagePlus, Search, SlidersHorizontal, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -247,6 +247,9 @@ export function CharacterRigsClient({ characters, query }: Props) {
     const [exporting, setExporting] = useState(false);
     const [libraryObjects, setLibraryObjects] = useState<LibraryItem[]>([]);
     const [equipmentDrafts, setEquipmentDrafts] = useState<Record<number, EquipmentAttachment[]>>(() => Object.fromEntries(characters.map((character) => [character.id, normalizeEquipmentAttachments(character.equipment)])));
+    // Keep the latest transform draft synchronously available to Save All. A final
+    // gizmo drag message and an immediate click can otherwise race React state commits.
+    const equipmentDraftsRef = useRef(equipmentDrafts);
     const [exportError, setExportError] = useState("");
     const [errors, setErrors] = useState<Record<number, string>>({});
     const [appearanceJson, setAppearanceJson] = useState<Record<number, string>>(() => Object.fromEntries(
@@ -364,21 +367,28 @@ export function CharacterRigsClient({ characters, query }: Props) {
 
     function addEquipment(characterId: number, objectId: string) {
         if (!objectId) return;
-        setEquipmentDrafts((current) => {
-            const existing = current[characterId] ?? [];
-            if (existing.some((item) => item.objectId === objectId) || existing.length >= 12) return current;
-            return { ...current, [characterId]: [...existing, { objectId, attachmentPoint: "right-hand", position: [0, 0, 0], rotation: [0, 0, 0], scale: [1, 1, 1] }] };
-        });
+        const current = equipmentDraftsRef.current;
+        const existing = current[characterId] ?? [];
+        if (existing.some((item) => item.objectId === objectId) || existing.length >= 12) return;
+        const next = { ...current, [characterId]: [...existing, { objectId, attachmentPoint: "right-hand", position: [0, 0, 0] as [number, number, number], rotation: [0, 0, 0] as [number, number, number], scale: [1, 1, 1] as [number, number, number] }] };
+        equipmentDraftsRef.current = next;
+        setEquipmentDrafts(next);
         setSaved((current) => ({ ...current, [characterId]: "" }));
     }
 
     function updateEquipment(characterId: number, index: number, update: Partial<EquipmentAttachment>) {
-        setEquipmentDrafts((current) => ({ ...current, [characterId]: (current[characterId] ?? []).map((item, itemIndex) => itemIndex === index ? { ...item, ...update } : item) }));
+        const current = equipmentDraftsRef.current;
+        const next = { ...current, [characterId]: (current[characterId] ?? []).map((item, itemIndex) => itemIndex === index ? { ...item, ...update } : item) };
+        equipmentDraftsRef.current = next;
+        setEquipmentDrafts(next);
         setSaved((current) => ({ ...current, [characterId]: "" }));
     }
 
     function removeEquipment(characterId: number, index: number) {
-        setEquipmentDrafts((current) => ({ ...current, [characterId]: (current[characterId] ?? []).filter((_, itemIndex) => itemIndex !== index) }));
+        const current = equipmentDraftsRef.current;
+        const next = { ...current, [characterId]: (current[characterId] ?? []).filter((_, itemIndex) => itemIndex !== index) };
+        equipmentDraftsRef.current = next;
+        setEquipmentDrafts(next);
         setSaved((current) => ({ ...current, [characterId]: "" }));
     }
 
@@ -573,7 +583,7 @@ export function CharacterRigsClient({ characters, query }: Props) {
                 }),
                 fetch("/api/admin/character-rigs", {
                     method: "PATCH", headers: { "Content-Type": "application/json" }, credentials: "same-origin",
-                    body: JSON.stringify({ characterId: character.id, equipmentConfigAction: "save", equipment: normalizeEquipmentAttachments(equipmentDrafts[character.id] ?? []) }),
+                    body: JSON.stringify({ characterId: character.id, equipmentConfigAction: "save", equipment: normalizeEquipmentAttachments(equipmentDraftsRef.current[character.id] ?? []) }),
                 }),
                 fetch("/api/admin/character-rigs", {
                     method: "PATCH", headers: { "Content-Type": "application/json" }, credentials: "same-origin",
@@ -591,13 +601,15 @@ export function CharacterRigsClient({ characters, query }: Props) {
                 return result;
             }));
             if (!Array.isArray(results[1]?.equipment)) throw new Error("The server did not confirm the saved equipment.");
-            setEquipmentDrafts((current) => ({
-                ...current,
+            const savedEquipment = {
+                ...equipmentDraftsRef.current,
                 [character.id]: (results[1].equipment ?? []).map((item) => ({
                     ...item,
                     object: libraryObjects.find((libraryItem) => libraryItem.id === item.objectId),
                 })),
-            }));
+            };
+            equipmentDraftsRef.current = savedEquipment;
+            setEquipmentDrafts(savedEquipment);
             setSaved((current) => ({ ...current, [character.id]: "All changes saved" }));
         } catch (error) {
             setErrors((current) => ({
