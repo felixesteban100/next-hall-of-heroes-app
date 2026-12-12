@@ -206,6 +206,7 @@ export type PowerAction = {
     id?: string;
     name: string;
     description: string;
+    combatRole?: Exclude<PowerRole, "Hybrid / Versatile">;
     activationType?: "Instant" | "Action" | "Passive" | "Channeled";
     range?: "Self" | "Touch" | "Melee" | "Ranged" | "Global";
     targetType?: PowerTargetType;
