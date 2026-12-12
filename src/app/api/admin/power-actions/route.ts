@@ -11,6 +11,7 @@ const bodyParts = ["left-arm", "right-arm", "both-arms", "left-leg", "right-leg"
 const activationTypes = ["Instant", "Action", "Passive", "Channeled"];
 const ranges = ["Self", "Touch", "Melee", "Ranged", "Global"];
 const targets = ["Self", "Single Target", "Area of Effect (AoE)", "Single Target / AoE", "Self / AoE"];
+const statusTypes = ["burn", "bleed", "poison", "stun", "root", "slow", "speed_up", "strength_up", "strength_down", "damage_up", "damage_down", "damage_reduction", "shield", "regen", "focus", "blind", "silence", "freeze", "paralyze", "evasion_up", "invisibility", "invulnerable", "exposed", "armor_break", "healing_block", "energy_drain"];
 
 function validateActions(value: unknown): value is PowerAction[] {
     if (!Array.isArray(value) || value.length > 40) return false;
@@ -32,7 +33,7 @@ function validateActions(value: unknown): value is PowerAction[] {
             for (const effect of action.statusEffects) {
                 if (!effect || typeof effect !== "object") return false;
                 const status = effect as Record<string, unknown>;
-                if (typeof status.type !== "string" || status.type.length > 64) return false;
+                if (typeof status.type !== "string" || !statusTypes.includes(status.type)) return false;
                 if (typeof status.duration !== "number" || !Number.isInteger(status.duration) || status.duration < 1 || status.duration > 20) return false;
                 if (typeof status.value !== "number" || !Number.isFinite(status.value) || status.value < 0 || status.value > 1000) return false;
             }
