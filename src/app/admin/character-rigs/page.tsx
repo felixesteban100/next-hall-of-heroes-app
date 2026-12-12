@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { collectionCharacters } from "@/db/mongodb";
+import { collectionCharacters, collectionPowers } from "@/db/mongodb";
 import { CharacterRigsClient, type RigCharacter } from "./CharacterRigsClient";
 
 export const metadata: Metadata = {
@@ -35,9 +35,13 @@ async function CharacterRigsData({ searchParams }: { searchParams: SearchParams 
             appearanceProfile: 1,
             appearanceConfig: 1,
             equipment: 1,
+            powers: 1,
+            equipmentPowerActions: 1,
         },
     }).sort({ name: 1 }).limit(100).toArray();
 
+    const allPowers = await collectionPowers.find({}, { projection: { _id: 0, id: 1, name: 1 } }).toArray();
+    const powersById = new Map(allPowers.map((power) => [String(power.id), { id: power.id, name: power.name }]));
     const characters: RigCharacter[] = rows.map((character) => ({
         id: character.id,
         name: character.name,
@@ -49,6 +53,8 @@ async function CharacterRigsData({ searchParams }: { searchParams: SearchParams 
         appearanceProfile: character.appearanceProfile ?? null,
         appearanceConfig: character.appearanceConfig ?? null,
         equipment: (character as typeof character & { equipment?: RigCharacter["equipment"] }).equipment ?? [],
+        powers: (Array.isArray(character.powers) ? character.powers : []).map((power) => powersById.get(String(typeof power === "object" && power !== null ? power.id : power))).filter((power): power is { id: number; name: string } => Boolean(power)),
+        equipmentPowerActions: (character as typeof character & { equipmentPowerActions?: NonNullable<RigCharacter["equipmentPowerActions"]> }).equipmentPowerActions ?? [],
     }));
 
     return <CharacterRigsClient characters={characters} query={query} />;
