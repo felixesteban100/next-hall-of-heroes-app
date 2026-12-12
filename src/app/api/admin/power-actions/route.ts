@@ -19,11 +19,11 @@ function validateActions(value: unknown): value is PowerAction[] {
         const action = item as Record<string, unknown>;
         if (typeof action.name !== "string" || !action.name.trim() || action.name.length > 80) return false;
         if (typeof action.description !== "string" || action.description.length > 1200) return false;
-        if (action.combatRole !== undefined && !roles.includes(String(action.combatRole))) return false;
+        if (!roles.includes(String(action.combatRole))) return false;
         if (action.id !== undefined && (typeof action.id !== "string" || action.id.length > 100)) return false;
         if (action.activationType !== undefined && !activationTypes.includes(String(action.activationType))) return false;
-        if (action.range !== undefined && !ranges.includes(String(action.range))) return false;
-        if (action.targetType !== undefined && !targets.includes(String(action.targetType))) return false;
+        if (!ranges.includes(String(action.range))) return false;
+        if (!targets.includes(String(action.targetType))) return false;
         if (action.isDefault === true) defaults++;
         if (action.isDefault !== undefined && typeof action.isDefault !== "boolean") return false;
         if (action.execution !== undefined) {
