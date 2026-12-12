@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import type { PowerAction } from "@/types";
+import { POWER_BEHAVIOR_LIBRARY, getPowerBehavior } from "@/lib/power-behaviors";
 
 export type PowerActionRow = { id: number; name: string; description: string; combatRole: string; actions: PowerAction[] };
 type DraftAction = PowerAction & { execution?: NonNullable<PowerAction["execution"]> };
@@ -103,7 +104,13 @@ export function PowerActionsClient({ powers }: { powers: PowerActionRow[] }) {
                         <label className="block space-y-1 text-sm"><span>Description</span><textarea value={action.description} onChange={event => patchAction(index, { description: event.target.value })} rows={2} className="w-full rounded-md border bg-background px-3 py-2" /></label>
                         <div className="flex flex-wrap items-center gap-4 text-sm"><label className="flex items-center gap-2"><input type="checkbox" checked={action.isDefault === true} onChange={event => updateActions(actions.map((item, i) => ({ ...item, isDefault: i === index ? event.target.checked : event.target.checked ? false : item.isDefault })))} />Default technique</label></div>
                         <div className="space-y-3 rounded-lg bg-muted/40 p-3">
-                            <h4 className="text-sm font-semibold">Execution mechanics</h4>
+                            <h4 className="text-sm font-semibold">Reusable action behavior</h4>
+                            <div className="grid gap-3 sm:grid-cols-2">
+                                <label className="space-y-1 text-sm"><span>Behavior preset</span><select value={action.execution?.behaviorId ?? ""} onChange={event => { const preset = getPowerBehavior(event.target.value); patchAction(index, { combatRole: preset?.role ?? action.combatRole, targetType: preset?.targetType ?? action.targetType, range: preset?.range ?? action.range, execution: { ...(action.execution ?? { mechanic: "generic" }), ...(preset ? { behaviorId: preset.id, mechanic: preset.mechanic, motion: preset.motion, bodyPart: preset.bodyPart } : { behaviorId: undefined }) } }); }} className="w-full rounded-md border bg-background px-3 py-2"><option value="">Custom / no preset</option>{POWER_BEHAVIOR_LIBRARY.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
+                                <div className="rounded-md border bg-background/60 p-3 text-xs text-muted-foreground">{getPowerBehavior(action.execution?.behaviorId)?.description ?? "Choose a reusable behavior to prefill the action. You can still customize its mechanics below."}</div>
+                            </div>
+                            {getPowerBehavior(action.execution?.behaviorId) && <p className="text-xs text-muted-foreground">{getPowerBehavior(action.execution?.behaviorId)?.note}</p>}
+                            <h4 className="pt-2 text-sm font-semibold">Execution mechanics</h4>
                             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                                 <label className="space-y-1 text-sm"><span>Mechanic</span><select value={action.execution?.mechanic ?? "generic"} onChange={event => patchAction(index, { execution: { ...(action.execution ?? { mechanic: "generic" }), mechanic: event.target.value as NonNullable<PowerAction["execution"]>["mechanic"] } })} className="w-full rounded-md border bg-background px-3 py-2">{mechanics.map(value => <option key={value}>{value}</option>)}</select></label>
                                 <label className="space-y-1 text-sm"><span>Motion</span><select value={action.execution?.motion ?? "strike"} onChange={event => patchAction(index, { execution: { ...(action.execution ?? { mechanic: "generic" }), motion: event.target.value as NonNullable<PowerAction["execution"]>["motion"] } })} className="w-full rounded-md border bg-background px-3 py-2">{motions.map(value => <option key={value}>{value}</option>)}</select></label>
