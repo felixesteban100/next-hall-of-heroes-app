@@ -1,0 +1,64 @@
+import { NextRequest, NextResponse } from "next/server";
+import { collectionPowers } from "@/db/mongodb";
+import { isAdminAuthenticated } from "@/lib/admin-auth";
+import type { PowerAction } from "@/types";
+
+const mechanics = ["elasticity", "energy-projection", "force-field", "flight", "teleport", "strength", "restraint", "healing", "generic"];
+const motions = ["strike", "grab", "whip", "leap", "extend", "pull", "sweep", "guard", "project"];
+const bodyParts = ["left-arm", "right-arm", "both-arms", "left-leg", "right-leg", "both-legs", "torso", "whole-body"];
+const activationTypes = ["Instant", "Action", "Passive", "Channeled"];
+const ranges = ["Self", "Touch", "Melee", "Ranged", "Global"];
+const targets = ["Self", "Single Target", "Area of Effect (AoE)", "Single Target / AoE", "Self / AoE"];
+
+function validateActions(value: unknown): value is PowerAction[] {
+    if (!Array.isArray(value) || value.length > 40) return false;
+    let defaults = 0;
+    for (const item of value) {
+        if (!item || typeof item !== "object") return false;
+        const action = item as Record<string, unknown>;
+        if (typeof action.name !== "string" || !action.name.trim() || action.name.length > 80) return false;
+        if (typeof action.description !== "string" || action.description.length > 1200) return false;
+        if (action.id !== undefined && (typeof action.id !== "string" || action.id.length > 100)) return false;
+        if (action.activationType !== undefined && !activationTypes.includes(String(action.activationType))) return false;
+        if (action.range !== undefined && !ranges.includes(String(action.range))) return false;
+        if (action.targetType !== undefined && !targets.includes(String(action.targetType))) return false;
+        if (action.isDefault === true) defaults++;
+        if (action.isDefault !== undefined && typeof action.isDefault !== "boolean") return false;
+        if (action.execution !== undefined) {
+            if (!action.execution || typeof action.execution !== "object") return false;
+            const execution = action.execution as Record<string, unknown>;
+            if (!mechanics.includes(String(execution.mechanic))) return false;
+            if (execution.motion !== undefined && !motions.includes(String(execution.motion))) return false;
+            if (execution.bodyPart !== undefined && !bodyParts.includes(String(execution.bodyPart))) return false;
+            for (const key of ["extensionMultiplier", "durationMs", "recoveryMs", "maxTargets"]) {
+                if (execution[key] !== undefined && (typeof execution[key] !== "number" || !Number.isFinite(execution[key] as number))) return false;
+            }
+            if (typeof execution.extensionMultiplier === "number" && (execution.extensionMultiplier < 1 || execution.extensionMultiplier > 3)) return false;
+            if (typeof execution.durationMs === "number" && (execution.durationMs < 100 || execution.durationMs > 5000)) return false;
+            if (typeof execution.recoveryMs === "number" && (execution.recoveryMs < 100 || execution.recoveryMs > 5000)) return false;
+            if (typeof execution.maxTargets === "number" && (!Number.isInteger(execution.maxTargets) || execution.maxTargets < 1 || execution.maxTargets > 12)) return false;
+        }
+    }
+    return defaults <= 1;
+}
+
+export async function PATCH(request: NextRequest) {
+    if (!(await isAdminAuthenticated())) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    try {
+        const body = await request.json() as { powerId?: number; actions?: unknown };
+        if (!Number.isInteger(body.powerId) || (body.powerId ?? 0) < 1) {
+            return NextResponse.json({ error: "A valid powerId is required." }, { status: 400 });
+        }
+        if (!validateActions(body.actions)) {
+            return NextResponse.json({ error: "Actions contain invalid fields or more than one default technique." }, { status: 400 });
+        }
+        const result = await collectionPowers.updateOne(
+            { id: body.powerId },
+            { $set: { actions: body.actions } },
+        );
+        if (!result.matchedCount) return NextResponse.json({ error: "Power not found." }, { status: 404 });
+        return NextResponse.json({ success: true, powerId: body.powerId, actions: body.actions });
+    } catch {
+        return NextResponse.json({ error: "Unable to save power actions." }, { status: 500 });
+    }
+}
