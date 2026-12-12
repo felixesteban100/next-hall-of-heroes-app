@@ -193,6 +193,7 @@ export type PowerStatusEffect = {
 type PowerTargetType = "Self" | "Single Target" | "Area of Effect (AoE)" | "Single Target / AoE" | "Self / AoE"
 
 export type PowerActionExecution = {
+    behaviorId?: import("@/lib/power-behaviors").PowerBehaviorId;
     mechanic: "elasticity" | "energy-projection" | "force-field" | "flight" | "teleport" | "strength" | "restraint" | "healing" | "generic";
     motion?: "strike" | "grab" | "whip" | "leap" | "extend" | "pull" | "sweep" | "guard" | "project";
     bodyPart?: "left-arm" | "right-arm" | "both-arms" | "left-leg" | "right-leg" | "both-legs" | "torso" | "whole-body";
