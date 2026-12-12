@@ -12,7 +12,7 @@ type AbilityDefinition = {
     description: string;
     kind: AbilityKind;
     target: AbilityTarget;
-    range: number;
+    range: number | "battlefield";
     energyCost: number;
     cooldownTurns: number;
     damage: number;
