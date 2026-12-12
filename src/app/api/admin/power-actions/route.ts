@@ -11,7 +11,7 @@ const bodyParts = ["left-arm", "right-arm", "both-arms", "left-leg", "right-leg"
 const activationTypes = ["Instant", "Action", "Passive", "Channeled"];
 const ranges = ["Self", "Touch", "Melee", "Ranged", "Global"];
 const targets = ["Self", "Single Target", "Area of Effect (AoE)", "Single Target / AoE", "Self / AoE"];
-const statusTypes = ["burn", "bleed", "poison", "stun", "root", "slow", "speed_up", "strength_up", "strength_down", "damage_up", "damage_down", "damage_reduction", "shield", "regen", "focus", "blind", "silence", "freeze", "paralyze", "evasion_up", "invisibility", "invulnerable", "exposed", "armor_break", "healing_block", "energy_drain"];
+const statusTypes = ["burn", "bleed", "poison", "lifesteal", "life_drain", "stun", "root", "slow", "speed_up", "strength_up", "strength_down", "damage_up", "damage_down", "damage_reduction", "shield", "regen", "focus", "blind", "silence", "freeze", "paralyze", "evasion_up", "invisibility", "invulnerable", "exposed", "armor_break", "healing_block", "energy_drain"];
 
 function validateActions(value: unknown): value is PowerAction[] {
     if (!Array.isArray(value) || value.length > 40) return false;
