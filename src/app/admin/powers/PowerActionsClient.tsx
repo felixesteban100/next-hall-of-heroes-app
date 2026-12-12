@@ -9,6 +9,24 @@ type DraftAction = PowerAction & { execution?: NonNullable<PowerAction["executio
 const mechanics = ["elasticity", "energy-projection", "force-field", "flight", "teleport", "strength", "restraint", "healing", "generic"] as const;
 const motions = ["strike", "grab", "whip", "leap", "extend", "pull", "sweep", "guard", "project"] as const;
 const actionRoles = ["Offensive", "Defensive", "Control", "Utility"] as const;
+function inferredRole(action: PowerAction): NonNullable<PowerAction["combatRole"]> {
+    if (action.combatRole) return action.combatRole;
+    const motion = action.execution?.motion;
+    if (motion === "guard") return "Defensive";
+    if (motion === "grab" || motion === "pull" || motion === "sweep") return "Control";
+    if (motion === "strike" || motion === "whip" || motion === "project") return "Offensive";
+    const name = action.name.toLowerCase();
+    if (/punch|strike|attack|blast|beam|slam|smash|shot|projectile/.test(name)) return "Offensive";
+    if (/shield|guard|block|barrier|protect|armor/.test(name)) return "Defensive";
+    if (/bind|restrain|trap|stun|snare|grapple/.test(name)) return "Control";
+    return "Utility";
+}
+function inferredTarget(action: PowerAction): NonNullable<PowerAction["targetType"]> {
+    const role = inferredRole(action);
+    if (action.targetType === "Self" && (role === "Offensive" || role === "Control")) return "Single Target";
+    return action.targetType ?? (role === "Defensive" || role === "Utility" ? "Self" : "Single Target");
+}
+
 const bodyParts = ["left-arm", "right-arm", "both-arms", "left-leg", "right-leg", "both-legs", "torso", "whole-body"] as const;
 
 export function PowerActionsClient({ powers }: { powers: PowerActionRow[] }) {
@@ -34,13 +52,20 @@ export function PowerActionsClient({ powers }: { powers: PowerActionRow[] }) {
         setSaving(true);
         setMessage("");
         try {
+            const normalizedActions = actions.map(action => ({
+                ...action,
+                combatRole: inferredRole(action),
+                range: action.range ?? "Global",
+                targetType: inferredTarget(action),
+            }));
             const response = await fetch("/api/admin/power-actions", {
                 method: "PATCH",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ powerId: selected.id, actions }),
+                body: JSON.stringify({ powerId: selected.id, actions: normalizedActions }),
             });
             const result = await response.json() as { error?: string };
             if (!response.ok) throw new Error(result.error || "Unable to save actions.");
+            setDrafts(current => ({ ...current, [selected.id]: normalizedActions }));
             setMessage("Saved to the Powers collection.");
         } catch (error) {
             setMessage(error instanceof Error ? error.message : "Unable to save actions.");
@@ -70,10 +95,10 @@ export function PowerActionsClient({ powers }: { powers: PowerActionRow[] }) {
                         <div className="flex items-center justify-between gap-3"><h3 className="font-semibold">Technique {index + 1}</h3><button onClick={() => updateActions(actions.filter((_, i) => i !== index))} className="text-sm text-destructive">Remove</button></div>
                         <div className="grid gap-3 sm:grid-cols-2">
                             <label className="space-y-1 text-sm"><span>Name</span><input value={action.name} onChange={event => patchAction(index, { name: event.target.value })} className="w-full rounded-md border bg-background px-3 py-2" /></label>
-                            <label className="space-y-1 text-sm"><span>Action role</span><select value={action.combatRole ?? (action.execution?.motion === "guard" ? "Defensive" : action.execution?.motion === "grab" || action.execution?.motion === "pull" || action.execution?.motion === "sweep" ? "Control" : action.execution?.motion === "strike" || action.execution?.motion === "whip" || action.execution?.motion === "project" ? "Offensive" : "Utility")} onChange={event => patchAction(index, { combatRole: event.target.value as NonNullable<PowerAction["combatRole"]> })} className="w-full rounded-md border bg-background px-3 py-2">{actionRoles.map(value => <option key={value}>{value}</option>)}</select></label>
+                            <label className="space-y-1 text-sm"><span>Action role</span><select value={inferredRole(action)} onChange={event => patchAction(index, { combatRole: event.target.value as NonNullable<PowerAction["combatRole"]> })} className="w-full rounded-md border bg-background px-3 py-2">{actionRoles.map(value => <option key={value}>{value}</option>)}</select></label>
                             <label className="space-y-1 text-sm"><span>Activation</span><select value={action.activationType ?? "Action"} onChange={event => patchAction(index, { activationType: event.target.value as PowerAction["activationType"] })} className="w-full rounded-md border bg-background px-3 py-2"><option>Instant</option><option>Action</option><option>Passive</option><option>Channeled</option></select></label>
-                            <label className="space-y-1 text-sm"><span>Range</span><select value={action.range ?? "Ranged"} onChange={event => patchAction(index, { range: event.target.value as PowerAction["range"] })} className="w-full rounded-md border bg-background px-3 py-2"><option>Self</option><option>Touch</option><option>Melee</option><option>Ranged</option><option>Global</option></select></label>
-                            <label className="space-y-1 text-sm"><span>Target type</span><select value={action.targetType ?? "Single Target"} onChange={event => patchAction(index, { targetType: event.target.value as PowerAction["targetType"] })} className="w-full rounded-md border bg-background px-3 py-2"><option>Self</option><option>Single Target</option><option>Area of Effect (AoE)</option><option>Single Target / AoE</option><option>Self / AoE</option></select></label>
+                            <label className="space-y-1 text-sm"><span>Range</span><select value={action.range ?? "Global"} onChange={event => patchAction(index, { range: event.target.value as PowerAction["range"] })} className="w-full rounded-md border bg-background px-3 py-2"><option>Self</option><option>Touch</option><option>Melee</option><option>Ranged</option><option>Global</option></select></label>
+                            <label className="space-y-1 text-sm"><span>Target type</span><select value={inferredTarget(action)} onChange={event => patchAction(index, { targetType: event.target.value as PowerAction["targetType"] })} className="w-full rounded-md border bg-background px-3 py-2"><option>Self</option><option>Single Target</option><option>Area of Effect (AoE)</option><option>Single Target / AoE</option><option>Self / AoE</option></select></label>
                         </div>
                         <label className="block space-y-1 text-sm"><span>Description</span><textarea value={action.description} onChange={event => patchAction(index, { description: event.target.value })} rows={2} className="w-full rounded-md border bg-background px-3 py-2" /></label>
                         <div className="flex flex-wrap items-center gap-4 text-sm"><label className="flex items-center gap-2"><input type="checkbox" checked={action.isDefault === true} onChange={event => updateActions(actions.map((item, i) => ({ ...item, isDefault: i === index ? event.target.checked : event.target.checked ? false : item.isDefault })))} />Default technique</label></div>
