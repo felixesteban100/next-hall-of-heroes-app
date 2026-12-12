@@ -40,6 +40,8 @@ export type RigCharacter = {
     modelConfig: RigConfig | null;
     appearanceConfig: Record<string, unknown> | null;
     equipment?: EquipmentAttachment[];
+    powers?: Array<{ id: number; name: string }>;
+    equipmentPowerActions?: EquipmentPowerAction[];
     appearanceProfile: {
         build: string; bodyFat: string; muscleMass: string; bodyFrame: string; stature: string;
         shoulderShape: string; waistShape: string; hipShape: string; torsoShape: string;
@@ -82,6 +84,7 @@ function normalizeEquipmentAttachments(value: unknown): EquipmentAttachment[] {
     return normalized.slice(0, 12);
 }
 type LibraryItem = { id: string; name: string; category: string; modelUrl?: string; geometry: Record<string, unknown>; materials: Record<string, unknown>; abilities?: Array<{ id: string; name: string; description: string; kind: "active" | "passive" | "ultimate"; target: "self" | "single-enemy" | "multiple-enemies" | "ally" | "area"; range: number; energyCost: number; cooldownTurns: number; damage: number; statusEffect?: string }>; behavior?: Record<string, unknown> };
+type EquipmentPowerAction = { powerId: number; equipmentObjectId: string | null; action: "none" | "throw" | "throw-return" | "ricochet" | "block" | "melee" | "energy-projection" | "return" | "passive" };
 type Props = { characters: RigCharacter[]; query: string };
 const HEROES_3D_COMBAT_URL = (
     process.env.NEXT_PUBLIC_HEROES_3D_COMBAT_URL ||
@@ -247,6 +250,7 @@ export function CharacterRigsClient({ characters, query }: Props) {
     const [exporting, setExporting] = useState(false);
     const [libraryObjects, setLibraryObjects] = useState<LibraryItem[]>([]);
     const [equipmentDrafts, setEquipmentDrafts] = useState<Record<number, EquipmentAttachment[]>>(() => Object.fromEntries(characters.map((character) => [character.id, normalizeEquipmentAttachments(character.equipment)])));
+    const [powerActionDrafts, setPowerActionDrafts] = useState<Record<number, EquipmentPowerAction[]>>(() => Object.fromEntries(characters.map((character) => [character.id, character.equipmentPowerActions ?? []])));
     // Keep the latest transform draft synchronously available to Save All. A final
     // gizmo drag message and an immediate click can otherwise race React state commits.
     const equipmentDraftsRef = useRef(equipmentDrafts);
@@ -390,6 +394,32 @@ export function CharacterRigsClient({ characters, query }: Props) {
         equipmentDraftsRef.current = next;
         setEquipmentDrafts(next);
         setSaved((current) => ({ ...current, [characterId]: "" }));
+    }
+
+    function updatePowerAction(characterId: number, powerId: number, patch: Partial<EquipmentPowerAction>) {
+        setPowerActionDrafts((current) => {
+            const actions = current[characterId] ?? [];
+            const existing = actions.find((item) => item.powerId === powerId);
+            const next = existing ? actions.map((item) => item.powerId === powerId ? { ...item, ...patch } : item)
+                : [...actions, { powerId, equipmentObjectId: null, action: "none" as const, ...patch }];
+            return { ...current, [characterId]: next };
+        });
+        setSaved((current) => ({ ...current, [characterId]: "" }));
+    }
+
+    async function savePowerActions(character: RigCharacter) {
+        setSaving(character.id);
+        setErrors((current) => ({ ...current, [character.id]: "" }));
+        try {
+            const response = await fetch("/api/admin/character-rigs", { method: "PATCH", headers: { "Content-Type": "application/json" }, credentials: "same-origin",
+                body: JSON.stringify({ characterId: character.id, equipmentPowerActionsConfigAction: "save", equipmentPowerActions: powerActionDrafts[character.id] ?? [] }) });
+            const result = await response.json() as { error?: string };
+            if (!response.ok) throw new Error(result.error || "Unable to save equipment power actions.");
+            setSaved((current) => ({ ...current, [character.id]: "Power actions saved" }));
+            window.location.reload();
+        } catch (error) {
+            setErrors((current) => ({ ...current, [character.id]: error instanceof Error ? error.message : "Unable to save equipment power actions." }));
+        } finally { setSaving(null); }
     }
 
     async function exportCharacterList() {
@@ -953,6 +983,19 @@ export function CharacterRigsClient({ characters, query }: Props) {
 
 </div>
 </details>
+<details className="mt-4 overflow-hidden rounded-xl border bg-background/60">
+<summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 font-semibold hover:bg-muted/40 [&::-webkit-details-marker]:hidden"><span>Equipment actions per power<span className="mt-0.5 block text-xs font-normal text-muted-foreground">Choose the exact equipped object and action each power activates.</span></span><ChevronDown className="size-4 shrink-0 text-muted-foreground" /></summary>
+<div className="space-y-4 border-t p-3 sm:p-4">
+{character.powers?.length ? character.powers.map((power) => {
+ const configured = (powerActionDrafts[character.id] ?? []).find((item) => item.powerId === power.id) ?? { powerId: power.id, equipmentObjectId: null, action: "none" as const };
+ return <div key={power.id} className="grid gap-3 rounded-lg border p-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)]">
+ <div className="min-w-0"><p className="text-sm font-semibold">{power.name}</p><p className="text-xs text-muted-foreground">Power ID: {power.id}</p></div>
+ <label className="space-y-1 text-xs"><span className="font-medium">Equipment object</span><select value={configured.equipmentObjectId ?? ""} onChange={(event) => updatePowerAction(character.id, power.id, { equipmentObjectId: event.target.value || null, action: event.target.value ? (configured.action === "none" ? "melee" : configured.action) : "none" })} className="h-9 w-full rounded-md border border-input bg-background px-2 text-sm"><option value="">Character power only</option>{(equipmentDrafts[character.id] ?? character.equipment ?? []).map((item) => <option key={item.objectId} value={item.objectId}>{libraryObjects.find((object) => object.id === item.objectId)?.name ?? item.objectId}</option>)}</select></label>
+ <label className="space-y-1 text-xs"><span className="font-medium">Equipment action</span><select value={configured.action} onChange={(event) => updatePowerAction(character.id, power.id, { action: event.target.value as EquipmentPowerAction["action"] })} className="h-9 w-full rounded-md border border-input bg-background px-2 text-sm"><option value="none">No equipment action</option><option value="throw">Throw</option><option value="throw-return">Throw + Return</option><option value="ricochet">Ricochet</option><option value="block">Block / Guard</option><option value="melee">Melee strike</option><option value="energy-projection">Energy projection</option><option value="return">Recall / Return</option><option value="passive">Passive effect</option></select></label>
+ </div>;
+}) : <p className="text-sm text-muted-foreground">No linked powers were found for this character.</p>}
+<div className="flex flex-wrap items-center gap-2"><Button size="sm" onClick={() => savePowerActions(character)} disabled={saving !== null || !character.powers?.length}>Save power actions</Button><span className="text-xs text-muted-foreground">Mappings use stable Object Library IDs.</span></div>
+</div></details>
 <details className="mt-4 overflow-hidden rounded-xl border bg-background/60">
 <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 font-semibold hover:bg-muted/40 [&::-webkit-details-marker]:hidden"><span>Appearance profile<span className="mt-0.5 block text-xs font-normal text-muted-foreground">Reference anatomy, review notes and approval status.</span></span><ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform [&_details[open]_&]:rotate-180" /></summary>
 <div className="border-t p-3 sm:p-4">
