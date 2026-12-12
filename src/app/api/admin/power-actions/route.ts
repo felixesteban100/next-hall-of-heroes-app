@@ -27,6 +27,16 @@ function validateActions(value: unknown): value is PowerAction[] {
         if (!targets.includes(String(action.targetType))) return false;
         if (action.isDefault === true) defaults++;
         if (action.isDefault !== undefined && typeof action.isDefault !== "boolean") return false;
+        if (action.statusEffects !== undefined) {
+            if (!Array.isArray(action.statusEffects) || action.statusEffects.length > 12) return false;
+            for (const effect of action.statusEffects) {
+                if (!effect || typeof effect !== "object") return false;
+                const status = effect as Record<string, unknown>;
+                if (typeof status.type !== "string" || status.type.length > 64) return false;
+                if (typeof status.duration !== "number" || !Number.isInteger(status.duration) || status.duration < 1 || status.duration > 20) return false;
+                if (typeof status.value !== "number" || !Number.isFinite(status.value) || status.value < 0 || status.value > 1000) return false;
+            }
+        }
         if (action.execution !== undefined) {
             if (!action.execution || typeof action.execution !== "object") return false;
             const execution = action.execution as Record<string, unknown>;
