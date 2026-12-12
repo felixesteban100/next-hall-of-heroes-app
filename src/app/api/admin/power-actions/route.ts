@@ -3,6 +3,7 @@ import { collectionPowers } from "@/db/mongodb";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
 import type { PowerAction } from "@/types";
 
+const roles = ["Offensive", "Defensive", "Control", "Utility"];
 const mechanics = ["elasticity", "energy-projection", "force-field", "flight", "teleport", "strength", "restraint", "healing", "generic"];
 const motions = ["strike", "grab", "whip", "leap", "extend", "pull", "sweep", "guard", "project"];
 const bodyParts = ["left-arm", "right-arm", "both-arms", "left-leg", "right-leg", "both-legs", "torso", "whole-body"];
@@ -18,6 +19,7 @@ function validateActions(value: unknown): value is PowerAction[] {
         const action = item as Record<string, unknown>;
         if (typeof action.name !== "string" || !action.name.trim() || action.name.length > 80) return false;
         if (typeof action.description !== "string" || action.description.length > 1200) return false;
+        if (action.combatRole !== undefined && !roles.includes(String(action.combatRole))) return false;
         if (action.id !== undefined && (typeof action.id !== "string" || action.id.length > 100)) return false;
         if (action.activationType !== undefined && !activationTypes.includes(String(action.activationType))) return false;
         if (action.range !== undefined && !ranges.includes(String(action.range))) return false;
