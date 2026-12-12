@@ -89,7 +89,7 @@ function validateAbilities(value: unknown): string | null {
         if (typeof item.description !== "string" || item.description.length > 300) return fail("description", "must be 300 characters or fewer");
         if (!["active", "passive", "ultimate"].includes(String(item.kind))) return fail("type", "must be Active, Passive, or Ultimate");
         if (!["self", "single-enemy", "multiple-enemies", "ally", "area"].includes(String(item.target))) return fail("target", "is invalid");
-        if (typeof item.range !== "number" || !Number.isFinite(item.range) || item.range < 0 || item.range > 20) return fail("range", "must be between 0 and 20");
+        if (item.range !== "battlefield" && (typeof item.range !== "number" || !Number.isFinite(item.range) || item.range < 0)) return fail("range", "must be a non-negative hex distance or Entire Battlefield");
         if (typeof item.energyCost !== "number" || !Number.isFinite(item.energyCost) || item.energyCost < 0 || item.energyCost > 100) return fail("energy cost", "must be between 0 and 100");
         if (typeof item.cooldownTurns !== "number" || !Number.isInteger(item.cooldownTurns) || item.cooldownTurns < 0 || item.cooldownTurns > 20) return fail("cooldown", "must be a whole number between 0 and 20");
         if (typeof item.damage !== "number" || !Number.isFinite(item.damage) || item.damage < 0 || item.damage > 10000) return fail("damage", "must be between 0 and 10000");
