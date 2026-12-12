@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { collectionPowers } from "@/db/mongodb";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
 import type { PowerAction } from "@/types";
+import { POWER_BEHAVIOR_LIBRARY } from "@/lib/power-behaviors";
 
 const roles = ["Offensive", "Defensive", "Control", "Utility"];
 const mechanics = ["elasticity", "energy-projection", "force-field", "flight", "teleport", "strength", "restraint", "healing", "generic"];
@@ -30,6 +31,7 @@ function validateActions(value: unknown): value is PowerAction[] {
             if (!action.execution || typeof action.execution !== "object") return false;
             const execution = action.execution as Record<string, unknown>;
             if (!mechanics.includes(String(execution.mechanic))) return false;
+            if (execution.behaviorId !== undefined && !POWER_BEHAVIOR_LIBRARY.some(behavior => behavior.id === execution.behaviorId)) return false;
             if (execution.motion !== undefined && !motions.includes(String(execution.motion))) return false;
             if (execution.bodyPart !== undefined && !bodyParts.includes(String(execution.bodyPart))) return false;
             for (const key of ["extensionMultiplier", "durationMs", "recoveryMs", "maxTargets"]) {
