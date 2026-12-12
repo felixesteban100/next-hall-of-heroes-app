@@ -74,41 +74,45 @@ function validHex(value: unknown): value is string {
     return typeof value === "string" && /^#[0-9a-fA-F]{6}$/.test(value);
 }
 
-function validAbilities(value: unknown): value is AbilityDefinition[] {
-    if (!Array.isArray(value) || value.length > 24) return false;
+function validateAbilities(value: unknown): string | null {
+    if (!Array.isArray(value)) return "Abilities must be a list.";
+    if (value.length > 24) return "You can configure up to 24 abilities per object.";
     const ids = new Set<string>();
-    return value.every((ability) => {
-        if (!ability || typeof ability !== "object") return false;
-        const item = ability as Record<string, unknown>;
-        if (typeof item.id !== "string" || !item.id.trim() || ids.has(item.id)
-            || typeof item.name !== "string" || !item.name.trim() || item.name.length > 60
-            || typeof item.description !== "string" || item.description.length > 300
-            || !["active", "passive", "ultimate"].includes(String(item.kind))
-            || !["self", "single-enemy", "multiple-enemies", "ally", "area"].includes(String(item.target))
-            || typeof item.range !== "number" || !Number.isFinite(item.range) || item.range < 0 || item.range > 20
-            || typeof item.energyCost !== "number" || !Number.isFinite(item.energyCost) || item.energyCost < 0 || item.energyCost > 100
-            || typeof item.cooldownTurns !== "number" || !Number.isInteger(item.cooldownTurns) || item.cooldownTurns < 0 || item.cooldownTurns > 20
-            || typeof item.damage !== "number" || !Number.isFinite(item.damage) || item.damage < 0 || item.damage > 10000
-            || (item.statusEffect !== undefined && (typeof item.statusEffect !== "string" || item.statusEffect.length > 60))) return false;
+    for (const [index, ability] of value.entries()) {
+        const item = ability && typeof ability === "object" ? ability as Record<string, unknown> : null;
+        const label = typeof item?.name === "string" && item.name.trim() ? item.name.trim() : `Ability ${index + 1}`;
+        const fail = (field: string, rule: string) => `${label}: ${field} ${rule}.`;
+        if (!item) return fail("definition", "is missing or invalid");
+        if (typeof item.id !== "string" || !item.id.trim()) return fail("ID", "is required");
+        if (ids.has(item.id)) return fail("ID", "must be unique");
+        if (typeof item.name !== "string" || !item.name.trim() || item.name.length > 60) return fail("name", "is required and must be 60 characters or fewer");
+        if (typeof item.description !== "string" || item.description.length > 300) return fail("description", "must be 300 characters or fewer");
+        if (!["active", "passive", "ultimate"].includes(String(item.kind))) return fail("type", "must be Active, Passive, or Ultimate");
+        if (!["self", "single-enemy", "multiple-enemies", "ally", "area"].includes(String(item.target))) return fail("target", "is invalid");
+        if (typeof item.range !== "number" || !Number.isFinite(item.range) || item.range < 0 || item.range > 20) return fail("range", "must be between 0 and 20");
+        if (typeof item.energyCost !== "number" || !Number.isFinite(item.energyCost) || item.energyCost < 0 || item.energyCost > 100) return fail("energy cost", "must be between 0 and 100");
+        if (typeof item.cooldownTurns !== "number" || !Number.isInteger(item.cooldownTurns) || item.cooldownTurns < 0 || item.cooldownTurns > 20) return fail("cooldown", "must be a whole number between 0 and 20");
+        if (typeof item.damage !== "number" || !Number.isFinite(item.damage) || item.damage < 0 || item.damage > 10000) return fail("damage", "must be between 0 and 10000");
+        if (item.statusEffect !== undefined && (typeof item.statusEffect !== "string" || item.statusEffect.length > 60)) return fail("status effect", "must be 60 characters or fewer");
         if (item.visualEffect !== undefined) {
-            if (!item.visualEffect || typeof item.visualEffect !== "object") return false;
+            if (!item.visualEffect || typeof item.visualEffect !== "object") return fail("visual effect", "is invalid");
             const effect = item.visualEffect as Record<string, unknown>;
-            if (!["beam", "projectile", "force-field", "construct", "chains", "aura", "shockwave", "impact"].includes(String(effect.type))
-                || !validHex(effect.color) || !validHex(effect.secondaryColor)
-                || typeof effect.intensity !== "number" || effect.intensity < 0.1 || effect.intensity > 3
-                || typeof effect.duration !== "number" || effect.duration < 0.1 || effect.duration > 20
-                || (effect.shape !== undefined && (typeof effect.shape !== "string" || effect.shape.length > 40))) return false;
+            if (!["beam", "projectile", "force-field", "construct", "chains", "aura", "shockwave", "impact"].includes(String(effect.type))) return fail("visual effect type", "is invalid");
+            if (!validHex(effect.color) || !validHex(effect.secondaryColor)) return fail("visual effect colors", "must be valid six-digit hex colors");
+            if (typeof effect.intensity !== "number" || !Number.isFinite(effect.intensity) || effect.intensity < 0.1 || effect.intensity > 3) return fail("visual effect intensity", "must be between 0.1 and 3");
+            if (typeof effect.duration !== "number" || !Number.isFinite(effect.duration) || effect.duration < 0.1 || effect.duration > 20) return fail("visual effect duration", "must be between 0.1 and 20 seconds");
+            if (effect.shape !== undefined && (typeof effect.shape !== "string" || effect.shape.length > 40)) return fail("construct / shape", "must be 40 characters or fewer");
         }
         if (item.animation !== undefined) {
-            if (!item.animation || typeof item.animation !== "object") return false;
+            if (!item.animation || typeof item.animation !== "object") return fail("character animation", "is invalid");
             const animation = item.animation as Record<string, unknown>;
-            if (!["hand-cast", "raise-arm", "channel", "slam"].includes(String(animation.cast))
-                || !["none", "projectile", "beam", "orbit", "follow-owner", "flight"].includes(String(animation.movement))
-                || !["none", "burst", "pulse", "bind", "shield-flash"].includes(String(animation.impact))) return false;
+            if (!["hand-cast", "raise-arm", "channel", "slam"].includes(String(animation.cast))) return fail("character pose", "is invalid");
+            if (!["none", "projectile", "beam", "orbit", "follow-owner", "flight"].includes(String(animation.movement))) return fail("choreography", "is invalid");
+            if (!["none", "burst", "pulse", "bind", "shield-flash"].includes(String(animation.impact))) return fail("reaction pose", "is invalid");
         }
         ids.add(item.id);
-        return true;
-    });
+    }
+    return null;
 }
 
 function validBehavior(value: unknown): value is ObjectBehavior {
@@ -163,8 +167,9 @@ export async function POST(request: NextRequest) {
         if (!validGeometryAndMaterials(geometry, materials)) {
             return NextResponse.json({ error: "Invalid geometry or material values. Check the geometry type, numeric dimensions, color values, metalness, and roughness." }, { status: 400 });
         }
-        if (!validAbilities(abilities)) {
-            return NextResponse.json({ error: "One or more ability definitions are invalid." }, { status: 400 });
+        const abilityError = validateAbilities(abilities);
+        if (abilityError) {
+            return NextResponse.json({ error: abilityError }, { status: 400 });
         }
         if (!validBehavior(behavior)) {
             return NextResponse.json({ error: "The equipment behavior settings are invalid." }, { status: 400 });
@@ -212,8 +217,9 @@ export async function PATCH(request: NextRequest) {
         if (!validGeometryAndMaterials(geometry, materials)) {
             return NextResponse.json({ error: "Invalid geometry or material values. Check the geometry type, numeric dimensions, color values, metalness, and roughness." }, { status: 400 });
         }
-        if (!validAbilities(abilities)) {
-            return NextResponse.json({ error: "One or more ability definitions are invalid." }, { status: 400 });
+        const abilityError = validateAbilities(abilities);
+        if (abilityError) {
+            return NextResponse.json({ error: abilityError }, { status: 400 });
         }
         if (!validBehavior(behavior)) {
             return NextResponse.json({ error: "The equipment behavior settings are invalid." }, { status: 400 });
