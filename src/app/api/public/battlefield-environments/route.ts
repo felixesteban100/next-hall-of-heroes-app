@@ -1,4 +1,4 @@
-import {connection,NextResponse} from "next/server";
+import {NextResponse} from "next/server";
 import {db} from "@/db/mongodb";
 
 const normalizedPublished=(field:string)=>({$expr:{$eq:[{$toLower:{$trim:{input:{$ifNull:[`$${field}`,""]}}}},"published"]}});
@@ -10,19 +10,21 @@ const publishedFilter={$or:[
   {isPublished:true},
 ]};
 
+// This is public, read-only reference data. Let the Vercel edge cache it so
+// repeat visits do not invoke the database-backed function every few seconds.
+const cacheHeaders = {
+  "Cache-Control": "public, max-age=60, s-maxage=300, stale-while-revalidate=600",
+  "Access-Control-Allow-Origin": "*",
+};
+
 export async function GET(){
-  await connection();
   try{
-    const collection=db.collection("battlefieldEnvironments");
-    const [environments,totalRecords,publishedRecords,statusDiagnostics]=await Promise.all([
-      collection.find(publishedFilter,{projection:{_id:0,id:1,name:1,slug:1,description:1,category:1,sky:1,weather:1,lighting:1,assets:1,updatedAt:1}}).sort({updatedAt:-1}).limit(100).toArray(),
-      collection.countDocuments({}),
-      collection.countDocuments(publishedFilter),
-      collection.find({}, {projection:{_id:0,id:1,name:1,status:1,publicationStatus:1,visibility:1,published:1,isPublished:1}}).limit(20).toArray(),
-    ]);
-    return NextResponse.json({environments,totalRecords,publishedRecords,statusDiagnostics},{headers:{"Cache-Control":"no-store, max-age=0","Access-Control-Allow-Origin":"*"}});
+    const environments=await db.collection("battlefieldEnvironments")
+      .find(publishedFilter,{projection:{_id:0,id:1,name:1,slug:1,description:1,category:1,sky:1,weather:1,lighting:1,assets:1,updatedAt:1}})
+      .sort({updatedAt:-1}).limit(100).toArray();
+    return NextResponse.json({environments},{headers:cacheHeaders});
   }catch{
-    return NextResponse.json({error:"Unable to load environments"},{status:500,headers:{"Access-Control-Allow-Origin":"*"}});
+    return NextResponse.json({error:"Unable to load environments"},{status:500,headers:{"Cache-Control":"no-store","Access-Control-Allow-Origin":"*"}});
   }
 }
 export async function OPTIONS(){
