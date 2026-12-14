@@ -151,7 +151,7 @@ function PreviewPartInspector({ part, parts, selectedId, onSelect, onAdd, onRemo
                                 fire: { attachment: "chest", effect: { kind: "fire", intensity: 1, emissionRate: 180 }, material: { ...material, color: "#ffb12e", secondaryColor: "#ff3b08" } },
                                 electricity: { attachment: "chest", effect: { kind: "electricity", intensity: 1, emissionRate: 150 }, material: { ...material, color: "#8edcff", secondaryColor: "#287bff" } },
                                 chaos_magic: { attachment: "chest", effect: { kind: "chaos_magic", intensity: 1, emissionRate: 190 }, material: { ...material, color: "#ff4b9a", secondaryColor: "#8d35ff" } },
-                                invisibility: { attachment: "chest", effect: { kind: "invisibility", intensity: 1, emissionRate: 0, minOpacity: 0.2, pulseSpeed: 1 } },
+                                invisibility: { attachment: "chest", effect: { kind: "invisibility", intensity: 1, emissionRate: 0, minOpacity: 0.2, pulseSpeed: 1.15 } },
                             };
                             onUpdate({ assetId, geometry: isEffect ? "vfx" : "primitive", ...(defaults[assetId] ?? {}) });
                         }}>
