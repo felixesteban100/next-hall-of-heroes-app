@@ -56,6 +56,18 @@ type EquipmentAttachment = { objectId: string; attachmentPoint: string; position
 
 const VALID_EQUIPMENT_ATTACHMENT_POINTS = new Set(["left-hand", "right-hand", "left-forearm", "right-forearm", "back", "chest", "head", "custom"]);
 
+function readPreviewCustomParts(value: string): Array<{ id: string; label: string }> {
+    try {
+        const config = JSON.parse(value || "{}") as { customParts?: unknown };
+        if (!Array.isArray(config.customParts)) return [];
+        return config.customParts.flatMap((part: any, index: number) => {
+            if (!part || typeof part !== "object" || typeof part.id !== "string" || !part.id) return [];
+            const description = [part.assetId, part.geometry, part.attachment].filter((item) => typeof item === "string" && item.length > 0).join(" · ");
+            return [{ id: part.id, label: description || `Part ${index + 1}` }];
+        });
+    } catch { return []; }
+}
+
 function normalizeEquipmentAttachments(value: unknown): EquipmentAttachment[] {
     if (!Array.isArray(value)) return [];
     const seen = new Set<string>();
@@ -237,6 +249,7 @@ export function CharacterRigsClient({ characters, query }: Props) {
     const [previewFrameReady, setPreviewFrameReady] = useState(false);
     const [previewTransformMode, setPreviewTransformMode] = useState<"position" | "rotation" | "scale">("rotation");
     const [previewEquipmentIndex, setPreviewEquipmentIndex] = useState(0);
+    const [previewCustomPartId, setPreviewCustomPartId] = useState("");
     const [drafts, setDrafts] = useState<Record<number, Draft>>(() => Object.fromEntries(
         characters.map((character) => [character.id, {
             bodyType: character.modelConfig?.bodyType ?? inferredBodyType(character.gender),
@@ -311,6 +324,29 @@ export function CharacterRigsClient({ characters, query }: Props) {
                 return;
             }
 
+            if (event.data?.type === "HEROES_APPEARANCE_PART_NOT_EDITABLE") {
+                const partId = event.data.payload?.id;
+                setErrors((current) => ({ ...current, ...(previewCharacterId === null ? {} : { [previewCharacterId]: `Part ${partId} is not currently supported by the 3D placement editor (GLB custom-part loading is not enabled yet).` }) }));
+                return;
+            }
+            if (event.data?.type === "HEROES_APPEARANCE_PART_TRANSFORM_CHANGE") {
+                const characterId = previewCharacterId;
+                const payload = event.data.payload;
+                const validVector = (value: unknown): value is [number, number, number] => Array.isArray(value) && value.length === 3 && value.every((part) => typeof part === "number" && Number.isFinite(part));
+                if (characterId === null || !payload || typeof payload.id !== "string" || !validVector(payload.position) || !validVector(payload.rotation) || !validVector(payload.scale)) return;
+                setAppearanceJson((current) => {
+                    try {
+                        const config = JSON.parse(current[characterId] ?? "{}") as Record<string, any>;
+                        if (!Array.isArray(config.customParts)) return current;
+                        const index = config.customParts.findIndex((part: any) => part?.id === payload.id);
+                        if (index < 0) return current;
+                        config.customParts[index] = { ...config.customParts[index], position: payload.position, rotation: payload.rotation, scale: payload.scale };
+                        return { ...current, [characterId]: JSON.stringify(config, null, 2) };
+                    } catch { return current; }
+                });
+                setSaved((current) => ({ ...current, [characterId]: "" }));
+                return;
+            }
             if (event.data?.type !== "HEROES_EQUIPMENT_TRANSFORM_CHANGE") return;
             const characterId = previewCharacterId;
             const payload = event.data.payload;
@@ -334,6 +370,18 @@ export function CharacterRigsClient({ characters, query }: Props) {
         const frame = document.getElementById("character-appearance-preview-frame") as HTMLIFrameElement | null;
         frame?.contentWindow?.postMessage({ type: "HEROES_APPEARANCE_PREVIEW_SELECT_EQUIPMENT", index: previewEquipmentIndex }, HEROES_3D_COMBAT_ORIGIN);
     }, [previewCharacterId, previewFrameReady, previewEquipmentIndex]);
+
+    useEffect(() => {
+        if (previewCharacterId === null) return;
+        const firstPart = readPreviewCustomParts(appearanceJson[previewCharacterId] ?? "")[0];
+        setPreviewCustomPartId(firstPart?.id ?? "");
+    }, [previewCharacterId]);
+
+    useEffect(() => {
+        if (!HEROES_3D_COMBAT_ORIGIN || !previewCharacter || !previewFrameReady) return;
+        const frame = document.getElementById("character-appearance-preview-frame") as HTMLIFrameElement | null;
+        frame?.contentWindow?.postMessage({ type: "HEROES_APPEARANCE_PREVIEW_SELECT_PART", id: previewCustomPartId }, HEROES_3D_COMBAT_ORIGIN);
+    }, [previewCharacterId, previewFrameReady, previewCustomPartId]);
 
     useEffect(() => {
         if (!HEROES_3D_COMBAT_ORIGIN || !previewCharacter || !previewFrameReady) return;
@@ -1236,6 +1284,11 @@ export function CharacterRigsClient({ characters, query }: Props) {
                         <div className="flex items-center justify-between gap-4 border-b px-4 py-3">
                             <div className="min-w-0"><p className="font-semibold">Live 3D preview</p><p className="text-xs text-muted-foreground">{previewCharacter.name} · Unsaved editor changes</p></div>
                             <div className="flex items-center gap-2">
+                                <span className="mr-1 hidden text-xs text-muted-foreground sm:inline">3D part:</span>
+                                <select aria-label="Select 3D part to edit" value={previewCustomPartId} onChange={(event) => { const id = event.target.value; setPreviewCustomPartId(id); document.getElementById("character-appearance-preview-frame") && (document.getElementById("character-appearance-preview-frame") as HTMLIFrameElement).contentWindow?.postMessage({ type: "HEROES_APPEARANCE_PREVIEW_SELECT_PART", id }, HEROES_3D_COMBAT_ORIGIN); }} disabled={readPreviewCustomParts(appearanceJson[previewCharacter.id] ?? "").length === 0} className="h-9 max-w-44 rounded-md border border-input bg-background px-2 text-xs">
+                                    <option value="">Select part…</option>
+                                    {readPreviewCustomParts(appearanceJson[previewCharacter.id] ?? "").map((part) => <option key={part.id} value={part.id}>{part.label}</option>)}
+                                </select>
                                 <span className="mr-1 hidden text-xs text-muted-foreground sm:inline">Equipment:</span>
                                                 <select aria-label="Select equipment to edit" value={previewEquipmentIndex} onChange={(event) => { const index = Number(event.target.value); setPreviewEquipmentIndex(index); document.getElementById("character-appearance-preview-frame") && (document.getElementById("character-appearance-preview-frame") as HTMLIFrameElement).contentWindow?.postMessage({ type: "HEROES_APPEARANCE_PREVIEW_SELECT_EQUIPMENT", index }, HEROES_3D_COMBAT_ORIGIN); }} className="h-9 max-w-40 rounded-md border border-input bg-background px-2 text-xs">
                                     {(equipmentDrafts[previewCharacter.id] ?? previewCharacter.equipment ?? []).map((item, index) => <option key={item.objectId} value={index}>{libraryObjects.find((object) => object.id === item.objectId)?.name ?? item.objectId}</option>)}
