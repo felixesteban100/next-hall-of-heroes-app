@@ -109,6 +109,7 @@ type PreviewPartInspectorProps = {
 };
 
 function PreviewPartInspector({ part, parts, selectedId, onSelect, onAdd, onRemove, onUpdate }: PreviewPartInspectorProps) {
+    const [collapsed, setCollapsed] = useState(false);
     const material = part?.material ?? {};
     const effect = part?.effect ?? {};
     const vector = (key: "position" | "rotation" | "scale", fallback: [number, number, number]) =>
@@ -129,12 +130,13 @@ function PreviewPartInspector({ part, parts, selectedId, onSelect, onAdd, onRemo
     );
     const field = "h-8 w-full rounded-md border border-input bg-background px-2 text-xs";
     return (
-        <aside className="absolute right-3 top-3 bottom-3 z-10 flex w-[min(360px,95%)] flex-col overflow-hidden rounded-xl border border-white/15 bg-slate-950/95 text-white shadow-2xl backdrop-blur">
+        <aside className={collapsed ? "absolute right-3 top-3 z-10 flex w-[min(360px,95%)] flex-col overflow-hidden rounded-xl border border-white/15 bg-slate-950/95 text-white shadow-2xl backdrop-blur" : "absolute right-3 top-3 bottom-3 z-10 flex w-[min(360px,95%)] flex-col overflow-hidden rounded-xl border border-white/15 bg-slate-950/95 text-white shadow-2xl backdrop-blur"}>
             <div className="flex items-center justify-between gap-2 border-b border-white/10 px-3 py-2">
                 <div><p className="text-xs font-semibold">3D part inspector</p><p className="text-[10px] text-slate-400">Changes update the live model</p></div>
+                <button type="button" onClick={() => setCollapsed((value) => !value)} className="rounded-md border border-white/20 px-2 py-1 text-[11px] hover:bg-white/10">{collapsed ? "Expand" : "Hide"}</button>
                 <button type="button" onClick={onAdd} className="rounded-md border border-white/20 px-2 py-1 text-[11px] hover:bg-white/10">+ Add part</button>
             </div>
-            <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-3">
+            {!collapsed && <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-3">
                 <label className="block space-y-1 text-[11px]"><span className="text-slate-300">Selected part</span>
                     <select className={field} value={selectedId} onChange={(event) => onSelect(event.target.value)}>
                         <option value="">Choose a part…</option>{parts.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
@@ -204,7 +206,7 @@ function PreviewPartInspector({ part, parts, selectedId, onSelect, onAdd, onRemo
                     </section>}
                     {part.geometry === "glb_asset" && <p className="rounded bg-amber-950/50 p-2 text-[10px] text-amber-200">GLB custom-part rendering is not yet supported by the appearance renderer.</p>}
                 </>}
-            </div>
+            </div>}
         </aside>
     );
 }
