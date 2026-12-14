@@ -184,7 +184,7 @@ function PreviewPartInspector({ part, parts, selectedId, onSelect, onAdd, onRemo
                                         {anchor.nodeName && !availableRigNodes.includes(String(anchor.nodeName)) && <option value={String(anchor.nodeName)}>{String(anchor.nodeName)} · not found</option>}
                                         {availableRigNodes.map((nodeName) => <option key={nodeName} value={nodeName}>{nodeName}</option>)}
                                     </select>
-                                    {anchor.nodeName && !availableRigNodes.includes(String(anchor.nodeName)) && <p className="text-[10px] text-amber-300">This node is not present in the currently loaded rig. Choose another node or use automatic fallback.</p>}
+                                    {availableRigNodes.length > 0 && anchor.nodeName && !availableRigNodes.includes(String(anchor.nodeName)) && <p className="text-[10px] text-amber-300">This node is not present in the currently loaded rig. Choose another node or use automatic fallback.</p>}
                                     {!availableRigNodes.length && <p className="text-[10px] text-slate-400">Waiting for the 3D preview to report its rig nodes.</p>}
                                 </label>
                                 <div className="grid grid-cols-3 gap-2">{(["X", "Y", "Z"] as const).map((axis, index) => <label key={axis} className="space-y-1 text-[10px]"><span>Offset {axis}</span>
