@@ -106,9 +106,10 @@ type PreviewPartInspectorProps = {
     onAdd: () => void;
     onRemove: () => void;
     onUpdate: (patch: Record<string, unknown>) => void;
+    availableRigNodes?: string[];
 };
 
-function PreviewPartInspector({ part, parts, selectedId, onSelect, onAdd, onRemove, onUpdate }: PreviewPartInspectorProps) {
+function PreviewPartInspector({ part, parts, selectedId, onSelect, onAdd, onRemove, onUpdate, availableRigNodes = [] }: PreviewPartInspectorProps) {
     const [collapsed, setCollapsed] = useState(false);
     const material = part?.material ?? {};
     const effect = part?.effect ?? {};
@@ -178,7 +179,13 @@ function PreviewPartInspector({ part, parts, selectedId, onSelect, onAdd, onRemo
                             const offset = Array.isArray(anchor.offset) && anchor.offset.length === 3 ? anchor.offset : [0, 0, 0];
                             return <div key={role} className="space-y-1 rounded bg-white/5 p-2">
                                 <label className="block space-y-1 text-[10px]"><span>{label} · node name</span>
-                                    <input className={field} value={String(anchor.nodeName ?? "")} placeholder={fallback + " (auto fallback)"} onChange={(event) => updateCapeAnchor(role, { nodeName: event.target.value || undefined })} />
+                                    <select className={field} value={String(anchor.nodeName ?? "")} onChange={(event) => updateCapeAnchor(role, { nodeName: event.target.value || undefined })}>
+                                        <option value="">Automatic fallback ({fallback})</option>
+                                        {anchor.nodeName && !availableRigNodes.includes(String(anchor.nodeName)) && <option value={String(anchor.nodeName)}>{String(anchor.nodeName)} · not found</option>}
+                                        {availableRigNodes.map((nodeName) => <option key={nodeName} value={nodeName}>{nodeName}</option>)}
+                                    </select>
+                                    {anchor.nodeName && !availableRigNodes.includes(String(anchor.nodeName)) && <p className="text-[10px] text-amber-300">This node is not present in the currently loaded rig. Choose another node or use automatic fallback.</p>}
+                                    {!availableRigNodes.length && <p className="text-[10px] text-slate-400">Waiting for the 3D preview to report its rig nodes.</p>}
                                 </label>
                                 <div className="grid grid-cols-3 gap-2">{(["X", "Y", "Z"] as const).map((axis, index) => <label key={axis} className="space-y-1 text-[10px]"><span>Offset {axis}</span>
                                     <input className={field} type="number" step="0.01" value={Number(offset[index] ?? 0)} onChange={(event) => { const next = [...offset]; next[index] = Number(event.target.value); updateCapeAnchor(role, { offset: next }); }} />
@@ -413,6 +420,7 @@ export function CharacterRigsClient({ characters, query }: Props) {
     const [previewCharacterId, setPreviewCharacterId] = useState<number | null>(null);
     const [expandedCharacters, setExpandedCharacters] = useState<Record<number, boolean>>({});
     const [previewFrameReady, setPreviewFrameReady] = useState(false);
+    const [availableRigNodes, setAvailableRigNodes] = useState<string[]>([]);
     const [previewTransformMode, setPreviewTransformMode] = useState<"position" | "rotation" | "scale">("rotation");
     const [previewEquipmentIndex, setPreviewEquipmentIndex] = useState(0);
     const [previewCustomPartId, setPreviewCustomPartId] = useState("");
@@ -494,6 +502,13 @@ export function CharacterRigsClient({ characters, query }: Props) {
                 frame.contentWindow.postMessage({ type: "HEROES_APPEARANCE_PREVIEW_TRANSFORM_MODE", mode: previewTransformMode }, HEROES_3D_COMBAT_ORIGIN);
                 return;
             }
+            if (event.data?.type === "HEROES_APPEARANCE_PREVIEW_RIG_NODES") {
+                const names = event.data.payload?.names;
+                if (Array.isArray(names) && names.every((name: unknown) => typeof name === "string")) {
+                    setAvailableRigNodes([...new Set(names)].sort((left, right) => left.localeCompare(right)));
+                }
+                return;
+            }
 
             if (event.data?.type === "HEROES_APPEARANCE_PART_NOT_EDITABLE") {
                 const partId = event.data.payload?.id;
@@ -546,6 +561,10 @@ export function CharacterRigsClient({ characters, query }: Props) {
         if (previewCharacterId === null) return;
         const firstPart = readPreviewCustomParts(appearanceJson[previewCharacterId] ?? "")[0];
         setPreviewCustomPartId(firstPart?.id ?? "");
+    }, [previewCharacterId]);
+
+    useEffect(() => {
+        setAvailableRigNodes([]);
     }, [previewCharacterId]);
 
     useEffect(() => {
@@ -1236,6 +1255,7 @@ export function CharacterRigsClient({ characters, query }: Props) {
                                         setPreviewCustomPartId(remaining[0]?.id ?? "");
                                     }}
                                     onUpdate={(patch) => updateCustomPart(previewCharacter.id, selectedPreviewPartIndex, patch)}
+                                    availableRigNodes={availableRigNodes}
                                 />
                             </div>
                         ) : (
