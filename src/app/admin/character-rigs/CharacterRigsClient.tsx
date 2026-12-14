@@ -122,6 +122,10 @@ function PreviewPartInspector({ part, parts, selectedId, onSelect, onAdd, onRemo
         next[axis] = value;
         onUpdate({ [key]: next });
     };
+    const updateCapeAnchor = (role: "upperBack" | "leftShoulder" | "rightShoulder", patch: Record<string, unknown>) => {
+        const current = part?.capeAttachments ?? {};
+        onUpdate({ capeAttachments: { ...current, [role]: { ...(current[role] ?? {}), ...patch } } });
+    };
     const range = (label: string, value: number, min: number, max: number, step: number, change: (value: number) => void, suffix = "") => (
         <label className="block space-y-1 text-[11px]">
             <span className="flex justify-between gap-2"><span>{label}</span><span className="tabular-nums text-muted-foreground">{Number(value).toFixed(2)}{suffix}</span></span>
@@ -163,6 +167,25 @@ function PreviewPartInspector({ part, parts, selectedId, onSelect, onAdd, onRemo
                             {["head","neck","chest","spine","left_shoulder","right_shoulder","left_upper_arm","right_upper_arm","left_forearm","right_forearm","left_hand","right_hand","waist","left_thigh","right_thigh","left_foot","right_foot"].map((item) => <option key={item} value={item}>{item.replaceAll("_"," ")}</option>)}
                         </select></label>
                     </div>
+                    {part.assetId === "cape" && <section className="space-y-2 rounded-md border border-sky-400/30 p-2">
+                        <div><p className="text-[11px] font-semibold text-sky-200">Cape rig anchors</p><p className="text-[10px] text-slate-400">Enter exact bone / TransformNode names from this character's rig. Blank names use automatic fallback.</p></div>
+                        {([
+                            ["upperBack", "Upper back", "chest"],
+                            ["leftShoulder", "Left shoulder", "shoulder.L"],
+                            ["rightShoulder", "Right shoulder", "shoulder.R"],
+                        ] as const).map(([role, label, fallback]) => {
+                            const anchor = part.capeAttachments?.[role] ?? {};
+                            const offset = Array.isArray(anchor.offset) && anchor.offset.length === 3 ? anchor.offset : [0, 0, 0];
+                            return <div key={role} className="space-y-1 rounded bg-white/5 p-2">
+                                <label className="block space-y-1 text-[10px]"><span>{label} · node name</span>
+                                    <input className={field} value={String(anchor.nodeName ?? "")} placeholder={fallback + " (auto fallback)"} onChange={(event) => updateCapeAnchor(role, { nodeName: event.target.value || undefined })} />
+                                </label>
+                                <div className="grid grid-cols-3 gap-2">{(["X", "Y", "Z"] as const).map((axis, index) => <label key={axis} className="space-y-1 text-[10px]"><span>Offset {axis}</span>
+                                    <input className={field} type="number" step="0.01" value={Number(offset[index] ?? 0)} onChange={(event) => { const next = [...offset]; next[index] = Number(event.target.value); updateCapeAnchor(role, { offset: next }); }} />
+                                </label>)}</div>
+                            </div>;
+                        })}
+                    </section>}
                     <label className="flex items-center gap-2 text-xs"><input type="checkbox" checked={part.visible !== false} onChange={(event) => onUpdate({ visible: event.target.checked })} /> Visible in preview and combat</label>
                     <section className="space-y-2 rounded-md border border-white/10 p-2">
                         <p className="text-[11px] font-semibold text-slate-200">Transform · local attachment space</p>
