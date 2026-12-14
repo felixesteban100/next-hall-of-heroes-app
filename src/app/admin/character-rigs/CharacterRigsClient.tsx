@@ -531,7 +531,7 @@ export function CharacterRigsClient({ characters, query }: Props) {
         };
         window.addEventListener("message", onPreviewMessage);
         return () => window.removeEventListener("message", onPreviewMessage);
-    }, [previewCharacterId, previewTransformMode]);
+    }, [previewCharacterId, previewTransformMode, previewCustomPartId]);
 
     useEffect(() => {
         if (!HEROES_3D_COMBAT_ORIGIN || !previewCharacter || !previewFrameReady) return;
