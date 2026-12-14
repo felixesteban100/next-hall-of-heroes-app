@@ -146,7 +146,14 @@ function PreviewPartInspector({ part, parts, selectedId, onSelect, onAdd, onRemo
                         <label className="space-y-1 text-[11px]"><span>Shape / effect</span><select className={field} value={String(part.assetId ?? "armor_plate")} onChange={(event) => {
                             const assetId = event.target.value;
                             const isEffect = ["fire", "electricity", "chaos_magic", "invisibility"].includes(assetId);
-                            onUpdate({ assetId, geometry: isEffect ? "vfx" : "primitive" });
+                            const defaults: Record<string, Record<string, unknown>> = {
+                                cape: { attachment: "chest", position: [0, 0, -0.18], scale: [1, 1, 1], capeTopWidth: 1, capeBottomWidth: 1.55, capeLength: 1, capeShoulderCoverage: 0.7, capeFoldIntensity: 1, curvature: 0.4 },
+                                fire: { attachment: "chest", effect: { kind: "fire", intensity: 1, emissionRate: 180 }, material: { ...material, color: "#ffb12e", secondaryColor: "#ff3b08" } },
+                                electricity: { attachment: "chest", effect: { kind: "electricity", intensity: 1, emissionRate: 150 }, material: { ...material, color: "#8edcff", secondaryColor: "#287bff" } },
+                                chaos_magic: { attachment: "chest", effect: { kind: "chaos_magic", intensity: 1, emissionRate: 190 }, material: { ...material, color: "#ff4b9a", secondaryColor: "#8d35ff" } },
+                                invisibility: { attachment: "chest", effect: { kind: "invisibility", intensity: 1, emissionRate: 0, minOpacity: 0.2, pulseSpeed: 1 } },
+                            };
+                            onUpdate({ assetId, geometry: isEffect ? "vfx" : "primitive", ...(defaults[assetId] ?? {}) });
                         }}>
                             {["fire","electricity","chaos_magic","invisibility","cape","armor_plate","chest_plate","shoulder_armor","helmet","mask","gauntlet","boot","shield","box","sphere","rounded_detail","capsule","cylinder","cone","torus"].map((item) => <option key={item} value={item}>{item.replaceAll("_"," ")}</option>)}
                         </select></label>
@@ -157,7 +164,7 @@ function PreviewPartInspector({ part, parts, selectedId, onSelect, onAdd, onRemo
                     <label className="flex items-center gap-2 text-xs"><input type="checkbox" checked={part.visible !== false} onChange={(event) => onUpdate({ visible: event.target.checked })} /> Visible in preview and combat</label>
                     <section className="space-y-2 rounded-md border border-white/10 p-2">
                         <p className="text-[11px] font-semibold text-slate-200">Transform · local attachment space</p>
-                        {(["position","rotation","scale"] as const).map((key) => <div key={key} className="space-y-1"><p className="text-[10px] uppercase tracking-wide text-slate-400">{key}</p><div className="grid grid-cols-3 gap-2">{(["X","Y","Z"] as const).map((axis, index) => <label key={axis} className="space-y-1 text-[10px]"><span>{axis}</span><input className={field} type="number" step={key === "rotation" ? "0.05" : "0.01"} value={Number((key === "position" ? position : key === "rotation" ? rotation : scale)[index] ?? (key === "scale" ? 1 : 0))} onChange={(event) => setVector(key,index,Number(event.target.value))} /></label>)}</div></div>)}
+                        {(["position","rotation","scale"] as const).map((key) => <div key={key} className="space-y-1"><p className="text-[10px] uppercase tracking-wide text-slate-400">{key}</p><div className="grid grid-cols-3 gap-2">{(["X","Y","Z"] as const).map((axis, index) => <label key={axis} className="space-y-1 text-[10px]"><span>{axis}</span><input className={field} type="number" step={key === "rotation" ? "1" : "0.01"} value={Number((key === "position" ? position : key === "rotation" ? rotation : scale)[index] ?? (key === "scale" ? 1 : 0)) * (key === "rotation" ? 180 / Math.PI : 1)} onChange={(event) => setVector(key,index,Number(event.target.value) * (key === "rotation" ? Math.PI / 180 : 1))} /></label>)}</div></div>)}
                     </section>
                     <section className="space-y-2 rounded-md border border-white/10 p-2">
                         <p className="text-[11px] font-semibold text-slate-200">Material & surface</p>
@@ -1008,7 +1015,7 @@ export function CharacterRigsClient({ characters, query }: Props) {
                                                     <div>
                                                         <p className="text-sm font-semibold text-rose-700 dark:text-rose-300">3D parts · Geometry and effects</p>
                                                         <p className="mt-1 text-xs text-muted-foreground">All part settings now live inside the 3D preview. Select a part to edit its shape, attachment, transform, visibility, material, cape geometry, and effect behavior while seeing the result on the model.</p>
-                                                        <p className="mt-1 text-xs text-muted-foreground">{previewAppearanceParts.length} custom part{previewAppearanceParts.length === 1 ? "" : "s"} configured.</p>
+                                                        <p className="mt-1 text-xs text-muted-foreground">{Array.isArray(readAppearanceConfig(character.id).customParts) ? readAppearanceConfig(character.id).customParts.length : 0} custom parts configured.</p>
                                                     </div>
                                                     <Button type="button" size="sm" onClick={() => { setPreviewCharacterId(character.id); setPreviewFrameReady(false); }}>Open 3D part editor</Button>
                                                 </div>
