@@ -167,18 +167,18 @@ function PreviewPartInspector({ part, parts, selectedId, onSelect, onAdd, onRemo
                         {(["position","rotation","scale"] as const).map((key) => <div key={key} className="space-y-1"><p className="text-[10px] uppercase tracking-wide text-slate-400">{key}</p><div className="grid grid-cols-3 gap-2">{(["X","Y","Z"] as const).map((axis, index) => <label key={axis} className="space-y-1 text-[10px]"><span>{axis}</span><input className={field} type="number" step={key === "rotation" ? "1" : "0.01"} value={Number((key === "position" ? position : key === "rotation" ? rotation : scale)[index] ?? (key === "scale" ? 1 : 0)) * (key === "rotation" ? 180 / Math.PI : 1)} onChange={(event) => setVector(key,index,Number(event.target.value) * (key === "rotation" ? Math.PI / 180 : 1))} /></label>)}</div></div>)}
                     </section>
                     <section className="space-y-2 rounded-md border border-white/10 p-2">
-                        <p className="text-[11px] font-semibold text-slate-200">Material & surface</p>
+                        <p className="text-[11px] font-semibold text-slate-200">{["fire","electricity","chaos_magic","invisibility"].includes(String(part.assetId)) ? "Effect colors" : "Material & surface"}</p>
                         <div className="grid grid-cols-2 gap-2">
                             <label className="space-y-1 text-[10px]"><span>Primary color</span><input type="color" className="h-8 w-full rounded border border-white/20 bg-transparent p-1" value={String(material.color ?? "#596579")} onChange={(event) => onUpdate({ material: { ...material, color: event.target.value } })} /></label>
-                            <label className="space-y-1 text-[10px]"><span>Secondary / FX color</span><input type="color" className="h-8 w-full rounded border border-white/20 bg-transparent p-1" value={String(material.secondaryColor ?? "#8edcff")} onChange={(event) => onUpdate({ material: { ...material, secondaryColor: event.target.value } })} /></label>
-                            <label className="space-y-1 text-[10px]"><span>Texture</span><select className={field} value={String(material.textureId ?? "solid")} onChange={(event) => onUpdate({ material: { ...material, textureId: event.target.value } })}>{["solid","fabric","leather","rubber","metal","brushed_metal","carbon_fiber","scale","chainmail","stone","marble","wood","camo","hex","stripes","stars","damask","energy","circuit"].map((item) => <option key={item} value={item}>{item.replaceAll("_"," ")}</option>)}</select></label>
-                            <div>{range("Metallic",Number(material.metallic ?? 0.15),0,1,0.01,(value)=>onUpdate({material:{...material,metallic:value}}))}</div>
-                            <div>{range("Roughness",Number(material.roughness ?? 0.65),0,1,0.01,(value)=>onUpdate({material:{...material,roughness:value}}))}</div>
-                            <div>{range("Opacity",Number(material.opacity ?? 1),0,1,0.01,(value)=>onUpdate({material:{...material,opacity:value}}))}</div>
-                        </div>
-                        <div className="grid grid-cols-2 gap-2">
-                            <label className="space-y-1 text-[10px]"><span>Emissive color</span><input type="color" className="h-8 w-full rounded border border-white/20 bg-transparent p-1" value={String(material.emissiveColor ?? "#ffffff")} onChange={(event) => onUpdate({material:{...material,emissiveColor:event.target.value}})} /></label>
-                            <div>{range("Emissive intensity",Number(material.emissiveIntensity ?? 0),0,5,0.05,(value)=>onUpdate({material:{...material,emissiveIntensity:value}}))}</div>
+                            {["fire","electricity","chaos_magic"].includes(String(part.assetId)) && <label className="space-y-1 text-[10px]"><span>Secondary / FX color</span><input type="color" className="h-8 w-full rounded border border-white/20 bg-transparent p-1" value={String(material.secondaryColor ?? "#8edcff")} onChange={(event) => onUpdate({ material: { ...material, secondaryColor: event.target.value } })} /></label>}
+                            {!["fire","electricity","chaos_magic","invisibility"].includes(String(part.assetId)) && <>
+                                <label className="space-y-1 text-[10px]"><span>Texture</span><select className={field} value={String(material.textureId ?? "solid")} onChange={(event) => onUpdate({ material: { ...material, textureId: event.target.value } })}>{["solid","fabric","leather","rubber","metal","brushed_metal","carbon_fiber","scale","chainmail","stone","marble","wood","camo","hex","stripes","stars","damask","energy","circuit"].map((item) => <option key={item} value={item}>{item.replaceAll("_"," ")}</option>)}</select></label>
+                                <div>{range("Metallic",Number(material.metallic ?? 0.15),0,1,0.01,(value)=>onUpdate({material:{...material,metallic:value}}))}</div>
+                                <div>{range("Roughness",Number(material.roughness ?? 0.65),0,1,0.01,(value)=>onUpdate({material:{...material,roughness:value}}))}</div>
+                                <div>{range("Opacity",Number(material.opacity ?? 1),0,1,0.01,(value)=>onUpdate({material:{...material,opacity:value}}))}</div>
+                                <label className="space-y-1 text-[10px]"><span>Emissive color</span><input type="color" className="h-8 w-full rounded border border-white/20 bg-transparent p-1" value={String(material.emissiveColor ?? "#ffffff")} onChange={(event) => onUpdate({material:{...material,emissiveColor:event.target.value}})} /></label>
+                                <div>{range("Emissive intensity",Number(material.emissiveIntensity ?? 0),0,5,0.05,(value)=>onUpdate({material:{...material,emissiveIntensity:value}}))}</div>
+                            </>}
                         </div>
                     </section>
                     {part.assetId === "cape" && <section className="space-y-2 rounded-md border border-white/10 p-2">
@@ -195,7 +195,7 @@ function PreviewPartInspector({ part, parts, selectedId, onSelect, onAdd, onRemo
                     </section>}
                     {["fire","electricity","chaos_magic","invisibility"].includes(String(part.assetId)) && <section className="space-y-2 rounded-md border border-white/10 p-2">
                         <p className="text-[11px] font-semibold text-slate-200">Effect behavior</p>
-                        {range("Intensity",Number(effect.intensity ?? 1),0.2,2.5,0.05,(value)=>onUpdate({effect:{...effect,kind:part.assetId,intensity:value}}))}
+                        {part.assetId !== "invisibility" && range("Intensity",Number(effect.intensity ?? 1),0.2,2.5,0.05,(value)=>onUpdate({effect:{...effect,kind:part.assetId,intensity:value}}))}
                         {part.assetId !== "invisibility" && range("Emission rate",Number(effect.emissionRate ?? 150),0,500,5,(value)=>onUpdate({effect:{...effect,kind:part.assetId,emissionRate:value}}))}
                         {part.assetId === "invisibility" && <>
                             {range("Minimum opacity",Number(effect.minOpacity ?? 0.2),0,0.8,0.05,(value)=>onUpdate({effect:{...effect,kind:"invisibility",minOpacity:value}}))}
