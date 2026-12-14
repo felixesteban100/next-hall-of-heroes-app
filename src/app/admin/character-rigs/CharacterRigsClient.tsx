@@ -97,6 +97,111 @@ function normalizeEquipmentAttachments(value: unknown): EquipmentAttachment[] {
 }
 type LibraryItem = { id: string; name: string; category: string; modelUrl?: string; geometry: Record<string, unknown>; materials: Record<string, unknown>; abilities?: Array<{ id: string; name: string; description: string; kind: "active" | "passive" | "ultimate"; target: "self" | "single-enemy" | "multiple-enemies" | "ally" | "area"; range: number | "battlefield"; energyCost: number; cooldownTurns: number; damage: number; statusEffect?: string }>; behavior?: Record<string, unknown> };
 type EquipmentPowerAction = { powerId: number; equipmentObjectId: string | null; action: "none" | "throw" | "throw-return" | "ricochet" | "block" | "melee" | "energy-projection" | "return" | "passive" };
+
+type PreviewPartInspectorProps = {
+    part: Record<string, any> | null;
+    parts: Array<{ id: string; label: string }>;
+    selectedId: string;
+    onSelect: (id: string) => void;
+    onAdd: () => void;
+    onRemove: () => void;
+    onUpdate: (patch: Record<string, unknown>) => void;
+};
+
+function PreviewPartInspector({ part, parts, selectedId, onSelect, onAdd, onRemove, onUpdate }: PreviewPartInspectorProps) {
+    const material = part?.material ?? {};
+    const effect = part?.effect ?? {};
+    const vector = (key: "position" | "rotation" | "scale", fallback: [number, number, number]) =>
+        Array.isArray(part?.[key]) && part[key].length === 3 ? part[key] as number[] : fallback;
+    const position = vector("position", [0, 0, 0]);
+    const rotation = vector("rotation", [0, 0, 0]);
+    const scale = vector("scale", [1, 1, 1]);
+    const setVector = (key: "position" | "rotation" | "scale", axis: number, value: number) => {
+        const next = [...(key === "position" ? position : key === "rotation" ? rotation : scale)];
+        next[axis] = value;
+        onUpdate({ [key]: next });
+    };
+    const range = (label: string, value: number, min: number, max: number, step: number, change: (value: number) => void, suffix = "") => (
+        <label className="block space-y-1 text-[11px]">
+            <span className="flex justify-between gap-2"><span>{label}</span><span className="tabular-nums text-muted-foreground">{Number(value).toFixed(2)}{suffix}</span></span>
+            <input type="range" min={min} max={max} step={step} value={value} onChange={(event) => change(Number(event.target.value))} className="w-full accent-primary" />
+        </label>
+    );
+    const field = "h-8 w-full rounded-md border border-input bg-background px-2 text-xs";
+    return (
+        <aside className="absolute right-3 top-3 bottom-3 z-10 flex w-[min(360px,calc(100%-24px))] flex-col overflow-hidden rounded-xl border border-white/15 bg-slate-950/95 text-white shadow-2xl backdrop-blur">
+            <div className="flex items-center justify-between gap-2 border-b border-white/10 px-3 py-2">
+                <div><p className="text-xs font-semibold">3D part inspector</p><p className="text-[10px] text-slate-400">Changes update the live model</p></div>
+                <button type="button" onClick={onAdd} className="rounded-md border border-white/20 px-2 py-1 text-[11px] hover:bg-white/10">+ Add part</button>
+            </div>
+            <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-3">
+                <label className="block space-y-1 text-[11px]"><span className="text-slate-300">Selected part</span>
+                    <select className={field} value={selectedId} onChange={(event) => onSelect(event.target.value)}>
+                        <option value="">Choose a part…</option>{parts.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
+                    </select>
+                </label>
+                {!part ? <p className="rounded-md bg-white/5 p-3 text-xs text-slate-300">Add a 3D part or select one to edit its properties here.</p> : <>
+                    <div className="flex items-center justify-between gap-2"><span className="truncate text-xs font-semibold">{String(part.id)}</span><button type="button" onClick={onRemove} className="text-[11px] text-rose-300 hover:text-rose-200">Remove</button></div>
+                    <div className="grid grid-cols-2 gap-2">
+                        <label className="space-y-1 text-[11px]"><span>Shape / effect</span><select className={field} value={String(part.assetId ?? "armor_plate")} onChange={(event) => {
+                            const assetId = event.target.value;
+                            const isEffect = ["fire", "electricity", "chaos_magic", "invisibility"].includes(assetId);
+                            onUpdate({ assetId, geometry: isEffect ? "vfx" : "primitive" });
+                        }}>
+                            {["fire","electricity","chaos_magic","invisibility","cape","armor_plate","chest_plate","shoulder_armor","helmet","mask","gauntlet","boot","shield","box","sphere","rounded_detail","capsule","cylinder","cone","torus"].map((item) => <option key={item} value={item}>{item.replaceAll("_"," ")}</option>)}
+                        </select></label>
+                        <label className="space-y-1 text-[11px]"><span>Attach to</span><select className={field} value={String(part.attachment ?? "chest")} onChange={(event) => onUpdate({ attachment: event.target.value })}>
+                            {["head","neck","chest","spine","left_shoulder","right_shoulder","left_upper_arm","right_upper_arm","left_forearm","right_forearm","left_hand","right_hand","waist","left_thigh","right_thigh","left_foot","right_foot"].map((item) => <option key={item} value={item}>{item.replaceAll("_"," ")}</option>)}
+                        </select></label>
+                    </div>
+                    <label className="flex items-center gap-2 text-xs"><input type="checkbox" checked={part.visible !== false} onChange={(event) => onUpdate({ visible: event.target.checked })} /> Visible in preview and combat</label>
+                    <section className="space-y-2 rounded-md border border-white/10 p-2">
+                        <p className="text-[11px] font-semibold text-slate-200">Transform · local attachment space</p>
+                        {(["position","rotation","scale"] as const).map((key) => <div key={key} className="space-y-1"><p className="text-[10px] uppercase tracking-wide text-slate-400">{key}</p><div className="grid grid-cols-3 gap-2">{(["X","Y","Z"] as const).map((axis, index) => <label key={axis} className="space-y-1 text-[10px]"><span>{axis}</span><input className={field} type="number" step={key === "rotation" ? "0.05" : "0.01"} value={Number((key === "position" ? position : key === "rotation" ? rotation : scale)[index] ?? (key === "scale" ? 1 : 0))} onChange={(event) => setVector(key,index,Number(event.target.value))} /></label>)}</div></div>)}
+                    </section>
+                    <section className="space-y-2 rounded-md border border-white/10 p-2">
+                        <p className="text-[11px] font-semibold text-slate-200">Material & surface</p>
+                        <div className="grid grid-cols-2 gap-2">
+                            <label className="space-y-1 text-[10px]"><span>Primary color</span><input type="color" className="h-8 w-full rounded border border-white/20 bg-transparent p-1" value={String(material.color ?? "#596579")} onChange={(event) => onUpdate({ material: { ...material, color: event.target.value } })} /></label>
+                            <label className="space-y-1 text-[10px]"><span>Secondary / FX color</span><input type="color" className="h-8 w-full rounded border border-white/20 bg-transparent p-1" value={String(material.secondaryColor ?? "#8edcff")} onChange={(event) => onUpdate({ material: { ...material, secondaryColor: event.target.value } })} /></label>
+                            <label className="space-y-1 text-[10px]"><span>Texture</span><select className={field} value={String(material.textureId ?? "solid")} onChange={(event) => onUpdate({ material: { ...material, textureId: event.target.value } })}>{["solid","fabric","leather","rubber","metal","brushed_metal","carbon_fiber","scale","chainmail","stone","marble","wood","camo","hex","stripes","stars","damask","energy","circuit"].map((item) => <option key={item} value={item}>{item.replaceAll("_"," ")}</option>)}</select></label>
+                            <div>{range("Metallic",Number(material.metallic ?? 0.15),0,1,0.01,(value)=>onUpdate({material:{...material,metallic:value}}))}</div>
+                            <div>{range("Roughness",Number(material.roughness ?? 0.65),0,1,0.01,(value)=>onUpdate({material:{...material,roughness:value}}))}</div>
+                            <div>{range("Opacity",Number(material.opacity ?? 1),0,1,0.01,(value)=>onUpdate({material:{...material,opacity:value}}))}</div>
+                        </div>
+                        <div className="grid grid-cols-2 gap-2">
+                            <label className="space-y-1 text-[10px]"><span>Emissive color</span><input type="color" className="h-8 w-full rounded border border-white/20 bg-transparent p-1" value={String(material.emissiveColor ?? "#ffffff")} onChange={(event) => onUpdate({material:{...material,emissiveColor:event.target.value}})} /></label>
+                            <div>{range("Emissive intensity",Number(material.emissiveIntensity ?? 0),0,5,0.05,(value)=>onUpdate({material:{...material,emissiveIntensity:value}}))}</div>
+                        </div>
+                    </section>
+                    {part.assetId === "cape" && <section className="space-y-2 rounded-md border border-white/10 p-2">
+                        <p className="text-[11px] font-semibold text-slate-200">Cape geometry & drape</p>
+                        {range("Top width",Number(part.capeTopWidth ?? 1),0.45,2.2,0.05,(value)=>onUpdate({capeTopWidth:value}),"×")}
+                        {range("Bottom width",Number(part.capeBottomWidth ?? 1.55),0.55,2.8,0.05,(value)=>onUpdate({capeBottomWidth:value}),"×")}
+                        {range("Length",Number(part.capeLength ?? 1),0.65,2,0.05,(value)=>onUpdate({capeLength:value}),"×")}
+                        {range("Shoulder coverage",Number(part.capeShoulderCoverage ?? 0.7),0,1,0.05,(value)=>onUpdate({capeShoulderCoverage:value}))}
+                        {range("Fold intensity",Number(part.capeFoldIntensity ?? 1),0,2,0.05,(value)=>onUpdate({capeFoldIntensity:value}))}
+                        {range("Drape curvature",Number(part.curvature ?? 0.4),0,1,0.05,(value)=>onUpdate({curvature:value}))}
+                        {(["Top","Center","Bottom"] as const).map((region) => <div key={region} className="grid grid-cols-2 gap-2 border-t border-white/10 pt-2">
+                            {(["Horizontal","Vertical"] as const).map((axis) => { const key = `cape${region}${axis}Curvature`; return <div key={key}>{range(`${region} ${axis}`,Number(part[key] ?? 0),-1,1,0.05,(value)=>onUpdate({[key]:value}))}</div>; })}
+                        </div>)}
+                    </section>}
+                    {["fire","electricity","chaos_magic","invisibility"].includes(String(part.assetId)) && <section className="space-y-2 rounded-md border border-white/10 p-2">
+                        <p className="text-[11px] font-semibold text-slate-200">Effect behavior</p>
+                        {range("Intensity",Number(effect.intensity ?? 1),0.2,2.5,0.05,(value)=>onUpdate({effect:{...effect,kind:part.assetId,intensity:value}}))}
+                        {part.assetId !== "invisibility" && range("Emission rate",Number(effect.emissionRate ?? 150),0,500,5,(value)=>onUpdate({effect:{...effect,kind:part.assetId,emissionRate:value}}))}
+                        {part.assetId === "invisibility" && <>
+                            {range("Minimum opacity",Number(effect.minOpacity ?? 0.2),0,0.8,0.05,(value)=>onUpdate({effect:{...effect,kind:"invisibility",minOpacity:value}}))}
+                            {range("Pulse speed",Number(effect.pulseSpeed ?? 1),0.1,4,0.1,(value)=>onUpdate({effect:{...effect,kind:"invisibility",pulseSpeed:value}}))}
+                        </>}
+                    </section>}
+                    {part.geometry === "glb_asset" && <p className="rounded bg-amber-950/50 p-2 text-[10px] text-amber-200">GLB custom-part rendering is not yet supported by the appearance renderer.</p>}
+                </>}
+            </div>
+        </aside>
+    );
+}
+
 type Props = { characters: RigCharacter[]; query: string };
 const HEROES_3D_COMBAT_URL = (
     process.env.NEXT_PUBLIC_HEROES_3D_COMBAT_URL ||
@@ -301,6 +406,11 @@ export function CharacterRigsClient({ characters, query }: Props) {
     }
 
     const previewCharacter = characters.find((character) => character.id === previewCharacterId) ?? null;
+    const previewAppearanceParts = previewCharacter
+        ? ((readAppearanceConfig(previewCharacter.id).customParts ?? []) as Array<Record<string, any>>)
+        : [];
+    const selectedPreviewPartIndex = previewAppearanceParts.findIndex((part) => part.id === previewCustomPartId);
+    const selectedPreviewPart = selectedPreviewPartIndex >= 0 ? previewAppearanceParts[selectedPreviewPartIndex] : null;
 
     useEffect(() => {
         let cancelled = false;
