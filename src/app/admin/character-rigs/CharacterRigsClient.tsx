@@ -164,9 +164,9 @@ function PreviewPartInspector({ part, parts, selectedId, onSelect, onAdd, onRemo
                         }}>
                             {["fire","electricity","chaos_magic","invisibility","cape","armor_plate","chest_plate","shoulder_armor","helmet","mask","gauntlet","boot","shield","box","sphere","rounded_detail","capsule","cylinder","cone","torus"].map((item) => <option key={item} value={item}>{item.replaceAll("_"," ")}</option>)}
                         </select></label>
-                        <label className="space-y-1 text-[11px]"><span>Attach to</span><select className={field} value={String(part.attachment ?? "chest")} onChange={(event) => onUpdate({ attachment: event.target.value })}>
+{part.assetId !== "cape" && <label className="space-y-1 text-[11px]"><span>Attach to</span><select className={field} value={String(part.attachment ?? "chest")} onChange={(event) => onUpdate({ attachment: event.target.value })}>
                             {["head","neck","chest","spine","left_shoulder","right_shoulder","left_upper_arm","right_upper_arm","left_forearm","right_forearm","left_hand","right_hand","waist","left_thigh","right_thigh","left_foot","right_foot"].map((item) => <option key={item} value={item}>{item.replaceAll("_"," ")}</option>)}
-                        </select></label>
+                        </select></label>}
                     </div>
                     {part.assetId === "cape" && <section className="space-y-2 rounded-md border border-sky-400/30 p-2">
                         <div><p className="text-[11px] font-semibold text-sky-200">Cape rig anchors</p><p className="text-[10px] text-slate-400">Enter exact bone / TransformNode names from this character's rig. Blank names use automatic fallback.</p></div>
