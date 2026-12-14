@@ -211,6 +211,35 @@ function PreviewPartInspector({ part, parts, selectedId, onSelect, onAdd, onRemo
     );
 }
 
+
+type PreviewRigInspectorProps = {
+    character: RigCharacter; draft: Draft; hasCustomModel: boolean;
+    onUpdateDraft: (key: "bodyType" | "bodySize", value: string) => void;
+    onUpdateProportion: (key: keyof Proportions, value: number) => void;
+    onUpdateFloorOffset: (value: number) => void; onReset: () => void;
+};
+function PreviewRigInspector({ character, draft, hasCustomModel, onUpdateDraft, onUpdateProportion, onUpdateFloorOffset, onReset }: PreviewRigInspectorProps) {
+    const [collapsed, setCollapsed] = useState(false);
+    const heightCm = BASELINE_HEIGHT_CM * draft.proportions.stature;
+    const referenceHeight = comicReferenceHeight(character.name);
+    const field = "h-8 w-full rounded-md border border-white/15 bg-slate-900 px-2 text-xs text-white";
+    return <aside className={collapsed ? "absolute left-3 top-3 z-10 flex w-[min(340px,95%)] flex-col overflow-hidden rounded-xl border border-white/15 bg-slate-950/95 text-white shadow-2xl backdrop-blur" : "absolute left-3 top-3 bottom-3 z-10 flex w-[min(340px,95%)] flex-col overflow-hidden rounded-xl border border-white/15 bg-slate-950/95 text-white shadow-2xl backdrop-blur"}>
+        <div className="flex items-center justify-between gap-2 border-b border-white/10 px-3 py-2"><div><p className="text-xs font-semibold">Generic rig & proportions</p><p className="text-[10px] text-slate-400">Live character body controls</p></div><button type="button" onClick={() => setCollapsed(v => !v)} className="rounded-md border border-white/20 px-2 py-1 text-[11px]">{collapsed ? "Expand" : "Hide"}</button></div>
+        {!collapsed && <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-3">
+            <p className="text-[10px] text-slate-300">Changes update the model immediately and remain unsaved until Save all changes.</p>
+            <div className="grid grid-cols-2 gap-2">
+                <label className="space-y-1 text-[10px]"><span>Base rig</span><select className={field} value={hasCustomModel ? "custom" : draft.bodyType} disabled={hasCustomModel} onChange={e => onUpdateDraft("bodyType",e.target.value)}>{hasCustomModel ? <option value="custom">Custom model</option> : <><option value="">Select manually</option><option value="male">Male</option><option value="female">Female</option></>}</select></label>
+                <label className="space-y-1 text-[10px]"><span>Body size preset</span><select className={field} value={draft.bodySize} onChange={e => onUpdateDraft("bodySize",e.target.value)}><option value="tiny">Tiny</option><option value="small">Small</option><option value="normal">Normal</option><option value="large">Large</option></select></label>
+            </div>
+            {hasCustomModel && <p className="text-[10px] text-amber-200">The base rig is supplied by this custom model. Individual controls can still affect matching skeleton bones.</p>}
+            <section className="space-y-2 rounded-md border border-white/10 p-2"><div className="flex justify-between text-[11px] font-semibold"><span>Body height</span><span className="tabular-nums">{heightCm.toFixed(1)} cm</span></div><input aria-label="Character height in centimeters" type="range" min="120" max="300" step="0.1" value={Math.min(300,Math.max(120,heightCm))} onChange={e => onUpdateProportion("stature",Number(e.target.value)/BASELINE_HEIGHT_CM)} className="w-full accent-sky-400"/><div className="flex justify-between text-[10px] text-slate-300"><span>{heightLabel(heightCm)}</span>{referenceHeight !== null && <button type="button" className="text-sky-300" onClick={() => onUpdateProportion("stature",referenceHeight/BASELINE_HEIGHT_CM)}>Comic ref: {referenceHeight} cm</button>}</div><p className="text-[9px] text-slate-400">Scales the whole character from a 170 cm baseline.</p></section>
+            <section className="space-y-2 rounded-md border border-white/10 p-2"><div className="flex justify-between text-[11px] font-semibold"><span>Floor offset</span><span className="tabular-nums">{draft.floorOffset.toFixed(2)}</span></div><input aria-label="Character floor offset" type="range" min="-1" max="1" step="0.01" value={draft.floorOffset} onChange={e => onUpdateFloorOffset(Number(e.target.value))} className="w-full accent-sky-400"/><p className="text-[9px] text-slate-400">Negative lowers the model; positive raises it relative to the floor.</p></section>
+            <section className="space-y-2 rounded-md border border-white/10 p-2"><p className="text-[11px] font-semibold">Individual body controls</p>{PROPORTION_CONTROLS.filter(({key}) => key !== "stature").map(({key,label}) => <label key={key} className="block space-y-1 text-[10px]"><span className="flex justify-between gap-2"><span>{label}</span><span className="tabular-nums text-slate-300">{Math.round(draft.proportions[key]*100)}%</span></span><input type="range" min="0.65" max={["neckWidth","overallBodyWidth","upperArmWidth","forearmWidth","thighWidth","lowerLegWidth"].includes(key) ? "2.25" : "1.5"} step="0.05" value={draft.proportions[key]} onChange={e => onUpdateProportion(key,Number(e.target.value))} className="w-full accent-sky-400"/></label>)}</section>
+            <button type="button" onClick={onReset} className="w-full rounded-md border border-white/20 px-3 py-2 text-xs hover:bg-white/10">Reset to automatic proportions</button>
+        </div>}
+    </aside>;
+}
+
 type Props = { characters: RigCharacter[]; query: string };
 const HEROES_3D_COMBAT_URL = (
     process.env.NEXT_PUBLIC_HEROES_3D_COMBAT_URL ||
@@ -1111,164 +1140,7 @@ export function CharacterRigsClient({ characters, query }: Props) {
 
 </div>
 </details>
-<details className="mt-4 overflow-hidden rounded-xl border bg-background/60">
-<summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 font-semibold hover:bg-muted/40 [&::-webkit-details-marker]:hidden"><span>Generic rig and proportions<span className="mt-0.5 block text-xs font-normal text-muted-foreground">Base rig, body scale, floor offset and individual body controls.</span></span><ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform [&_details[open]_&]:rotate-180" /></summary>
-<div className="border-t p-3 sm:p-4">
-                                    {character.appearanceProfile && !hasCustomModel && (
-                                        <div className="mt-4 rounded-xl border-l-4 border-l-emerald-500 border-y border-r border-y-emerald-500/20 border-r-emerald-500/20 bg-emerald-500/[0.045] p-3 sm:p-4">
-                                            <div className="flex flex-wrap items-center justify-between gap-2">
-                                                <div>
-                                                    <p className="text-sm font-semibold text-emerald-700 dark:text-emerald-300">Suggested rig proportions · Profile-based</p>
-                                                    <p className="text-xs text-muted-foreground">
-                                                        Estimates from the appearance profile. These are starting points, not measured anatomy.
-                                                    </p>
-                                                </div>
-                                                <Button
-                                                    size="sm"
-                                                    variant="outline"
-                                                    disabled={!suggested || saving !== null}
-                                                    onClick={() => {
-                                                        if (!suggested) return;
-                                                        setDrafts((current) => ({
-                                                            ...current,
-                                                            [character.id]: {
-                                                                ...(current[character.id] ?? {
-                                                                    bodyType: inferredBodyType(character.gender),
-                                                                    bodySize: "normal",
-                                                                    proportions: { ...DEFAULT_PROPORTIONS },
-                                                                    floorOffset: 0,
-                                                                }),
-                                                                proportions: { ...suggested },
-                                                            },
-                                                        }));
-                                                        setSaved((current) => ({ ...current, [character.id]: "" }));
-                                                        setErrors((current) => ({ ...current, [character.id]: "" }));
-                                                    }}
-                                                >
-                                                    Use suggested values
-                                                </Button>
-                                            </div>
-                                            {suggested ? (
-                                                <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
-                                                    {PROPORTION_CONTROLS.map(({ key, label }) => (
-                                                        <div key={key} className="rounded-md border bg-background px-2 py-2">
-                                                            <p className="text-[11px] text-muted-foreground">{label}</p>
-                                                            <p className="text-sm font-medium tabular-nums">{Math.round(suggested[key] * 100)}%</p>
-                                                        </div>
-                                                    ))}
-                                                </div>
-                                            ) : (
-                                                <p className="mt-2 text-xs text-muted-foreground">
-                                                    This anatomy type ({character.appearanceProfile.anatomyType}) is not supported by the human/humanoid base-rig suggestion rules. No values were generated.
-                                                </p>
-                                            )}
-                                            <p className="mt-2 text-xs text-muted-foreground">
-                                                Applying suggestions only updates the unsaved sliders below. Select “Save all changes” to persist them.
-                                            </p>
-                                        </div>
-                                    )}
 
-                                    <>
-                                            <div className="mt-4 rounded-xl border-l-4 border-l-indigo-500 border-y border-r border-y-indigo-500/20 border-r-indigo-500/20 bg-indigo-500/[0.045] p-3 text-xs text-muted-foreground">
-                                                These controls also work with custom GLB models when their skeleton exposes matching body-bone names. Stature and overall width affect the whole model; individual sliders affect matching bones only.
-                                            </div>
-                                            <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                                                <label className="space-y-1.5 text-sm">
-                                                    <span className="font-medium">Base rig</span>
-                                                    <select
-                                                        value={hasCustomModel ? "custom" : draft.bodyType}
-                                                        onChange={(event) => updateDraft(character.id, "bodyType", event.target.value)}
-                                                        disabled={hasCustomModel}
-                                                        className="h-9 w-full rounded-lg border border-input bg-background px-3 disabled:cursor-not-allowed disabled:opacity-70"
-                                                    >
-                                                        {hasCustomModel ? (
-                                                            <option value="custom">Custom</option>
-                                                        ) : (
-                                                            <>
-                                                                <option value="">Select manually</option>
-                                                                <option value="male">Male</option>
-                                                                <option value="female">Female</option>
-                                                            </>
-                                                        )}
-                                                    </select>
-                                                </label>
-                                                <label className="space-y-1.5 text-sm">
-                                                    <span className="font-medium">Body size</span>
-                                                    <select
-                                                        value={draft.bodySize}
-                                                        onChange={(event) => updateDraft(character.id, "bodySize", event.target.value)}
-                                                        className="h-9 w-full rounded-lg border border-input bg-background px-3"
-                                                    >
-                                                        <option value="tiny">Tiny</option>
-                                                        <option value="small">Small</option>
-                                                        <option value="normal">Normal</option>
-                                                        <option value="large">Large</option>
-                                                    </select>
-                                                </label>
-                                            </div>
-                                            <div className="mt-4 rounded-md border border-primary/20 bg-primary/5 p-3">
-                                                <label className="block space-y-2 text-sm">
-                                                    <span className="flex items-center justify-between gap-3"><span className="font-semibold">Character height above / below floor</span><span className="tabular-nums text-muted-foreground">{draft.floorOffset.toFixed(2)}</span></span>
-                                                    <input type="range" min="-1" max="1" step="0.01" value={draft.floorOffset} onChange={(event) => { const floorOffset = Number(event.target.value); setDrafts((current) => ({ ...current, [character.id]: { ...current[character.id], floorOffset } })); setSaved((current) => ({ ...current, [character.id]: "" })); }} className="w-full accent-primary" />
-                                                    <span className="text-xs text-muted-foreground">Move the model vertically relative to the preview floor. Negative lowers it; positive raises it. Use “Save all changes” to keep the adjustment.</span>
-                                                </label>
-                                            </div>
-                                            <div className="mt-5 grid gap-x-6 gap-y-4 sm:grid-cols-2">
-                                                {PROPORTION_CONTROLS.map(({ key, label }) => key === "stature" ? (() => {
-                                                    const heightCm = BASELINE_HEIGHT_CM * draft.proportions.stature;
-                                                    const referenceHeight = comicReferenceHeight(character.name);
-                                                    return <div key={key} className="space-y-2 rounded-lg border border-primary/30 bg-primary/5 p-3 text-sm sm:col-span-2">
-                                                        <div className="flex flex-wrap items-center justify-between gap-3">
-                                                            <div>
-                                                                <p className="font-semibold text-indigo-700 dark:text-indigo-300">Actual character height · Scale</p>
-                                                                <p className="text-xs text-muted-foreground">Normalized from a 170 cm base model; adjusts the whole character proportionally.</p>
-                                                            </div>
-                                                            <div className="text-right">
-                                                                <p className="text-lg font-bold tabular-nums">{heightCm.toFixed(1)} cm</p>
-                                                                <p className="text-xs text-muted-foreground">{heightLabel(heightCm)}</p>
-                                                            </div>
-                                                        </div>
-                                                        <input aria-label="Character height in centimeters" type="range" min="120" max="300" step="0.1" value={Math.min(300, Math.max(120, heightCm))} onChange={(event) => updateProportion(character.id, "stature", Number(event.target.value) / BASELINE_HEIGHT_CM)} className="w-full accent-primary" />
-                                                        <div className="flex flex-wrap items-center gap-2">
-                                                            <label className="flex items-center gap-2 text-xs font-medium">
-                                                                Height (cm)
-                                                                <input aria-label="Exact character height in centimeters" type="number" min="120" max="300" step="0.1" defaultValue={heightCm.toFixed(1)} key={heightCm.toFixed(1)} onBlur={(event) => {
-                                                                    const value = Number(event.currentTarget.value);
-                                                                    if (Number.isFinite(value) && value >= 120 && value <= 300) updateProportion(character.id, "stature", value / BASELINE_HEIGHT_CM);
-                                                                    else event.currentTarget.value = heightCm.toFixed(1);
-                                                                }} className="h-9 w-28 rounded-md border border-input bg-background px-2 text-sm tabular-nums" />
-                                                            </label>
-                                                            {referenceHeight !== null && <Button type="button" size="sm" variant="outline" onClick={() => updateProportion(character.id, "stature", referenceHeight / BASELINE_HEIGHT_CM)}>Use comic reference: {referenceHeight} cm ({heightLabel(referenceHeight)})</Button>}
-                                                        </div>
-                                                        <p className="text-[11px] text-muted-foreground">Reference heights are approximate Earth-616 comic values, not movie-actor heights. You can override them for another continuity or version.</p>
-                                                    </div>;
-                                                })() : <label key={key} className="space-y-1.5 text-sm">
-                                                    <span className="flex items-center justify-between gap-3">
-                                                        <span className="font-medium">{label}</span>
-                                                        <span className="tabular-nums text-muted-foreground">{Math.round(draft.proportions[key] * 100)}%</span>
-                                                    </span>
-                                                    <input
-                                                        type="range"
-                                                        min="0.65"
-                                                        max={["neckWidth", "overallBodyWidth", "upperArmWidth", "forearmWidth", "thighWidth", "lowerLegWidth"].includes(key) ? "2.25" : "1.5"}
-                                                        step="0.05"
-                                                        value={draft.proportions[key]}
-                                                        onChange={(event) => updateProportion(character.id, key, Number(event.target.value))}
-                                                        className="w-full accent-primary"
-                                                    />
-                                                </label>)}
-                                            </div>
-                                            <div className="mt-3 flex flex-wrap items-center gap-2">
-                                                <Button size="sm" variant="outline" onClick={() => reset(character)} disabled={saving !== null}>
-                                                    Reset to automatic
-                                                </Button>
-                                                {saved[character.id] && <span className="text-xs text-emerald-600">{saved[character.id]}</span>}
-                                                {errors[character.id] && <span className="text-xs text-destructive">{errors[character.id]}</span>}
-                                            </div>
-                                        </>
-
-</div>
-</details>
                                         <div className="sticky bottom-0 z-20 -mx-3 mt-5 flex flex-wrap items-center justify-between gap-3 border-t bg-card/95 px-3 py-3 shadow-[0_-8px_24px_rgba(0,0,0,0.08)] backdrop-blur sm:-mx-4 sm:px-4">
                                             <div className="min-w-0 text-xs">
                                                 {saved[character.id] === "All changes saved" && <span className="font-medium text-emerald-600">All changes saved</span>}
@@ -1316,6 +1188,19 @@ export function CharacterRigsClient({ characters, query }: Props) {
                         {HEROES_3D_COMBAT_URL ? (
                             <div className="relative min-h-0 w-full flex-1 overflow-hidden bg-[#090f1b]">
                                 <iframe id="character-appearance-preview-frame" title={`3D character preview: ${previewCharacter.name}`} src={`${HEROES_3D_COMBAT_URL}/?appearancePreview=1`} className="absolute inset-0 h-full w-full bg-[#090f1b]" style={{ overscrollBehavior: "none", touchAction: "none" }} allow="fullscreen" />
+                                <PreviewRigInspector
+                                    character={previewCharacter}
+                                    draft={drafts[previewCharacter.id]}
+                                    hasCustomModel={Boolean(previewCharacter.modelUrl)}
+                                    onUpdateDraft={(key, value) => updateDraft(previewCharacter.id, key, value)}
+                                    onUpdateProportion={(key, value) => updateProportion(previewCharacter.id, key, value)}
+                                    onUpdateFloorOffset={(value) => {
+                                        setDrafts((current) => ({ ...current, [previewCharacter.id]: { ...current[previewCharacter.id], floorOffset: value } }));
+                                        setSaved((current) => ({ ...current, [previewCharacter.id]: "" }));
+                                        setErrors((current) => ({ ...current, [previewCharacter.id]: "" }));
+                                    }}
+                                    onReset={() => reset(previewCharacter)}
+                                />
                                 <PreviewPartInspector
                                     part={selectedPreviewPart}
                                     parts={readPreviewCustomParts(appearanceJson[previewCharacter.id] ?? "")}
