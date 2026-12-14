@@ -668,7 +668,7 @@ export function CharacterRigsClient({ characters, query }: Props) {
         try {
             const config = JSON.parse(appearanceJson[characterId] ?? "{}") as Record<string, any>;
             const parts = Array.isArray(config.customParts) ? config.customParts : [];
-            config.customParts = [...parts, {
+            const newPart = {
                 id: `custom-part-${Date.now()}`,
                 assetId: "armor_plate",
                 geometry: "primitive",
@@ -678,7 +678,9 @@ export function CharacterRigsClient({ characters, query }: Props) {
                 rotation: [0, 0, 0],
                 scale: [1, 1, 1],
                 material: { color: "#596579", metallic: 0.35, roughness: 0.55 },
-            }];
+            };
+            config.customParts = [...parts, newPart];
+            if (characterId === previewCharacterId) setPreviewCustomPartId(newPart.id);
             setAppearanceJson((current) => ({ ...current, [characterId]: JSON.stringify(config, null, 2) }));
             setSaved((current) => ({ ...current, [characterId]: "" }));
             setErrors((current) => ({ ...current, [characterId]: "" }));
@@ -1410,7 +1412,22 @@ export function CharacterRigsClient({ characters, query }: Props) {
                             </div>
                         </div>
                         {HEROES_3D_COMBAT_URL ? (
-                            <iframe id="character-appearance-preview-frame" title={`3D character preview: ${previewCharacter.name}`} src={`${HEROES_3D_COMBAT_URL}/?appearancePreview=1`} className="min-h-0 w-full flex-1 bg-[#090f1b]" style={{ overscrollBehavior: "none", touchAction: "none" }} allow="fullscreen" />
+                            <div className="relative min-h-0 w-full flex-1 overflow-hidden bg-[#090f1b]">
+                                <iframe id="character-appearance-preview-frame" title={`3D character preview: ${previewCharacter.name}`} src={`${HEROES_3D_COMBAT_URL}/?appearancePreview=1`} className="absolute inset-0 h-full w-full bg-[#090f1b]" style={{ overscrollBehavior: "none", touchAction: "none" }} allow="fullscreen" />
+                                <PreviewPartInspector
+                                    part={selectedPreviewPart}
+                                    parts={readPreviewCustomParts(appearanceJson[previewCharacter.id] ?? "")}
+                                    selectedId={previewCustomPartId}
+                                    onSelect={setPreviewCustomPartId}
+                                    onAdd={() => addCustomPart(previewCharacter.id)}
+                                    onRemove={() => {
+                                        const remaining = previewAppearanceParts.filter((part) => part.id !== previewCustomPartId);
+                                        removeCustomPart(previewCharacter.id, selectedPreviewPartIndex);
+                                        setPreviewCustomPartId(remaining[0]?.id ?? "");
+                                    }}
+                                    onUpdate={(patch) => updateCustomPart(previewCharacter.id, selectedPreviewPartIndex, patch)}
+                                />
+                            </div>
                         ) : (
                             <div className="flex min-h-0 flex-1 items-center justify-center bg-[#090f1b] px-6 text-center text-sm text-white">
                                 Configure NEXT_PUBLIC_HEROES_3D_COMBAT_URL in the Hall of Heroes deployment to enable the live 3D preview.
