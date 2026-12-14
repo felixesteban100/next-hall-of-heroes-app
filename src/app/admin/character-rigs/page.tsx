@@ -53,7 +53,18 @@ async function CharacterRigsData({ searchParams }: { searchParams: SearchParams 
         appearanceProfile: character.appearanceProfile ?? null,
         appearanceConfig: character.appearanceConfig ?? null,
         equipment: (character as typeof character & { equipment?: RigCharacter["equipment"] }).equipment ?? [],
-        powers: (Array.isArray(character.powers) ? character.powers : []).map((power) => powersById.get(String(typeof power === "object" && power !== null ? power.id : power))).filter((power): power is { id: number; name: string } => Boolean(power)),
+        // Character records can contain repeated references to the same power.
+        // Keep the first occurrence so each rendered power row has one stable ID/key.
+        powers: (() => {
+            const seenPowerIds = new Set<number>();
+            return (Array.isArray(character.powers) ? character.powers : [])
+                .map((power) => powersById.get(String(typeof power === "object" && power !== null ? power.id : power)))
+                .filter((power): power is { id: number; name: string } => {
+                    if (!power || seenPowerIds.has(power.id)) return false;
+                    seenPowerIds.add(power.id);
+                    return true;
+                });
+        })(),
         equipmentPowerActions: (character as typeof character & { equipmentPowerActions?: NonNullable<RigCharacter["equipmentPowerActions"]> }).equipmentPowerActions ?? [],
     }));
 
