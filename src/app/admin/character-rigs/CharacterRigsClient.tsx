@@ -160,7 +160,7 @@ function PreviewPartInspector({ part, parts, selectedId, onSelect, onAdd, onRemo
                             {["fire","electricity","chaos_magic","invisibility","cape","armor_plate","chest_plate","shoulder_armor","helmet","mask","gauntlet","boot","shield","box","sphere","rounded_detail","capsule","cylinder","cone","torus"].map((item) => <option key={item} value={item}>{item.replaceAll("_"," ")}</option>)}
                         </select></label>
                         <label className="space-y-1 text-[11px]"><span>Attach to</span><select className={field} value={String(part.attachment ?? "chest")} onChange={(event) => onUpdate({ attachment: event.target.value })}>
-                            {["head","neck","chest","spine","left_shoulder","right_shoulder","left_upper_arm","right_upper_arm","left_forearm","right_forearm","left_hand","right_hand","waist","left_thigh","right_thigh","left_foot","right_foot"].map((item) => <option key={item} value={item}>{item.replaceAll("_"," ")}</option>)}
+                            {["head","neck","chest","spine","left_shoulder","right_shoulder","left_upper_arm","right_upper_arm","left_forearm","right_forearm","left_hand","right_hand","waist","left_thigh","right_thigh","left_foot","right_foot","custom"].map((item) => <option key={item} value={item}>{item === "custom" ? "Custom 3D point" : item.replaceAll("_"," ")}</option>)}
                         </select></label>
                     </div>
                     <label className="flex items-center gap-2 text-xs"><input type="checkbox" checked={part.visible !== false} onChange={(event) => onUpdate({ visible: event.target.checked })} /> Visible in preview and combat</label>
@@ -393,6 +393,7 @@ export function CharacterRigsClient({ characters, query }: Props) {
     const [previewTransformMode, setPreviewTransformMode] = useState<"position" | "rotation" | "scale">("rotation");
     const [previewEquipmentIndex, setPreviewEquipmentIndex] = useState(0);
     const [previewCustomPartId, setPreviewCustomPartId] = useState("");
+    const [attachmentPickMode, setAttachmentPickMode] = useState(false);
     const [drafts, setDrafts] = useState<Record<number, Draft>>(() => Object.fromEntries(
         characters.map((character) => [character.id, {
             bodyType: character.modelConfig?.bodyType ?? inferredBodyType(character.gender),
@@ -472,6 +473,25 @@ export function CharacterRigsClient({ characters, query }: Props) {
                 return;
             }
 
+            if (event.data?.type === "HEROES_APPEARANCE_ATTACHMENT_PICKED") {
+                const characterId = previewCharacterId;
+                const payload = event.data.payload;
+                const validVector = (value: unknown): value is [number, number, number] => Array.isArray(value) && value.length === 3 && value.every((part) => typeof part === "number" && Number.isFinite(part));
+                if (characterId === null || !payload || typeof payload.bone !== "string" || !payload.bone || !validVector(payload.position)) return;
+                setAppearanceJson((current) => {
+                    try {
+                        const config = JSON.parse(current[characterId] ?? "{}") as Record<string, any>;
+                        if (!Array.isArray(config.customParts)) return current;
+                        const index = config.customParts.findIndex((part: any) => part?.id === previewCustomPartId);
+                        if (index < 0) return current;
+                        config.customParts[index] = { ...config.customParts[index], attachment: "custom", attachmentBone: payload.bone, position: payload.position };
+                        return { ...current, [characterId]: JSON.stringify(config, null, 2) };
+                    } catch { return current; }
+                });
+                setAttachmentPickMode(false);
+                setSaved((current) => ({ ...current, [characterId]: "" }));
+                return;
+            }
             if (event.data?.type === "HEROES_APPEARANCE_PART_NOT_EDITABLE") {
                 const partId = event.data.payload?.id;
                 setErrors((current) => ({ ...current, ...(previewCharacterId === null ? {} : { [previewCharacterId]: `Part ${partId} is not currently supported by the 3D placement editor (GLB custom-part loading is not enabled yet).` }) }));
@@ -511,7 +531,7 @@ export function CharacterRigsClient({ characters, query }: Props) {
         };
         window.addEventListener("message", onPreviewMessage);
         return () => window.removeEventListener("message", onPreviewMessage);
-    }, [previewCharacterId, previewTransformMode]);
+    }, [previewCharacterId, previewTransformMode, previewCustomPartId]);
 
     useEffect(() => {
         if (!HEROES_3D_COMBAT_ORIGIN || !previewCharacter || !previewFrameReady) return;
@@ -1175,6 +1195,7 @@ export function CharacterRigsClient({ characters, query }: Props) {
                                     <option value="">Select part…</option>
                                     {readPreviewCustomParts(appearanceJson[previewCharacter.id] ?? "").map((part) => <option key={part.id} value={part.id}>{part.label}</option>)}
                                 </select>
+                                <Button type="button" size="sm" variant={attachmentPickMode ? "default" : "outline"} disabled={!previewCustomPartId} onClick={() => { const next = !attachmentPickMode; setAttachmentPickMode(next); const frame = document.getElementById("character-appearance-preview-frame") as HTMLIFrameElement | null; frame?.contentWindow?.postMessage({ type: "HEROES_APPEARANCE_PREVIEW_PICK_ATTACHMENT", enabled: next }, HEROES_3D_COMBAT_ORIGIN); }}>{attachmentPickMode ? "Click model…" : "Pick attachment"}</Button>
                                 <span className="mr-1 hidden text-xs text-muted-foreground sm:inline">Equipment:</span>
                                                 <select aria-label="Select equipment to edit" value={previewEquipmentIndex} onChange={(event) => { const index = Number(event.target.value); setPreviewEquipmentIndex(index); document.getElementById("character-appearance-preview-frame") && (document.getElementById("character-appearance-preview-frame") as HTMLIFrameElement).contentWindow?.postMessage({ type: "HEROES_APPEARANCE_PREVIEW_SELECT_EQUIPMENT", index }, HEROES_3D_COMBAT_ORIGIN); }} className="h-9 max-w-40 rounded-md border border-input bg-background px-2 text-xs">
                                     {(equipmentDrafts[previewCharacter.id] ?? previewCharacter.equipment ?? []).map((item, index) => <option key={item.objectId} value={index}>{libraryObjects.find((object) => object.id === item.objectId)?.name ?? item.objectId}</option>)}
@@ -1182,7 +1203,7 @@ export function CharacterRigsClient({ characters, query }: Props) {
                                 <Button type="button" size="sm" variant={previewTransformMode === "position" ? "default" : "outline"} onClick={() => { setPreviewTransformMode("position"); document.getElementById("character-appearance-preview-frame") && (document.getElementById("character-appearance-preview-frame") as HTMLIFrameElement).contentWindow?.postMessage({ type: "HEROES_APPEARANCE_PREVIEW_TRANSFORM_MODE", mode: "position" }, HEROES_3D_COMBAT_ORIGIN); }}>↔ Move</Button>
                                 <Button type="button" size="sm" variant={previewTransformMode === "rotation" ? "default" : "outline"} onClick={() => { setPreviewTransformMode("rotation"); document.getElementById("character-appearance-preview-frame") && (document.getElementById("character-appearance-preview-frame") as HTMLIFrameElement).contentWindow?.postMessage({ type: "HEROES_APPEARANCE_PREVIEW_TRANSFORM_MODE", mode: "rotation" }, HEROES_3D_COMBAT_ORIGIN); }}>⟳ Rotate</Button>
                                 <Button type="button" size="sm" variant={previewTransformMode === "scale" ? "default" : "outline"} onClick={() => { setPreviewTransformMode("scale"); document.getElementById("character-appearance-preview-frame") && (document.getElementById("character-appearance-preview-frame") as HTMLIFrameElement).contentWindow?.postMessage({ type: "HEROES_APPEARANCE_PREVIEW_TRANSFORM_MODE", mode: "scale" }, HEROES_3D_COMBAT_ORIGIN); }}>⤢ Scale</Button>
-                                <Button type="button" variant="outline" size="sm" onClick={() => { setPreviewCharacterId(null); setPreviewFrameReady(false); }}>Close preview</Button>
+                                <Button type="button" variant="outline" size="sm" onClick={() => { setPreviewCharacterId(null); setPreviewFrameReady(false); setAttachmentPickMode(false); }}>Close preview</Button>
                             </div>
                         </div>
                         {HEROES_3D_COMBAT_URL ? (
