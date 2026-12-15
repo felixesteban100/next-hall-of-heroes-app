@@ -133,12 +133,17 @@ export async function PATCH(request: NextRequest) {
             const persisted = await collectionCharacters.findOne({ id: body.characterId }, {
                 projection: { _id: 0, modelConfig: 1, equipment: 1, appearanceConfig: 1, appearanceProfile: 1 },
             });
-            if (!persisted
-                || JSON.stringify(persisted.modelConfig) !== JSON.stringify(normalizedModelConfig)
-                || JSON.stringify(persisted.equipment ?? []) !== JSON.stringify(normalizedEquipment)
-                || JSON.stringify(persisted.appearanceConfig) !== JSON.stringify(normalizedAppearance)
-                || (typeof body.saveAll.reviewNotes === "string" && persisted.appearanceProfile?.reviewNotes !== body.saveAll.reviewNotes.slice(0, 1000))) {
-                return NextResponse.json({ error: "Save All verification failed: database read-back did not match every submitted section." }, { status: 500 });
+            const verification = {
+                modelConfig: Boolean(persisted) && JSON.stringify(persisted.modelConfig) === JSON.stringify(normalizedModelConfig),
+                equipment: Boolean(persisted) && JSON.stringify(persisted.equipment ?? []) === JSON.stringify(normalizedEquipment),
+                appearanceConfig: Boolean(persisted) && JSON.stringify(persisted.appearanceConfig) === JSON.stringify(normalizedAppearance),
+                reviewNotes: typeof body.saveAll.reviewNotes !== "string" || persisted?.appearanceProfile?.reviewNotes === body.saveAll.reviewNotes.slice(0, 1000),
+            };
+            if (!persisted || Object.values(verification).some((matches) => !matches)) {
+                return NextResponse.json({
+                    error: "Save All verification failed: database read-back differs from the submitted data.",
+                    verification,
+                }, { status: 500 });
             }
             return NextResponse.json({
                 success: true, verified: true,
