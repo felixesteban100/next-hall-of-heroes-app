@@ -905,7 +905,7 @@ export function CharacterRigsClient({ characters, query }: Props) {
             if (!response.ok || result.success !== true || result.verified !== true || !Array.isArray(result.equipment)) {
                 throw new Error("Save All: " + (typeof result.error === "string" ? result.error : "database verification failed (HTTP " + response.status + ")."));
             }
-            const savedEquipment = { ...equipmentDraftsRef.current, [characterId]: (equipmentResult.equipment as Array<Omit<EquipmentAttachment, "object">>).map((item) => ({ ...item, object: libraryObjects.find((libraryItem) => libraryItem.id === item.objectId) })) };
+            const savedEquipment = { ...equipmentDraftsRef.current, [characterId]: (result.equipment as Array<Omit<EquipmentAttachment, "object">>).map((item) => ({ ...item, object: libraryObjects.find((libraryItem) => libraryItem.id === item.objectId) })) };
             equipmentDraftsRef.current = savedEquipment;
             setEquipmentDrafts(savedEquipment);
             setSaved((current) => ({ ...current, [characterId]: "All changes saved to the database." }));
