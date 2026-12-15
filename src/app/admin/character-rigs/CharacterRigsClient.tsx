@@ -415,6 +415,15 @@ export function CharacterRigsClient({ characters, query }: Props) {
     const [appearanceJson, setAppearanceJson] = useState<Record<number, string>>(() => Object.fromEntries(
         characters.map((character) => [character.id, character.appearanceConfig ? JSON.stringify(character.appearanceConfig, null, 2) : JSON.stringify({ schemaVersion: 1, status: "draft", source: "manual", confidence: 0, needsReview: true, face: {}, hair: { style: "none", color: "#808080" }, outfit: {}, armor: {}, accessories: { parts: [] }, customParts: [] }, null, 2)])
     ));
+    // Keep the latest appearance draft synchronous with 3D gizmo messages. A final
+    // transform event can arrive immediately before Save All is clicked; React's
+    // queued state update must not let the save read the previous transform.
+    const appearanceJsonRef = useRef(appearanceJson);
+    function updateAppearanceJson(updater: (current: Record<number, string>) => Record<number, string>) {
+        const next = updater(appearanceJsonRef.current);
+        appearanceJsonRef.current = next;
+        setAppearanceJson(next);
+    }
     const [reviewNotes, setReviewNotes] = useState<Record<number, string>>(() => Object.fromEntries(
         characters.filter((character) => character.appearanceProfile).map((character) => [character.id, character.appearanceProfile?.reviewNotes ?? ""])
     ));
@@ -482,7 +491,7 @@ export function CharacterRigsClient({ characters, query }: Props) {
                 const payload = event.data.payload;
                 const validVector = (value: unknown): value is [number, number, number] => Array.isArray(value) && value.length === 3 && value.every((part) => typeof part === "number" && Number.isFinite(part));
                 if (characterId === null || !payload || typeof payload.id !== "string" || !validVector(payload.position) || !validVector(payload.rotation) || !validVector(payload.scale)) return;
-                setAppearanceJson((current) => {
+                updateAppearanceJson((current) => {
                     try {
                         const config = JSON.parse(current[characterId] ?? "{}") as Record<string, any>;
                         if (!Array.isArray(config.customParts)) return current;
@@ -678,7 +687,7 @@ export function CharacterRigsClient({ characters, query }: Props) {
 
     function readAppearanceConfig(characterId: number): Record<string, any> {
         try {
-            const parsed = JSON.parse(appearanceJson[characterId] ?? "{}");
+            const parsed = JSON.parse(appearanceJsonRef.current[characterId] ?? "{}");
             return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed as Record<string, any> : {};
         } catch {
             return {};
@@ -694,7 +703,7 @@ export function CharacterRigsClient({ characters, query }: Props) {
                 target = target[key] as Record<string, any>;
             }
             target[path[path.length - 1]] = value;
-            setAppearanceJson((current) => ({ ...current, [characterId]: JSON.stringify(config, null, 2) }));
+            updateAppearanceJson((current) => ({ ...current, [characterId]: JSON.stringify(config, null, 2) }));
             setSaved((current) => ({ ...current, [characterId]: "" }));
             setErrors((current) => ({ ...current, [characterId]: "" }));
         } catch {
@@ -719,7 +728,7 @@ export function CharacterRigsClient({ characters, query }: Props) {
             };
             config.customParts = [...parts, newPart];
             if (characterId === previewCharacterId) setPreviewCustomPartId(newPart.id);
-            setAppearanceJson((current) => ({ ...current, [characterId]: JSON.stringify(config, null, 2) }));
+            updateAppearanceJson((current) => ({ ...current, [characterId]: JSON.stringify(config, null, 2) }));
             setSaved((current) => ({ ...current, [characterId]: "" }));
             setErrors((current) => ({ ...current, [characterId]: "" }));
         } catch {
@@ -732,7 +741,7 @@ export function CharacterRigsClient({ characters, query }: Props) {
             const config = JSON.parse(appearanceJson[characterId] ?? "{}") as Record<string, any>;
             if (!Array.isArray(config.customParts) || !config.customParts[index]) return;
             config.customParts[index] = { ...config.customParts[index], ...update };
-            setAppearanceJson((current) => ({ ...current, [characterId]: JSON.stringify(config, null, 2) }));
+            updateAppearanceJson((current) => ({ ...current, [characterId]: JSON.stringify(config, null, 2) }));
             setSaved((current) => ({ ...current, [characterId]: "" }));
             setErrors((current) => ({ ...current, [characterId]: "" }));
         } catch {
@@ -745,7 +754,7 @@ export function CharacterRigsClient({ characters, query }: Props) {
             const config = JSON.parse(appearanceJson[characterId] ?? "{}") as Record<string, any>;
             if (!Array.isArray(config.customParts)) return;
             config.customParts = config.customParts.filter((_: unknown, partIndex: number) => partIndex !== index);
-            setAppearanceJson((current) => ({ ...current, [characterId]: JSON.stringify(config, null, 2) }));
+            updateAppearanceJson((current) => ({ ...current, [characterId]: JSON.stringify(config, null, 2) }));
             setSaved((current) => ({ ...current, [characterId]: "" }));
             setErrors((current) => ({ ...current, [characterId]: "" }));
         } catch {
@@ -759,7 +768,7 @@ export function CharacterRigsClient({ characters, query }: Props) {
         try {
             let config: unknown;
             try {
-                config = JSON.parse(appearanceJson[character.id] ?? "");
+                config = JSON.parse(appearanceJsonRef.current[character.id] ?? "");
             } catch {
                 throw new Error("Appearance configuration must be valid JSON.");
             }
@@ -789,7 +798,7 @@ export function CharacterRigsClient({ characters, query }: Props) {
         };
         let appearanceConfig: Record<string, unknown>;
         try {
-            const parsed = JSON.parse(appearanceJson[character.id] ?? "{}");
+            const parsed = JSON.parse(appearanceJsonRef.current[character.id] ?? "{}");
             if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error();
             appearanceConfig = parsed;
         } catch {
@@ -1056,7 +1065,7 @@ export function CharacterRigsClient({ characters, query }: Props) {
                                                 <p className="mb-2 mt-2 text-xs text-muted-foreground">Use this for costume pieces, armor, accessories, reference images, materials, and custom geometry not yet covered by the visual controls.</p>
                                                 <textarea
                                                     value={appearanceJson[character.id] ?? ""}
-                                                    onChange={(event) => setAppearanceJson((current) => ({ ...current, [character.id]: event.target.value.slice(0, 50000) }))}
+                                                    onChange={(event) => updateAppearanceJson((current) => ({ ...current, [character.id]: event.target.value.slice(0, 50000) }))}
                                                     rows={12}
                                                     spellCheck={false}
                                                     className="w-full rounded-md border border-input bg-background px-3 py-2 font-mono text-xs"
