@@ -641,7 +641,12 @@ export function CharacterRigsClient({ characters, query }: Props) {
             : previewCharacter.modelConfig ?? undefined;
         let appearanceConfig: Record<string, unknown> = {};
         try {
-            const parsed = JSON.parse(appearanceJson[previewCharacter.id] ?? "{}");
+            // The synchronous ref is authoritative during the short interval
+            // between a gizmo message and React committing its queued render.
+            // Other state changes (including Save All completion) can trigger
+            // this effect during that interval; never echo an older render snapshot
+            // back into the live 3D preview.
+            const parsed = JSON.parse(appearanceJsonRef.current[previewCharacter.id] ?? "{}");
             if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) appearanceConfig = parsed;
         } catch {
             // Invalid in-progress JSON is omitted until corrected.
@@ -655,7 +660,7 @@ export function CharacterRigsClient({ characters, query }: Props) {
                 modelUrl: previewCharacter.modelUrl || undefined,
                 modelConfig,
                 appearanceConfig,
-                equipment: (equipmentDrafts[previewCharacter.id] ?? previewCharacter.equipment ?? []).map((attachment) => ({ ...attachment, object: libraryObjects.find((item) => item.id === attachment.objectId) })),
+                equipment: (equipmentDraftsRef.current[previewCharacter.id] ?? previewCharacter.equipment ?? []).map((attachment) => ({ ...attachment, object: libraryObjects.find((item) => item.id === attachment.objectId) })),
             },
         }, HEROES_3D_COMBAT_ORIGIN);
     }, [previewCharacter, previewFrameReady, drafts, appearanceJson, equipmentDrafts, libraryObjects]);
@@ -921,9 +926,10 @@ export function CharacterRigsClient({ characters, query }: Props) {
                 const detail = failedSections.length ? " Failed sections: " + failedSections.join(", ") + "." : "";
                 throw new Error("Save All: " + (typeof result.error === "string" ? result.error : "database verification failed (HTTP " + response.status + ").") + detail);
             }
-            const savedEquipment = { ...equipmentDraftsRef.current, [characterId]: (result.equipment as Array<Omit<EquipmentAttachment, "object">>).map((item) => ({ ...item, object: libraryObjects.find((libraryItem) => libraryItem.id === item.objectId) })) };
-            equipmentDraftsRef.current = savedEquipment;
-            setEquipmentDrafts(savedEquipment);
+            // The submitted draft is already the authoritative client state.
+            // Replacing it with the API's normalized read-back here would trigger
+            // the preview-update effect immediately after Save All and could echo
+            // a stale React render snapshot over the live gizmo transform.
             setSaved((current) => ({ ...current, [characterId]: "All changes saved to the database." }));
         } catch (error) {
             setErrors((current) => ({ ...current, [characterId]: error instanceof Error ? error.message : "Unable to save all changes. Please try again." }));
