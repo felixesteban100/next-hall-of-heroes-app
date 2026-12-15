@@ -106,10 +106,11 @@ type PreviewPartInspectorProps = {
     onAdd: () => void;
     onRemove: () => void;
     onUpdate: (patch: Record<string, unknown>) => void;
+    onStartSurfacePick: () => void;
     availableRigNodes?: string[];
 };
 
-function PreviewPartInspector({ part, parts, selectedId, onSelect, onAdd, onRemove, onUpdate, availableRigNodes = [] }: PreviewPartInspectorProps) {
+function PreviewPartInspector({ part, parts, selectedId, onSelect, onAdd, onRemove, onUpdate, onStartSurfacePick, availableRigNodes = [] }: PreviewPartInspectorProps) {
     const [collapsed, setCollapsed] = useState(false);
     const material = part?.material ?? {};
     const effect = part?.effect ?? {};
@@ -149,6 +150,14 @@ function PreviewPartInspector({ part, parts, selectedId, onSelect, onAdd, onRemo
                 </label>
                 {!part ? <p className="rounded-md bg-white/5 p-3 text-xs text-slate-300">Add a 3D part or select one to edit its properties here.</p> : <>
                     <div className="flex items-center justify-between gap-2"><span className="truncate text-xs font-semibold">{String(part.id)}</span><button type="button" onClick={onRemove} className="text-[11px] text-rose-300 hover:text-rose-200">Remove</button></div>
+                    <section className="space-y-2 rounded-md border border-emerald-400/30 p-2">
+                        <div><p className="text-[11px] font-semibold text-emerald-200">Direct surface placement</p><p className="text-[10px] text-slate-400">Choose a visible spot on the model. The selected mesh becomes the attachment parent; you can switch back to the semantic bone below.</p></div>
+                        <div className="flex flex-wrap gap-2">
+                            <button type="button" onClick={onStartSurfacePick} className="rounded-md border border-emerald-300/50 bg-emerald-500/15 px-2 py-1.5 text-[11px] text-emerald-100 hover:bg-emerald-500/25">Click model to place</button>
+                            <button type="button" onClick={() => onUpdate({ placement: { mode: "bone" } })} className="rounded-md border border-white/20 px-2 py-1.5 text-[11px] hover:bg-white/10">Use bone parent</button>
+                        </div>
+                        <p className="text-[10px] text-slate-400">Current parent: {part.placement?.mode === "surface" ? String(part.placement.parentNodeName ?? "surface") : "semantic bone"}</p>
+                    </section>
                     <div className="grid grid-cols-2 gap-2">
                         <label className="space-y-1 text-[11px]"><span>Shape / effect</span><select className={field} value={String(part.assetId ?? "armor_plate")} onChange={(event) => {
                             const assetId = event.target.value;
@@ -523,6 +532,30 @@ export function CharacterRigsClient({ characters, query }: Props) {
             if (event.data?.type === "HEROES_APPEARANCE_PART_NOT_EDITABLE") {
                 const partId = event.data.payload?.id;
                 setErrors((current) => ({ ...current, ...(previewCharacterId === null ? {} : { [previewCharacterId]: `Part ${partId} is not currently supported by the 3D placement editor (GLB custom-part loading is not enabled yet).` }) }));
+                return;
+            }
+            if (event.data?.type === "HEROES_APPEARANCE_SURFACE_PICKED") {
+                const characterId = previewCharacterId;
+                const payload = event.data.payload;
+                const validVector = (value: unknown): value is [number, number, number] => Array.isArray(value) && value.length === 3 && value.every((part) => typeof part === "number" && Number.isFinite(part));
+                if (characterId === null || !payload || typeof payload.id !== "string" || typeof payload.parentNodeName !== "string"
+                    || !validVector(payload.position) || !validVector(payload.rotation) || !validVector(payload.scale)) return;
+                updateAppearanceJson((current) => {
+                    try {
+                        const config = JSON.parse(current[characterId] ?? "{}") as Record<string, any>;
+                        if (!Array.isArray(config.customParts)) return current;
+                        const index = config.customParts.findIndex((part: any) => part?.id === payload.id);
+                        if (index < 0) return current;
+                        config.customParts[index] = {
+                            ...config.customParts[index],
+                            placement: { mode: "surface", parentNodeName: payload.parentNodeName },
+                            position: payload.position, rotation: payload.rotation, scale: payload.scale,
+                        };
+                        return { ...current, [characterId]: JSON.stringify(config, null, 2) };
+                    } catch { return current; }
+                });
+                setSaved((current) => ({ ...current, [characterId]: "" }));
+                setErrors((current) => ({ ...current, [characterId]: "" }));
                 return;
             }
             if (event.data?.type === "HEROES_APPEARANCE_PART_TRANSFORM_CHANGE") {
@@ -1251,6 +1284,11 @@ export function CharacterRigsClient({ characters, query }: Props) {
                                         setPreviewCustomPartId(remaining[0]?.id ?? "");
                                     }}
                                     onUpdate={(patch) => updateCustomPart(previewCharacter.id, selectedPreviewPartIndex, patch)}
+                                    onStartSurfacePick={() => {
+                                        const frame = document.getElementById("character-appearance-preview-frame") as HTMLIFrameElement | null;
+                                        frame?.contentWindow?.postMessage({ type: "HEROES_APPEARANCE_PREVIEW_SURFACE_PICK_MODE", enabled: true }, HEROES_3D_COMBAT_ORIGIN);
+                                        setErrors((current) => ({ ...current, [previewCharacter.id]: "Click the desired visible surface on the 3D character to place this attachment." }));
+                                    }}
                                     availableRigNodes={availableRigNodes}
                                 />
                             </div>
