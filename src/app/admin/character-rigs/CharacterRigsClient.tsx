@@ -852,22 +852,26 @@ export function CharacterRigsClient({ characters, query }: Props) {
         setSaved((current) => ({ ...current, [characterId]: "" }));
         setErrors((current) => ({ ...current, [characterId]: "" }));
         try {
-            const saveSection = async (section: string, body: Record<string, unknown>) => {
-                const response = await fetch("/api/admin/character-rigs", { method: "PATCH", headers: { "Content-Type": "application/json" }, credentials: "same-origin", cache: "no-store", body: JSON.stringify({ characterId, ...body }) });
-                const raw = await response.text();
-                let result: Record<string, any> = {};
-                try { result = raw ? JSON.parse(raw) as Record<string, any> : {}; }
-                catch { throw new Error(section + ": server returned an unreadable response (HTTP " + response.status + ")."); }
-                if (!response.ok || result.success !== true) throw new Error(section + ": " + (typeof result.error === "string" ? result.error : "save failed (HTTP " + response.status + ")"));
-                return result;
-            };
-            const rigResult = await saveSection("Character rig", { modelConfig: { bodyType: draft.bodyType, bodySize: draft.bodySize, proportions: draft.proportions, floorOffset: draft.floorOffset } });
-            if (rigResult.verified !== true) throw new Error("Character rig: database read-back verification was not completed.");
-            const equipmentResult = await saveSection("Equipment", { equipmentConfigAction: "save", equipment: normalizeEquipmentAttachments(equipmentDraftsRef.current[characterId] ?? []) });
-            if (equipmentResult.verified !== true || !Array.isArray(equipmentResult.equipment)) throw new Error("Equipment: database read-back verification was not completed.");
-            const appearanceResult = await saveSection("Appearance and cape anchors", { appearanceConfigAction: "save_draft", appearanceConfig });
-            if (appearanceResult.verified !== true) throw new Error("Appearance and cape anchors: database read-back verification was not completed.");
-            if (character.appearanceProfile) await saveSection("Appearance review notes", { appearanceProfileAction: "save_notes", reviewNotes: reviewNotes[characterId] ?? "" });
+            const response = await fetch("/api/admin/character-rigs", {
+                method: "PATCH", headers: { "Content-Type": "application/json" },
+                credentials: "same-origin", cache: "no-store",
+                body: JSON.stringify({
+                    characterId, saveAllConfigAction: "save",
+                    saveAll: {
+                        modelConfig: { bodyType: draft.bodyType, bodySize: draft.bodySize, proportions: draft.proportions, floorOffset: draft.floorOffset },
+                        equipment: normalizeEquipmentAttachments(equipmentDraftsRef.current[characterId] ?? []),
+                        appearanceConfig,
+                        ...(character.appearanceProfile ? { reviewNotes: reviewNotes[characterId] ?? "" } : {}),
+                    },
+                }),
+            });
+            const raw = await response.text();
+            let result: Record<string, any> = {};
+            try { result = raw ? JSON.parse(raw) as Record<string, any> : {}; }
+            catch { throw new Error("Save All: server returned an unreadable response (HTTP " + response.status + ")."); }
+            if (!response.ok || result.success !== true || result.verified !== true || !Array.isArray(result.equipment)) {
+                throw new Error("Save All: " + (typeof result.error === "string" ? result.error : "database verification failed (HTTP " + response.status + ")."));
+            }
             const savedEquipment = { ...equipmentDraftsRef.current, [characterId]: (equipmentResult.equipment as Array<Omit<EquipmentAttachment, "object">>).map((item) => ({ ...item, object: libraryObjects.find((libraryItem) => libraryItem.id === item.objectId) })) };
             equipmentDraftsRef.current = savedEquipment;
             setEquipmentDrafts(savedEquipment);
