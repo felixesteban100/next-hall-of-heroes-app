@@ -861,10 +861,12 @@ export function CharacterRigsClient({ characters, query }: Props) {
                 if (!response.ok || result.success !== true) throw new Error(section + ": " + (typeof result.error === "string" ? result.error : "save failed (HTTP " + response.status + ")"));
                 return result;
             };
-            await saveSection("Character rig", { modelConfig: { bodyType: draft.bodyType, bodySize: draft.bodySize, proportions: draft.proportions, floorOffset: draft.floorOffset } });
+            const rigResult = await saveSection("Character rig", { modelConfig: { bodyType: draft.bodyType, bodySize: draft.bodySize, proportions: draft.proportions, floorOffset: draft.floorOffset } });
+            if (rigResult.verified !== true) throw new Error("Character rig: database read-back verification was not completed.");
             const equipmentResult = await saveSection("Equipment", { equipmentConfigAction: "save", equipment: normalizeEquipmentAttachments(equipmentDraftsRef.current[characterId] ?? []) });
-            if (!Array.isArray(equipmentResult.equipment)) throw new Error("Equipment: server did not confirm the saved equipment list.");
-            await saveSection("Appearance and cape anchors", { appearanceConfigAction: "save_draft", appearanceConfig });
+            if (equipmentResult.verified !== true || !Array.isArray(equipmentResult.equipment)) throw new Error("Equipment: database read-back verification was not completed.");
+            const appearanceResult = await saveSection("Appearance and cape anchors", { appearanceConfigAction: "save_draft", appearanceConfig });
+            if (appearanceResult.verified !== true) throw new Error("Appearance and cape anchors: database read-back verification was not completed.");
             if (character.appearanceProfile) await saveSection("Appearance review notes", { appearanceProfileAction: "save_notes", reviewNotes: reviewNotes[characterId] ?? "" });
             const savedEquipment = { ...equipmentDraftsRef.current, [characterId]: (equipmentResult.equipment as Array<Omit<EquipmentAttachment, "object">>).map((item) => ({ ...item, object: libraryObjects.find((libraryItem) => libraryItem.id === item.objectId) })) };
             equipmentDraftsRef.current = savedEquipment;
