@@ -3,6 +3,7 @@ export type PowerBehaviorId =
     | "projectile"
     | "area-explosion"
     | "dash"
+    | "jump"
     | "flight"
     | "grab-throw"
     | "defensive-shield"
@@ -49,6 +50,7 @@ export const POWER_BEHAVIOR_LIBRARY: PowerBehaviorPreset[] = [
     { id: "projectile", name: "Projectile", description: "Launch a moving attack toward a selected target.", role: "Offensive", mechanic: "energy-projection", motion: "project", bodyPart: "right-arm", targetType: "Single Target", range: "Ranged", note: "Projectile travel and impact visuals are presentation; the action owns the hit result." },
     { id: "area-explosion", name: "Area Explosion", description: "Resolve an attack against eligible targets around a chosen location.", role: "Offensive", mechanic: "energy-projection", motion: "project", bodyPart: "both-arms", targetType: "Area of Effect (AoE)", range: "Ranged", note: "Target selection and maxTargets remain explicit action settings." },
     { id: "dash", name: "Dash", description: "Move the acting character rapidly to a legal destination.", role: "Utility", mechanic: "teleport", motion: "leap", bodyPart: "whole-body", targetType: "Self", range: "Global", note: "Must use battlefield movement validation; never place a unit on an occupied hex." },
+    { id: "jump", name: "Jump", description: "Leap through a legal battlefield path to a reachable destination.", role: "Utility", mechanic: "strength", motion: "leap", bodyPart: "whole-body", targetType: "Self", range: "Global", note: "Movement is validated and resolved by the battlefield; the jump arc is character choreography." },
     { id: "flight", name: "Flight", description: "Enable aerial movement or a flight state.", role: "Utility", mechanic: "flight", motion: "leap", bodyPart: "whole-body", targetType: "Self", range: "Self", note: "Movement state belongs to the action behavior, not decorative effects." },
     { id: "grab-throw", name: "Grab & Throw", description: "Grab a valid target and move or throw it to a legal destination.", role: "Control", mechanic: "strength", motion: "grab", bodyPart: "both-arms", targetType: "Single Target", range: "Melee", note: "Validate target and landing hex; resolve damage/status once through Combat Resolution." },
     { id: "defensive-shield", name: "Defensive Shield", description: "Create a defensive state that mitigates incoming damage.", role: "Defensive", mechanic: "force-field", motion: "guard", bodyPart: "whole-body", targetType: "Self", range: "Self", note: "Shield visuals do not independently reduce damage; the combat outcome owns mitigation." },

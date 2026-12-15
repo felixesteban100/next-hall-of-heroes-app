@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { collectionPowers } from "@/db/mongodb";
 import { PowerActionsClient, type PowerActionRow } from "./PowerActionsClient";
+import type { PowerVisualProfile } from "@/types";
+import { db } from "@/db/mongodb";
 
 export const metadata: Metadata = {
     title: "Power Actions",
@@ -18,5 +20,6 @@ export default async function PowerActionsPage() {
         combatRole: power.combatRole ?? "",
         actions: Array.isArray(power.actions) ? power.actions : [],
     }));
-    return <PowerActionsClient powers={rows} />;
+    const visualProfiles = await db.collection<PowerVisualProfile>("powerVisualProfiles").find({}, { projection: { _id: 0 } }).sort({ name: 1 }).toArray();
+    return <PowerActionsClient powers={rows} initialProfiles={visualProfiles} />;
 }

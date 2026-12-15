@@ -94,11 +94,12 @@ export async function GET(request: Request) {
   }
 
   try {
-    const [rawCharacters, powers, teams, universes] = await Promise.all([
+    const [rawCharacters, powers, teams, universes, powerVisualProfiles] = await Promise.all([
       collectionCharacters.find({}, { projection: { _id: 0 } }).toArray(),
       collectionPowers.find({}, { projection: { _id: 0 } }).toArray(),
       collectionTeams.find({}, { projection: { _id: 0 } }).toArray(),
       collectionUniverses.find({}, { projection: { _id: 0 } }).toArray(),
+      db.collection("powerVisualProfiles").find({}, { projection: { _id: 0 } }).toArray(),
     ]);
 
     const equippedObjectIds = [...new Set(rawCharacters.flatMap((character) => {
@@ -133,12 +134,13 @@ export async function GET(request: Request) {
 
     return NextResponse.json(
       {
-        data: { characters, powers, teams, universes },
+        data: { characters, powers, teams, universes, powerVisualProfiles },
         meta: {
           characterCount: characters.length,
           powerCount: powers.length,
           teamCount: teams.length,
           universeCount: universes.length,
+          powerVisualProfileCount: powerVisualProfiles.length,
         },
       },
       { headers: { "Cache-Control": "no-store" } },

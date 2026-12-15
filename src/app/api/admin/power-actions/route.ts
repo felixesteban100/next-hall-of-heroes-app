@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { collectionPowers } from "@/db/mongodb";
+import { collectionPowers, db } from "@/db/mongodb";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
 import type { PowerAction } from "@/types";
 import { POWER_BEHAVIOR_LIBRARY } from "@/lib/power-behaviors";
@@ -28,6 +28,15 @@ function validateActions(value: unknown): value is PowerAction[] {
         if (!targets.includes(String(action.targetType))) return false;
         if (action.isDefault === true) defaults++;
         if (action.isDefault !== undefined && typeof action.isDefault !== "boolean") return false;
+        if (action.visualProfileIds !== undefined && (!Array.isArray(action.visualProfileIds) || action.visualProfileIds.length > 12 || !action.visualProfileIds.every(id => typeof id === "string" && /^[\w-]{1,100}$/.test(id)))) return false;
+        if (action.characterAnimation !== undefined) {
+            if (!action.characterAnimation || typeof action.characterAnimation !== "object") return false;
+            const animation = action.characterAnimation as Record<string, unknown>;
+            if (Object.values(animation).some(value => typeof value !== "string" || value.length > 100)) return false;
+        }
+        for (const field of ["reactionAnimation", "impactPresentation", "soundCue"] as const) {
+            if (action[field] !== undefined && (typeof action[field] !== "string" || action[field].length > 200)) return false;
+        }
         if (action.statusEffects !== undefined) {
             if (!Array.isArray(action.statusEffects) || action.statusEffects.length > 12) return false;
             for (const effect of action.statusEffects) {
@@ -66,6 +75,11 @@ export async function PATCH(request: NextRequest) {
         }
         if (!validateActions(body.actions)) {
             return NextResponse.json({ error: "Actions contain invalid fields or more than one default technique." }, { status: 400 });
+        }
+        const requestedProfileIds = [...new Set(body.actions.flatMap(action => action.visualProfileIds ?? []))];
+        if (requestedProfileIds.length) {
+            const found = await db.collection("powerVisualProfiles").countDocuments({ id: { $in: requestedProfileIds } });
+            if (found !== requestedProfileIds.length) return NextResponse.json({ error: "One or more selected visual profiles no longer exist. Reload the library and try again." }, { status: 400 });
         }
         const result = await collectionPowers.updateOne(
             { id: body.powerId },

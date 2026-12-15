@@ -132,11 +132,11 @@ export async function PATCH(request: NextRequest) {
             if (!write.matchedCount) return NextResponse.json({ error: "Character not found." }, { status: 404 });
             const persisted = await collectionCharacters.findOne({ id: body.characterId }, {
                 projection: { _id: 0, modelConfig: 1, equipment: 1, appearanceConfig: 1, appearanceProfile: 1 },
-            });
+            }) as ({ modelConfig?: CharacterModelConfig; equipment?: EquipmentAttachment[]; appearanceConfig?: CharacterAppearanceConfig; appearanceProfile?: { reviewNotes?: string } } | null);
             const verification = {
-                modelConfig: Boolean(persisted) && JSON.stringify(persisted.modelConfig) === JSON.stringify(normalizedModelConfig),
-                equipment: Boolean(persisted) && JSON.stringify(persisted.equipment ?? []) === JSON.stringify(normalizedEquipment),
-                appearanceConfig: Boolean(persisted) && JSON.stringify(persisted.appearanceConfig) === JSON.stringify(normalizedAppearance),
+                modelConfig: Boolean(persisted) && JSON.stringify(persisted?.modelConfig) === JSON.stringify(normalizedModelConfig),
+                equipment: Boolean(persisted) && JSON.stringify(persisted?.equipment ?? []) === JSON.stringify(normalizedEquipment),
+                appearanceConfig: Boolean(persisted) && JSON.stringify(persisted?.appearanceConfig) === JSON.stringify(normalizedAppearance),
                 reviewNotes: typeof body.saveAll.reviewNotes !== "string" || persisted?.appearanceProfile?.reviewNotes === body.saveAll.reviewNotes.slice(0, 1000),
             };
             if (!persisted || Object.values(verification).some((matches) => !matches)) {
@@ -213,7 +213,7 @@ export async function PATCH(request: NextRequest) {
             }));
             const result = await collectionCharacters.updateOne({ id: body.characterId }, { $set: { equipment } });
             if (!result.matchedCount) return NextResponse.json({ error: "Character not found." }, { status: 404 });
-            const persisted = await collectionCharacters.findOne({ id: body.characterId }, { projection: { _id: 0, equipment: 1 } });
+            const persisted = await collectionCharacters.findOne({ id: body.characterId }, { projection: { _id: 0, equipment: 1 } }) as ({ equipment?: EquipmentAttachment[] } | null);
             if (!persisted || JSON.stringify(persisted.equipment ?? []) !== JSON.stringify(equipment)) {
                 return NextResponse.json({ error: "Equipment write did not persist. The database read-back did not match the submitted equipment." }, { status: 500 });
             }

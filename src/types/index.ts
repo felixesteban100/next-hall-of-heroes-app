@@ -203,6 +203,19 @@ export type PowerActionExecution = {
     maxTargets?: number;
 };
 
+export type PowerVisualType = "beam" | "projectile" | "force-field" | "construct" | "chains" | "aura" | "shockwave" | "impact";
+export type PowerVisualAnchor = "actor" | "eyes" | "head" | "left-hand" | "right-hand" | "target" | "impact" | "midpoint";
+export type PowerVisualProfile = {
+    id: string; name: string; type: PowerVisualType; primaryColor: string; secondaryColor: string;
+    intensity: number; durationMs: number; shape?: "sphere" | "ring" | "disc" | "column" | "cube" | "links" | "custom";
+    dimensions?: { width?: number; height?: number; depth?: number; radius?: number };
+    animationCue?: "pulse" | "travel" | "expand" | "orbit" | "flicker" | "rise" | "fade";
+    timing?: { startMs?: number; endMs?: number };
+    origin?: { anchor?: PowerVisualAnchor; offset?: [number, number, number] };
+    destination?: { anchor?: PowerVisualAnchor; offset?: [number, number, number] };
+    modelUrl?: string;
+};
+
 export type PowerAction = {
     id?: string;
     name: string;
@@ -213,6 +226,12 @@ export type PowerAction = {
     targetType?: PowerTargetType;
     isDefault?: boolean;
     execution?: PowerActionExecution;
+    visualProfileIds?: string[];
+    visualProfiles?: PowerVisualProfile[];
+    characterAnimation?: { cast?: string; movement?: string; recovery?: string };
+    reactionAnimation?: string;
+    impactPresentation?: string;
+    soundCue?: string;
     /** Explicit action-level effects override parent effects; [] means no inherited effects. */
     statusEffects?: PowerStatusEffect[];
 };
