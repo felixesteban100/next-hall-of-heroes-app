@@ -569,7 +569,13 @@ export function CharacterRigsClient({ characters, query }: Props) {
                         if (!Array.isArray(config.customParts)) return current;
                         const index = config.customParts.findIndex((part: any) => part?.id === payload.id);
                         if (index < 0) return current;
-                        config.customParts[index] = { ...config.customParts[index], position: payload.position, rotation: payload.rotation, scale: payload.scale };
+                        config.customParts[index] = {
+                            ...config.customParts[index],
+                            ...(payload.placement && (payload.placement.mode === "bone" || payload.placement.mode === "surface")
+                                ? { placement: payload.placement }
+                                : {}),
+                            position: payload.position, rotation: payload.rotation, scale: payload.scale,
+                        };
                         return { ...current, [characterId]: JSON.stringify(config, null, 2) };
                     } catch { return current; }
                 });
