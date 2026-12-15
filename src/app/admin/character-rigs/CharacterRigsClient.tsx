@@ -463,6 +463,7 @@ export function CharacterRigsClient({ characters, query }: Props) {
     // transform event can arrive immediately before Save All is clicked; React's
     // queued state update must not let the save read the previous transform.
     const appearanceJsonRef = useRef(appearanceJson);
+    const pendingPreviewFlushesRef = useRef(new Map<string, { resolve: () => void; reject: (error: Error) => void; timeout: ReturnType<typeof setTimeout> }>());
     function updateAppearanceJson(updater: (current: Record<number, string>) => Record<number, string>) {
         const next = updater(appearanceJsonRef.current);
         appearanceJsonRef.current = next;
@@ -559,6 +560,46 @@ export function CharacterRigsClient({ characters, query }: Props) {
                 });
                 setSaved((current) => ({ ...current, [characterId]: "" }));
                 setErrors((current) => ({ ...current, [characterId]: "" }));
+                return;
+            }
+            if (event.data?.type === "HEROES_APPEARANCE_PREVIEW_TRANSFORMS_FLUSHED" ||
+                event.data?.type === "HEROES_APPEARANCE_PREVIEW_TRANSFORMS_FLUSH_FAILED") {
+                const requestId = event.data.requestId;
+                if (typeof requestId !== "string") return;
+                const pending = pendingPreviewFlushesRef.current.get(requestId);
+                if (!pending) return;
+                clearTimeout(pending.timeout);
+                pendingPreviewFlushesRef.current.delete(requestId);
+                if (event.data.type === "HEROES_APPEARANCE_PREVIEW_TRANSFORMS_FLUSH_FAILED") {
+                    pending.reject(new Error(typeof event.data.reason === "string" ? event.data.reason : "The 3D preview could not confirm its final transform."));
+                    return;
+                }
+                const characterId = previewCharacterId;
+                const payload = event.data.payload;
+                const validVector = (value: unknown): value is [number, number, number] =>
+                    Array.isArray(value) && value.length === 3 && value.every((part) => typeof part === "number" && Number.isFinite(part));
+                if (characterId === null || !payload || typeof payload.id !== "string" ||
+                    !validVector(payload.position) || !validVector(payload.rotation) || !validVector(payload.scale)) {
+                    pending.reject(new Error("The 3D preview returned an invalid custom-part transform. Nothing was saved."));
+                    return;
+                }
+                updateAppearanceJson((current) => {
+                    try {
+                        const config = JSON.parse(current[characterId] ?? "{}") as Record<string, any>;
+                        if (!Array.isArray(config.customParts)) return current;
+                        const index = config.customParts.findIndex((part: any) => part?.id === payload.id);
+                        if (index < 0) return current;
+                        config.customParts[index] = {
+                            ...config.customParts[index],
+                            ...(payload.placement && (payload.placement.mode === "bone" || payload.placement.mode === "surface")
+                                ? { placement: payload.placement }
+                                : {}),
+                            position: payload.position, rotation: payload.rotation, scale: payload.scale,
+                        };
+                        return { ...current, [characterId]: JSON.stringify(config, null, 2) };
+                    } catch { return current; }
+                });
+                pending.resolve();
                 return;
             }
             if (event.data?.type === "HEROES_APPEARANCE_PART_TRANSFORM_CHANGE") {
@@ -902,6 +943,26 @@ export function CharacterRigsClient({ characters, query }: Props) {
         setSaved((current) => ({ ...current, [characterId]: "" }));
         setErrors((current) => ({ ...current, [characterId]: "" }));
         try {
+            // Require an explicit final transform snapshot from the live 3D preview.
+            if (previewCharacterId === characterId && previewCustomPartId) {
+                const frame = document.getElementById("character-appearance-preview-frame") as HTMLIFrameElement | null;
+                if (!HEROES_3D_COMBAT_ORIGIN || !frame?.contentWindow || !previewFrameReady) {
+                    throw new Error("The 3D preview is not ready to confirm the selected custom part. Nothing was saved.");
+                }
+                const requestId = `custom-part-flush-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+                await new Promise<void>((resolve, reject) => {
+                    const timeout = setTimeout(() => {
+                        pendingPreviewFlushesRef.current.delete(requestId);
+                        reject(new Error("The 3D preview did not confirm the latest custom-part transform. Nothing was saved; try again."));
+                    }, 3000);
+                    pendingPreviewFlushesRef.current.set(requestId, { resolve, reject, timeout });
+                    frame.contentWindow!.postMessage({
+                        type: "HEROES_APPEARANCE_PREVIEW_FLUSH_CUSTOM_PART_TRANSFORM",
+                        requestId,
+                    }, HEROES_3D_COMBAT_ORIGIN);
+                });
+                appearanceConfig = JSON.parse(appearanceJsonRef.current[characterId] ?? "{}") as Record<string, unknown>;
+            }
             const response = await fetch("/api/admin/character-rigs", {
                 method: "PATCH", headers: { "Content-Type": "application/json" },
                 credentials: "same-origin", cache: "no-store",
