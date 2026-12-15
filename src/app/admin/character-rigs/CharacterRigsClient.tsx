@@ -739,7 +739,7 @@ export function CharacterRigsClient({ characters, query }: Props) {
 
     function updateAppearanceField(characterId: number, path: string[], value: string | number) {
         try {
-            const config = JSON.parse(appearanceJson[characterId] ?? "{}") as Record<string, any>;
+            const config = JSON.parse(appearanceJsonRef.current[characterId] ?? "{}") as Record<string, any>;
             let target: Record<string, any> = config;
             for (const key of path.slice(0, -1)) {
                 if (!target[key] || typeof target[key] !== "object" || Array.isArray(target[key])) target[key] = {};
@@ -756,7 +756,7 @@ export function CharacterRigsClient({ characters, query }: Props) {
 
     function addCustomPart(characterId: number) {
         try {
-            const config = JSON.parse(appearanceJson[characterId] ?? "{}") as Record<string, any>;
+            const config = JSON.parse(appearanceJsonRef.current[characterId] ?? "{}") as Record<string, any>;
             const parts = Array.isArray(config.customParts) ? config.customParts : [];
             const newPart = {
                 id: `custom-part-${Date.now()}`,
@@ -781,7 +781,7 @@ export function CharacterRigsClient({ characters, query }: Props) {
 
     function updateCustomPart(characterId: number, index: number, update: Record<string, unknown>) {
         try {
-            const config = JSON.parse(appearanceJson[characterId] ?? "{}") as Record<string, any>;
+            const config = JSON.parse(appearanceJsonRef.current[characterId] ?? "{}") as Record<string, any>;
             if (!Array.isArray(config.customParts) || !config.customParts[index]) return;
             config.customParts[index] = { ...config.customParts[index], ...update };
             updateAppearanceJson((current) => ({ ...current, [characterId]: JSON.stringify(config, null, 2) }));
@@ -794,7 +794,7 @@ export function CharacterRigsClient({ characters, query }: Props) {
 
     function removeCustomPart(characterId: number, index: number) {
         try {
-            const config = JSON.parse(appearanceJson[characterId] ?? "{}") as Record<string, any>;
+            const config = JSON.parse(appearanceJsonRef.current[characterId] ?? "{}") as Record<string, any>;
             if (!Array.isArray(config.customParts)) return;
             config.customParts = config.customParts.filter((_: unknown, partIndex: number) => partIndex !== index);
             updateAppearanceJson((current) => ({ ...current, [characterId]: JSON.stringify(config, null, 2) }));
@@ -1234,6 +1234,7 @@ export function CharacterRigsClient({ characters, query }: Props) {
                                 <Button type="button" size="sm" variant={previewTransformMode === "position" ? "default" : "outline"} onClick={() => { setPreviewTransformMode("position"); document.getElementById("character-appearance-preview-frame") && (document.getElementById("character-appearance-preview-frame") as HTMLIFrameElement).contentWindow?.postMessage({ type: "HEROES_APPEARANCE_PREVIEW_TRANSFORM_MODE", mode: "position" }, HEROES_3D_COMBAT_ORIGIN); }}>↔ Move</Button>
                                 <Button type="button" size="sm" variant={previewTransformMode === "rotation" ? "default" : "outline"} onClick={() => { setPreviewTransformMode("rotation"); document.getElementById("character-appearance-preview-frame") && (document.getElementById("character-appearance-preview-frame") as HTMLIFrameElement).contentWindow?.postMessage({ type: "HEROES_APPEARANCE_PREVIEW_TRANSFORM_MODE", mode: "rotation" }, HEROES_3D_COMBAT_ORIGIN); }}>⟳ Rotate</Button>
                                 <Button type="button" size="sm" variant={previewTransformMode === "scale" ? "default" : "outline"} onClick={() => { setPreviewTransformMode("scale"); document.getElementById("character-appearance-preview-frame") && (document.getElementById("character-appearance-preview-frame") as HTMLIFrameElement).contentWindow?.postMessage({ type: "HEROES_APPEARANCE_PREVIEW_TRANSFORM_MODE", mode: "scale" }, HEROES_3D_COMBAT_ORIGIN); }}>⤢ Scale</Button>
+                                <Button type="button" size="sm" onClick={() => saveAllCharacter(previewCharacter)} disabled={saving !== null}>{saving === previewCharacter.id ? <><LoaderCircle className="size-4 animate-spin" /> Saving…</> : <><Check className="size-4" /> Save All</>}</Button>
                                 <Button type="button" variant="outline" size="sm" onClick={() => { setPreviewCharacterId(null); setPreviewFrameReady(false); }}>Close preview</Button>
                             </div>
                         </div>
