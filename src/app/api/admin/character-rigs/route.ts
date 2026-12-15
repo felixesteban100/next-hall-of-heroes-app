@@ -7,6 +7,7 @@ import type { CharacterAppearanceConfig } from "@/types/character-appearance";
 type EquipmentAttachment = {
     objectId: string;
     attachmentPoint: string;
+    placement?: { mode: "bone" | "surface"; parentNodeName?: string };
     position: [number, number, number];
     rotation: [number, number, number];
     scale: [number, number, number];
@@ -110,6 +111,9 @@ export async function PATCH(request: NextRequest) {
             };
             const normalizedEquipment = submittedEquipment.map(item => ({
                 objectId: item.objectId, attachmentPoint: item.attachmentPoint,
+                ...(item.placement && (item.placement.mode === "bone" || item.placement.mode === "surface")
+                    ? { placement: { mode: item.placement.mode, ...(typeof item.placement.parentNodeName === "string" ? { parentNodeName: item.placement.parentNodeName } : {}) } }
+                    : {}),
                 position: item.position, rotation: item.rotation, scale: item.scale,
             }));
             const normalizedAppearance = {
@@ -197,6 +201,9 @@ export async function PATCH(request: NextRequest) {
             }
             const equipment = body.equipment.map((item) => ({
                 objectId: item.objectId, attachmentPoint: item.attachmentPoint,
+                ...(item.placement && (item.placement.mode === "bone" || item.placement.mode === "surface")
+                    ? { placement: { mode: item.placement.mode, ...(typeof item.placement.parentNodeName === "string" ? { parentNodeName: item.placement.parentNodeName } : {}) } }
+                    : {}),
                 position: item.position, rotation: item.rotation, scale: item.scale,
             }));
             const result = await collectionCharacters.updateOne({ id: body.characterId }, { $set: { equipment } });
