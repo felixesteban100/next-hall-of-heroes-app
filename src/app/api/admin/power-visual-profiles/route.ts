@@ -18,7 +18,7 @@ function validProfile(value: unknown): value is PowerVisualProfile {
     if (typeof p.intensity !== "number" || !Number.isFinite(p.intensity) || p.intensity < 0 || p.intensity > 100 || typeof p.durationMs !== "number" || !Number.isInteger(p.durationMs) || p.durationMs < 80 || p.durationMs > 10000) return false;
     if (p.shape !== undefined && !shapes.includes(String(p.shape))) return false;
     if (p.animationCue !== undefined && !cues.includes(String(p.animationCue))) return false;
-    if (typeof p.modelUrl === "string" && (p.modelUrl.length > 2048 || !/^https?:\/\//i.test(p.modelUrl))) return false;
+    if (p.modelUrl !== undefined && (typeof p.modelUrl !== "string" || p.modelUrl.length > 2048 || (p.modelUrl.length > 0 && !/^https?:\/\//i.test(p.modelUrl)))) return false;
     for (const key of ["origin", "destination"] as const) {
         if (p[key] === undefined) continue;
         if (!p[key] || typeof p[key] !== "object") return false;
