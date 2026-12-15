@@ -833,72 +833,46 @@ export function CharacterRigsClient({ characters, query }: Props) {
     }
 
     async function saveAllCharacter(character: RigCharacter) {
-        const draft = drafts[character.id] ?? {
-            bodyType: inferredBodyType(character.gender),
-            bodySize: "normal",
-            proportions: { ...DEFAULT_PROPORTIONS },
-            floorOffset: 0,
-        };
+        const characterId = character.id;
+        const draft = drafts[characterId] ?? { bodyType: inferredBodyType(character.gender), bodySize: "normal", proportions: { ...DEFAULT_PROPORTIONS }, floorOffset: 0 };
         let appearanceConfig: Record<string, unknown>;
         try {
-            const parsed = JSON.parse(appearanceJsonRef.current[character.id] ?? "{}");
+            const parsed = JSON.parse(appearanceJsonRef.current[characterId] ?? "{}");
             if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error();
-            appearanceConfig = parsed;
+            appearanceConfig = JSON.parse(JSON.stringify(parsed)) as Record<string, unknown>;
         } catch {
-            setErrors((current) => ({ ...current, [character.id]: "Appearance configuration must be a valid JSON object before saving." }));
+            setErrors((current) => ({ ...current, [characterId]: "Appearance configuration must be a valid JSON object before saving." }));
             return;
         }
         if (!draft.bodyType || !draft.bodySize) {
-            setErrors((current) => ({ ...current, [character.id]: "Choose a base rig and body size before saving." }));
+            setErrors((current) => ({ ...current, [characterId]: "Choose a base rig and body size before saving." }));
             return;
         }
-
-        setSaving(character.id);
-        setErrors((current) => ({ ...current, [character.id]: "" }));
+        setSaving(characterId);
+        setSaved((current) => ({ ...current, [characterId]: "" }));
+        setErrors((current) => ({ ...current, [characterId]: "" }));
         try {
-            const requests = [
-                fetch("/api/admin/character-rigs", {
-                    method: "PATCH", headers: { "Content-Type": "application/json" }, credentials: "same-origin",
-                    body: JSON.stringify({ characterId: character.id, modelConfig: { bodyType: draft.bodyType, bodySize: draft.bodySize, proportions: draft.proportions, floorOffset: draft.floorOffset } }),
-                }),
-                fetch("/api/admin/character-rigs", {
-                    method: "PATCH", headers: { "Content-Type": "application/json" }, credentials: "same-origin",
-                    body: JSON.stringify({ characterId: character.id, equipmentConfigAction: "save", equipment: normalizeEquipmentAttachments(equipmentDraftsRef.current[character.id] ?? []) }),
-                }),
-                fetch("/api/admin/character-rigs", {
-                    method: "PATCH", headers: { "Content-Type": "application/json" }, credentials: "same-origin",
-                    body: JSON.stringify({ characterId: character.id, appearanceConfigAction: "save_draft", appearanceConfig }),
-                }),
-                ...(character.appearanceProfile ? [fetch("/api/admin/character-rigs", {
-                    method: "PATCH", headers: { "Content-Type": "application/json" }, credentials: "same-origin",
-                    body: JSON.stringify({ characterId: character.id, appearanceProfileAction: "save_notes", reviewNotes: reviewNotes[character.id] ?? "" }),
-                })] : []),
-            ];
-            const responses = await Promise.all(requests);
-            const results = await Promise.all(responses.map(async (response) => {
-                const result = await response.json() as { error?: string; equipment?: Array<Omit<EquipmentAttachment, "object">> };
-                if (!response.ok) throw new Error(result.error || "One or more sections could not be saved.");
+            const saveSection = async (section: string, body: Record<string, unknown>) => {
+                const response = await fetch("/api/admin/character-rigs", { method: "PATCH", headers: { "Content-Type": "application/json" }, credentials: "same-origin", cache: "no-store", body: JSON.stringify({ characterId, ...body }) });
+                const raw = await response.text();
+                let result: Record<string, any> = {};
+                try { result = raw ? JSON.parse(raw) as Record<string, any> : {}; }
+                catch { throw new Error(section + ": server returned an unreadable response (HTTP " + response.status + ")."); }
+                if (!response.ok || result.success !== true) throw new Error(section + ": " + (typeof result.error === "string" ? result.error : "save failed (HTTP " + response.status + ")"));
                 return result;
-            }));
-            if (!Array.isArray(results[1]?.equipment)) throw new Error("The server did not confirm the saved equipment.");
-            const savedEquipment = {
-                ...equipmentDraftsRef.current,
-                [character.id]: (results[1].equipment ?? []).map((item) => ({
-                    ...item,
-                    object: libraryObjects.find((libraryItem) => libraryItem.id === item.objectId),
-                })),
             };
+            await saveSection("Character rig", { modelConfig: { bodyType: draft.bodyType, bodySize: draft.bodySize, proportions: draft.proportions, floorOffset: draft.floorOffset } });
+            const equipmentResult = await saveSection("Equipment", { equipmentConfigAction: "save", equipment: normalizeEquipmentAttachments(equipmentDraftsRef.current[characterId] ?? []) });
+            if (!Array.isArray(equipmentResult.equipment)) throw new Error("Equipment: server did not confirm the saved equipment list.");
+            await saveSection("Appearance and cape anchors", { appearanceConfigAction: "save_draft", appearanceConfig });
+            if (character.appearanceProfile) await saveSection("Appearance review notes", { appearanceProfileAction: "save_notes", reviewNotes: reviewNotes[characterId] ?? "" });
+            const savedEquipment = { ...equipmentDraftsRef.current, [characterId]: (equipmentResult.equipment as Array<Omit<EquipmentAttachment, "object">>).map((item) => ({ ...item, object: libraryObjects.find((libraryItem) => libraryItem.id === item.objectId) })) };
             equipmentDraftsRef.current = savedEquipment;
             setEquipmentDrafts(savedEquipment);
-            setSaved((current) => ({ ...current, [character.id]: "All changes saved" }));
+            setSaved((current) => ({ ...current, [characterId]: "All changes saved to the database." }));
         } catch (error) {
-            setErrors((current) => ({
-                ...current,
-                [character.id]: error instanceof Error ? error.message : "Unable to save all changes. Please try again.",
-            }));
-        } finally {
-            setSaving(null);
-        }
+            setErrors((current) => ({ ...current, [characterId]: error instanceof Error ? error.message : "Unable to save all changes. Please try again." }));
+        } finally { setSaving(null); }
     }
 
     async function reset(character: RigCharacter) {
@@ -1238,6 +1212,11 @@ export function CharacterRigsClient({ characters, query }: Props) {
                                 <Button type="button" variant="outline" size="sm" onClick={() => { setPreviewCharacterId(null); setPreviewFrameReady(false); }}>Close preview</Button>
                             </div>
                         </div>
+                        {(errors[previewCharacter.id] || saved[previewCharacter.id]) && (
+                            <div role="status" aria-live="polite" className={"border-b px-4 py-2 text-xs " + (errors[previewCharacter.id] ? "border-red-500/40 bg-red-950/50 text-red-200" : "border-emerald-500/30 bg-emerald-950/30 text-emerald-200")}>
+                                {errors[previewCharacter.id] || saved[previewCharacter.id]}
+                            </div>
+                        )}
                         {HEROES_3D_COMBAT_URL ? (
                             <div className="relative min-h-0 w-full flex-1 overflow-hidden bg-[#090f1b]">
                                 <iframe id="character-appearance-preview-frame" title={`3D character preview: ${previewCharacter.name}`} src={`${HEROES_3D_COMBAT_URL}/?appearancePreview=1`} className="absolute inset-0 h-full w-full bg-[#090f1b]" style={{ overscrollBehavior: "none", touchAction: "none" }} allow="fullscreen" />
