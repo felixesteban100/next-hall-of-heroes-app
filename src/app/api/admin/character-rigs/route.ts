@@ -107,7 +107,11 @@ export async function PATCH(request: NextRequest) {
             }));
             const result = await collectionCharacters.updateOne({ id: body.characterId }, { $set: { equipment } });
             if (!result.matchedCount) return NextResponse.json({ error: "Character not found." }, { status: 404 });
-            return NextResponse.json({ success: true, equipment });
+            const persisted = await collectionCharacters.findOne({ id: body.characterId }, { projection: { _id: 0, equipment: 1 } });
+            if (!persisted || JSON.stringify(persisted.equipment ?? []) !== JSON.stringify(equipment)) {
+                return NextResponse.json({ error: "Equipment write did not persist. The database read-back did not match the submitted equipment." }, { status: 500 });
+            }
+            return NextResponse.json({ success: true, verified: true, equipment: persisted.equipment });
         }
         if (body.appearanceConfigAction !== undefined) {
             if (!["save_draft", "approve", "reject"].includes(body.appearanceConfigAction)) {
@@ -152,7 +156,11 @@ export async function PATCH(request: NextRequest) {
             if (!result.matchedCount) {
                 return NextResponse.json({ error: "Character not found." }, { status: 404 });
             }
-            return NextResponse.json({ success: true, appearanceConfig });
+            const persisted = await collectionCharacters.findOne({ id: body.characterId }, { projection: { _id: 0, appearanceConfig: 1 } });
+            if (!persisted?.appearanceConfig || JSON.stringify(persisted.appearanceConfig) !== JSON.stringify(appearanceConfig)) {
+                return NextResponse.json({ error: "Appearance configuration write did not persist. The database read-back did not match the submitted configuration." }, { status: 500 });
+            }
+            return NextResponse.json({ success: true, verified: true, appearanceConfig: persisted.appearanceConfig });
         }
 
         if (body.appearanceProfileAction !== undefined) {
@@ -239,8 +247,12 @@ export async function PATCH(request: NextRequest) {
         if (!result.matchedCount) {
             return NextResponse.json({ error: "Character not found or has a custom GLB model." }, { status: 404 });
         }
+        const persisted = await collectionCharacters.findOne({ id: body.characterId }, { projection: { _id: 0, modelConfig: 1 } });
+        if (!persisted?.modelConfig || JSON.stringify(persisted.modelConfig) !== JSON.stringify(modelConfig)) {
+            return NextResponse.json({ error: "Character rig write did not persist. The database read-back did not match the submitted rig configuration." }, { status: 500 });
+        }
 
-        return NextResponse.json({ success: true, modelConfig });
+        return NextResponse.json({ success: true, verified: true, modelConfig: persisted.modelConfig });
     } catch (error) {
         console.error("Failed to update character rig configuration:", error);
         return NextResponse.json({ error: "Unable to save the character configuration." }, { status: 500 });
