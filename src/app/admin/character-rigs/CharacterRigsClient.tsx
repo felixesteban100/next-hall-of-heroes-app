@@ -52,7 +52,7 @@ export type RigCharacter = {
     } | null;
 };
 
-type EquipmentAttachment = { objectId: string; attachmentPoint: string; position: [number, number, number]; rotation: [number, number, number]; scale: [number, number, number]; object?: LibraryItem };
+type EquipmentAttachment = { objectId: string; attachmentPoint: string; placement?: { mode: "bone" | "surface"; parentNodeName?: string }; position: [number, number, number]; rotation: [number, number, number]; scale: [number, number, number]; object?: LibraryItem };
 
 const VALID_EQUIPMENT_ATTACHMENT_POINTS = new Set(["left-hand", "right-hand", "left-forearm", "right-forearm", "back", "chest", "head", "custom"]);
 
@@ -88,6 +88,9 @@ function normalizeEquipmentAttachments(value: unknown): EquipmentAttachment[] {
             objectId: item.objectId,
             attachmentPoint: typeof item.attachmentPoint === "string" && VALID_EQUIPMENT_ATTACHMENT_POINTS.has(item.attachmentPoint)
                 ? item.attachmentPoint : "right-hand",
+            ...(item.placement && (item.placement.mode === "bone" || item.placement.mode === "surface")
+                ? { placement: { mode: item.placement.mode, ...(typeof item.placement.parentNodeName === "string" ? { parentNodeName: item.placement.parentNodeName } : {}) } }
+                : {}),
             position: vector(item.position, [0, 0, 0], -5, 5),
             rotation: vector(item.rotation, [0, 0, 0], -360, 360),
             scale: vector(item.scale, [1, 1, 1], 0.05, 5),
@@ -106,9 +109,11 @@ type PreviewPartInspectorProps = {
     onAdd: () => void;
     onRemove: () => void;
     onUpdate: (patch: Record<string, unknown>) => void;
+    onStartSurfacePick: () => void;
+    availableRigNodes?: string[];
 };
 
-function PreviewPartInspector({ part, parts, selectedId, onSelect, onAdd, onRemove, onUpdate }: PreviewPartInspectorProps) {
+function PreviewPartInspector({ part, parts, selectedId, onSelect, onAdd, onRemove, onUpdate, onStartSurfacePick, availableRigNodes = [] }: PreviewPartInspectorProps) {
     const [collapsed, setCollapsed] = useState(false);
     const material = part?.material ?? {};
     const effect = part?.effect ?? {};
@@ -122,6 +127,10 @@ function PreviewPartInspector({ part, parts, selectedId, onSelect, onAdd, onRemo
         next[axis] = value;
         onUpdate({ [key]: next });
     };
+    const updateCapeAnchor = (role: "upperBack" | "leftShoulder" | "rightShoulder", patch: Record<string, unknown>) => {
+        const current = part?.capeAttachments ?? {};
+        onUpdate({ capeAttachments: { ...current, [role]: { ...(current[role] ?? {}), ...patch } } });
+    };
     const range = (label: string, value: number, min: number, max: number, step: number, change: (value: number) => void, suffix = "") => (
         <label className="block space-y-1 text-[11px]">
             <span className="flex justify-between gap-2"><span>{label}</span><span className="tabular-nums text-muted-foreground">{Number(value).toFixed(2)}{suffix}</span></span>
@@ -130,7 +139,7 @@ function PreviewPartInspector({ part, parts, selectedId, onSelect, onAdd, onRemo
     );
     const field = "h-8 w-full rounded-md border border-input bg-background px-2 text-xs";
     return (
-        <aside className={collapsed ? "absolute right-3 top-3 z-10 flex w-[min(360px,95%)] flex-col overflow-hidden rounded-xl border border-white/15 bg-slate-950/95 text-white shadow-2xl backdrop-blur" : "absolute right-3 top-3 bottom-3 z-10 flex w-[min(360px,95%)] flex-col overflow-hidden rounded-xl border border-white/15 bg-slate-950/95 text-white shadow-2xl backdrop-blur"}>
+        <aside className={collapsed ? "absolute right-3 top-3 z-10 flex w-[min(320px,calc(100%-24px))] flex-col overflow-hidden rounded-xl border border-white/15 bg-slate-950/95 text-white shadow-2xl backdrop-blur" : "absolute right-3 top-3 bottom-3 z-10 flex w-[min(320px,calc(100%-24px))] flex-col overflow-hidden rounded-xl border border-white/15 bg-slate-950/95 text-white shadow-2xl backdrop-blur"}>
             <div className="flex items-center justify-between gap-2 border-b border-white/10 px-3 py-2">
                 <div><p className="text-xs font-semibold">3D part inspector</p><p className="text-[10px] text-slate-400">Changes update the live model</p></div>
                 <button type="button" onClick={() => setCollapsed((value) => !value)} className="rounded-md border border-white/20 px-2 py-1 text-[11px] hover:bg-white/10">{collapsed ? "Expand" : "Hide"}</button>
@@ -144,6 +153,14 @@ function PreviewPartInspector({ part, parts, selectedId, onSelect, onAdd, onRemo
                 </label>
                 {!part ? <p className="rounded-md bg-white/5 p-3 text-xs text-slate-300">Add a 3D part or select one to edit its properties here.</p> : <>
                     <div className="flex items-center justify-between gap-2"><span className="truncate text-xs font-semibold">{String(part.id)}</span><button type="button" onClick={onRemove} className="text-[11px] text-rose-300 hover:text-rose-200">Remove</button></div>
+                    <section className="space-y-2 rounded-md border border-emerald-400/30 p-2">
+                        <div><p className="text-[11px] font-semibold text-emerald-200">Direct surface placement</p><p className="text-[10px] text-slate-400">Choose a visible spot on the model. The selected mesh becomes the attachment parent; you can switch back to the semantic bone below.</p></div>
+                        <div className="flex flex-wrap gap-2">
+                            <button type="button" onClick={onStartSurfacePick} className="rounded-md border border-emerald-300/50 bg-emerald-500/15 px-2 py-1.5 text-[11px] text-emerald-100 hover:bg-emerald-500/25">Click model to place</button>
+                            <button type="button" onClick={() => onUpdate({ placement: { mode: "bone" } })} className="rounded-md border border-white/20 px-2 py-1.5 text-[11px] hover:bg-white/10">Use bone parent</button>
+                        </div>
+                        <p className="text-[10px] text-slate-400">Current parent: {part.placement?.mode === "surface" ? String(part.placement.parentNodeName ?? "surface") : "semantic bone"}</p>
+                    </section>
                     <div className="grid grid-cols-2 gap-2">
                         <label className="space-y-1 text-[11px]"><span>Shape / effect</span><select className={field} value={String(part.assetId ?? "armor_plate")} onChange={(event) => {
                             const assetId = event.target.value;
@@ -159,10 +176,35 @@ function PreviewPartInspector({ part, parts, selectedId, onSelect, onAdd, onRemo
                         }}>
                             {["fire","electricity","chaos_magic","invisibility","cape","armor_plate","chest_plate","shoulder_armor","helmet","mask","gauntlet","boot","shield","box","sphere","rounded_detail","capsule","cylinder","cone","torus"].map((item) => <option key={item} value={item}>{item.replaceAll("_"," ")}</option>)}
                         </select></label>
-                        <label className="space-y-1 text-[11px]"><span>Attach to</span><select className={field} value={String(part.attachment ?? "chest")} onChange={(event) => onUpdate({ attachment: event.target.value })}>
+{part.assetId !== "cape" && <label className="space-y-1 text-[11px]"><span>Attach to</span><select className={field} value={String(part.attachment ?? "chest")} onChange={(event) => onUpdate({ attachment: event.target.value })}>
                             {["head","neck","chest","spine","left_shoulder","right_shoulder","left_upper_arm","right_upper_arm","left_forearm","right_forearm","left_hand","right_hand","waist","left_thigh","right_thigh","left_foot","right_foot"].map((item) => <option key={item} value={item}>{item.replaceAll("_"," ")}</option>)}
-                        </select></label>
+                        </select></label>}
                     </div>
+                    {part.assetId === "cape" && <section className="space-y-2 rounded-md border border-sky-400/30 p-2">
+                        <div><p className="text-[11px] font-semibold text-sky-200">Cape rig anchors</p><p className="text-[10px] text-slate-400">Enter exact bone / TransformNode names from this character's rig. Blank names use automatic fallback.</p></div>
+                        {([
+                            ["upperBack", "Upper back", "chest"],
+                            ["leftShoulder", "Left shoulder", "shoulder.L"],
+                            ["rightShoulder", "Right shoulder", "shoulder.R"],
+                        ] as const).map(([role, label, fallback]) => {
+                            const anchor = part.capeAttachments?.[role] ?? {};
+                            const offset = Array.isArray(anchor.offset) && anchor.offset.length === 3 ? anchor.offset : [0, 0, 0];
+                            return <div key={role} className="space-y-1 rounded bg-white/5 p-2">
+                                <label className="block space-y-1 text-[10px]"><span>{label} · node name</span>
+                                    <select className={field} value={String(anchor.nodeName ?? "")} onChange={(event) => updateCapeAnchor(role, { nodeName: event.target.value || undefined })}>
+                                        <option value="">Automatic fallback ({fallback})</option>
+                                        {anchor.nodeName && !availableRigNodes.includes(String(anchor.nodeName)) && <option value={String(anchor.nodeName)}>{String(anchor.nodeName)} · not found</option>}
+                                        {availableRigNodes.map((nodeName) => <option key={nodeName} value={nodeName}>{nodeName}</option>)}
+                                    </select>
+                                    {availableRigNodes.length > 0 && anchor.nodeName && !availableRigNodes.includes(String(anchor.nodeName)) && <p className="text-[10px] text-amber-300">This node is not present in the currently loaded rig. Choose another node or use automatic fallback.</p>}
+                                    {!availableRigNodes.length && <p className="text-[10px] text-slate-400">Waiting for the 3D preview to report its rig nodes.</p>}
+                                </label>
+                                <div className="grid grid-cols-3 gap-2">{(["X", "Y", "Z"] as const).map((axis, index) => <label key={axis} className="space-y-1 text-[10px]"><span>Offset {axis}</span>
+                                    <input className={field} type="number" step="0.01" value={Number(offset[index] ?? 0)} onChange={(event) => { const next = [...offset]; next[index] = Number(event.target.value); updateCapeAnchor(role, { offset: next }); }} />
+                                </label>)}</div>
+                            </div>;
+                        })}
+                    </section>}
                     <label className="flex items-center gap-2 text-xs"><input type="checkbox" checked={part.visible !== false} onChange={(event) => onUpdate({ visible: event.target.checked })} /> Visible in preview and combat</label>
                     <section className="space-y-2 rounded-md border border-white/10 p-2">
                         <p className="text-[11px] font-semibold text-slate-200">Transform · local attachment space</p>
@@ -219,7 +261,8 @@ type PreviewRigInspectorProps = {
     onUpdateFloorOffset: (value: number) => void; onReset: () => void;
 };
 function PreviewRigInspector({ character, draft, hasCustomModel, onUpdateDraft, onUpdateProportion, onUpdateFloorOffset, onReset }: PreviewRigInspectorProps) {
-    const [collapsed, setCollapsed] = useState(false);
+    // Keep the 3D viewport open by default; rig controls remain one click away.
+    const [collapsed, setCollapsed] = useState(true);
     const heightCm = BASELINE_HEIGHT_CM * draft.proportions.stature;
     const referenceHeight = comicReferenceHeight(character.name);
     const field = "h-8 w-full rounded-md border border-white/15 bg-slate-900 px-2 text-xs text-white";
@@ -390,6 +433,7 @@ export function CharacterRigsClient({ characters, query }: Props) {
     const [previewCharacterId, setPreviewCharacterId] = useState<number | null>(null);
     const [expandedCharacters, setExpandedCharacters] = useState<Record<number, boolean>>({});
     const [previewFrameReady, setPreviewFrameReady] = useState(false);
+    const [availableRigNodes, setAvailableRigNodes] = useState<string[]>([]);
     const [previewTransformMode, setPreviewTransformMode] = useState<"position" | "rotation" | "scale">("rotation");
     const [previewEquipmentIndex, setPreviewEquipmentIndex] = useState(0);
     const [previewCustomPartId, setPreviewCustomPartId] = useState("");
@@ -419,6 +463,7 @@ export function CharacterRigsClient({ characters, query }: Props) {
     // transform event can arrive immediately before Save All is clicked; React's
     // queued state update must not let the save read the previous transform.
     const appearanceJsonRef = useRef(appearanceJson);
+    const pendingPreviewFlushesRef = useRef(new Map<string, { resolve: () => void; reject: (error: Error) => void; timeout: ReturnType<typeof setTimeout> }>());
     function updateAppearanceJson(updater: (current: Record<number, string>) => Record<number, string>) {
         const next = updater(appearanceJsonRef.current);
         appearanceJsonRef.current = next;
@@ -480,10 +525,81 @@ export function CharacterRigsClient({ characters, query }: Props) {
                 frame.contentWindow.postMessage({ type: "HEROES_APPEARANCE_PREVIEW_TRANSFORM_MODE", mode: previewTransformMode }, HEROES_3D_COMBAT_ORIGIN);
                 return;
             }
+            if (event.data?.type === "HEROES_APPEARANCE_PREVIEW_RIG_NODES") {
+                const names = event.data.payload?.names;
+                if (Array.isArray(names) && names.every((name: unknown) => typeof name === "string")) {
+                    setAvailableRigNodes([...new Set(names)].sort((left, right) => left.localeCompare(right)));
+                }
+                return;
+            }
 
             if (event.data?.type === "HEROES_APPEARANCE_PART_NOT_EDITABLE") {
                 const partId = event.data.payload?.id;
                 setErrors((current) => ({ ...current, ...(previewCharacterId === null ? {} : { [previewCharacterId]: `Part ${partId} is not currently supported by the 3D placement editor (GLB custom-part loading is not enabled yet).` }) }));
+                return;
+            }
+            if (event.data?.type === "HEROES_APPEARANCE_SURFACE_PICKED") {
+                const characterId = previewCharacterId;
+                const payload = event.data.payload;
+                const validVector = (value: unknown): value is [number, number, number] => Array.isArray(value) && value.length === 3 && value.every((part) => typeof part === "number" && Number.isFinite(part));
+                if (characterId === null || !payload || typeof payload.id !== "string" || typeof payload.parentNodeName !== "string"
+                    || !validVector(payload.position) || !validVector(payload.rotation) || !validVector(payload.scale)) return;
+                updateAppearanceJson((current) => {
+                    try {
+                        const config = JSON.parse(current[characterId] ?? "{}") as Record<string, any>;
+                        if (!Array.isArray(config.customParts)) return current;
+                        const index = config.customParts.findIndex((part: any) => part?.id === payload.id);
+                        if (index < 0) return current;
+                        config.customParts[index] = {
+                            ...config.customParts[index],
+                            placement: { mode: "surface", parentNodeName: payload.parentNodeName },
+                            position: payload.position, rotation: payload.rotation, scale: payload.scale,
+                        };
+                        return { ...current, [characterId]: JSON.stringify(config, null, 2) };
+                    } catch { return current; }
+                });
+                setSaved((current) => ({ ...current, [characterId]: "" }));
+                setErrors((current) => ({ ...current, [characterId]: "" }));
+                return;
+            }
+            if (event.data?.type === "HEROES_APPEARANCE_PREVIEW_TRANSFORMS_FLUSHED" ||
+                event.data?.type === "HEROES_APPEARANCE_PREVIEW_TRANSFORMS_FLUSH_FAILED") {
+                const requestId = event.data.requestId;
+                if (typeof requestId !== "string") return;
+                const pending = pendingPreviewFlushesRef.current.get(requestId);
+                if (!pending) return;
+                clearTimeout(pending.timeout);
+                pendingPreviewFlushesRef.current.delete(requestId);
+                if (event.data.type === "HEROES_APPEARANCE_PREVIEW_TRANSFORMS_FLUSH_FAILED") {
+                    pending.reject(new Error(typeof event.data.reason === "string" ? event.data.reason : "The 3D preview could not confirm its final transform."));
+                    return;
+                }
+                const characterId = previewCharacterId;
+                const payload = event.data.payload;
+                const validVector = (value: unknown): value is [number, number, number] =>
+                    Array.isArray(value) && value.length === 3 && value.every((part) => typeof part === "number" && Number.isFinite(part));
+                if (characterId === null || !payload || typeof payload.id !== "string" ||
+                    !validVector(payload.position) || !validVector(payload.rotation) || !validVector(payload.scale)) {
+                    pending.reject(new Error("The 3D preview returned an invalid custom-part transform. Nothing was saved."));
+                    return;
+                }
+                updateAppearanceJson((current) => {
+                    try {
+                        const config = JSON.parse(current[characterId] ?? "{}") as Record<string, any>;
+                        if (!Array.isArray(config.customParts)) return current;
+                        const index = config.customParts.findIndex((part: any) => part?.id === payload.id);
+                        if (index < 0) return current;
+                        config.customParts[index] = {
+                            ...config.customParts[index],
+                            ...(payload.placement && (payload.placement.mode === "bone" || payload.placement.mode === "surface")
+                                ? { placement: payload.placement }
+                                : {}),
+                            position: payload.position, rotation: payload.rotation, scale: payload.scale,
+                        };
+                        return { ...current, [characterId]: JSON.stringify(config, null, 2) };
+                    } catch { return current; }
+                });
+                pending.resolve();
                 return;
             }
             if (event.data?.type === "HEROES_APPEARANCE_PART_TRANSFORM_CHANGE") {
@@ -497,7 +613,13 @@ export function CharacterRigsClient({ characters, query }: Props) {
                         if (!Array.isArray(config.customParts)) return current;
                         const index = config.customParts.findIndex((part: any) => part?.id === payload.id);
                         if (index < 0) return current;
-                        config.customParts[index] = { ...config.customParts[index], position: payload.position, rotation: payload.rotation, scale: payload.scale };
+                        config.customParts[index] = {
+                            ...config.customParts[index],
+                            ...(payload.placement && (payload.placement.mode === "bone" || payload.placement.mode === "surface")
+                                ? { placement: payload.placement }
+                                : {}),
+                            position: payload.position, rotation: payload.rotation, scale: payload.scale,
+                        };
                         return { ...current, [characterId]: JSON.stringify(config, null, 2) };
                     } catch { return current; }
                 });
@@ -513,6 +635,9 @@ export function CharacterRigsClient({ characters, query }: Props) {
             if (!validVector(payload.position) || !validVector(payload.rotation) || !validVector(payload.scale)) return;
 
             updateEquipment(characterId, payload.index, {
+                ...(payload.placement && (payload.placement.mode === "bone" || payload.placement.mode === "surface")
+                    ? { placement: payload.placement }
+                    : {}),
                 position: payload.position,
                 rotation: payload.rotation,
                 scale: payload.scale,
@@ -535,6 +660,10 @@ export function CharacterRigsClient({ characters, query }: Props) {
     }, [previewCharacterId]);
 
     useEffect(() => {
+        setAvailableRigNodes([]);
+    }, [previewCharacterId]);
+
+    useEffect(() => {
         if (!HEROES_3D_COMBAT_ORIGIN || !previewCharacter || !previewFrameReady) return;
         const frame = document.getElementById("character-appearance-preview-frame") as HTMLIFrameElement | null;
         frame?.contentWindow?.postMessage({ type: "HEROES_APPEARANCE_PREVIEW_SELECT_PART", id: previewCustomPartId }, HEROES_3D_COMBAT_ORIGIN);
@@ -553,7 +682,12 @@ export function CharacterRigsClient({ characters, query }: Props) {
             : previewCharacter.modelConfig ?? undefined;
         let appearanceConfig: Record<string, unknown> = {};
         try {
-            const parsed = JSON.parse(appearanceJson[previewCharacter.id] ?? "{}");
+            // The synchronous ref is authoritative during the short interval
+            // between a gizmo message and React committing its queued render.
+            // Other state changes (including Save All completion) can trigger
+            // this effect during that interval; never echo an older render snapshot
+            // back into the live 3D preview.
+            const parsed = JSON.parse(appearanceJsonRef.current[previewCharacter.id] ?? "{}");
             if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) appearanceConfig = parsed;
         } catch {
             // Invalid in-progress JSON is omitted until corrected.
@@ -567,7 +701,7 @@ export function CharacterRigsClient({ characters, query }: Props) {
                 modelUrl: previewCharacter.modelUrl || undefined,
                 modelConfig,
                 appearanceConfig,
-                equipment: (equipmentDrafts[previewCharacter.id] ?? previewCharacter.equipment ?? []).map((attachment) => ({ ...attachment, object: libraryObjects.find((item) => item.id === attachment.objectId) })),
+                equipment: (equipmentDraftsRef.current[previewCharacter.id] ?? previewCharacter.equipment ?? []).map((attachment) => ({ ...attachment, object: libraryObjects.find((item) => item.id === attachment.objectId) })),
             },
         }, HEROES_3D_COMBAT_ORIGIN);
     }, [previewCharacter, previewFrameReady, drafts, appearanceJson, equipmentDrafts, libraryObjects]);
@@ -696,7 +830,7 @@ export function CharacterRigsClient({ characters, query }: Props) {
 
     function updateAppearanceField(characterId: number, path: string[], value: string | number) {
         try {
-            const config = JSON.parse(appearanceJson[characterId] ?? "{}") as Record<string, any>;
+            const config = JSON.parse(appearanceJsonRef.current[characterId] ?? "{}") as Record<string, any>;
             let target: Record<string, any> = config;
             for (const key of path.slice(0, -1)) {
                 if (!target[key] || typeof target[key] !== "object" || Array.isArray(target[key])) target[key] = {};
@@ -713,7 +847,7 @@ export function CharacterRigsClient({ characters, query }: Props) {
 
     function addCustomPart(characterId: number) {
         try {
-            const config = JSON.parse(appearanceJson[characterId] ?? "{}") as Record<string, any>;
+            const config = JSON.parse(appearanceJsonRef.current[characterId] ?? "{}") as Record<string, any>;
             const parts = Array.isArray(config.customParts) ? config.customParts : [];
             const newPart = {
                 id: `custom-part-${Date.now()}`,
@@ -738,7 +872,7 @@ export function CharacterRigsClient({ characters, query }: Props) {
 
     function updateCustomPart(characterId: number, index: number, update: Record<string, unknown>) {
         try {
-            const config = JSON.parse(appearanceJson[characterId] ?? "{}") as Record<string, any>;
+            const config = JSON.parse(appearanceJsonRef.current[characterId] ?? "{}") as Record<string, any>;
             if (!Array.isArray(config.customParts) || !config.customParts[index]) return;
             config.customParts[index] = { ...config.customParts[index], ...update };
             updateAppearanceJson((current) => ({ ...current, [characterId]: JSON.stringify(config, null, 2) }));
@@ -751,7 +885,7 @@ export function CharacterRigsClient({ characters, query }: Props) {
 
     function removeCustomPart(characterId: number, index: number) {
         try {
-            const config = JSON.parse(appearanceJson[characterId] ?? "{}") as Record<string, any>;
+            const config = JSON.parse(appearanceJsonRef.current[characterId] ?? "{}") as Record<string, any>;
             if (!Array.isArray(config.customParts)) return;
             config.customParts = config.customParts.filter((_: unknown, partIndex: number) => partIndex !== index);
             updateAppearanceJson((current) => ({ ...current, [characterId]: JSON.stringify(config, null, 2) }));
@@ -790,72 +924,77 @@ export function CharacterRigsClient({ characters, query }: Props) {
     }
 
     async function saveAllCharacter(character: RigCharacter) {
-        const draft = drafts[character.id] ?? {
-            bodyType: inferredBodyType(character.gender),
-            bodySize: "normal",
-            proportions: { ...DEFAULT_PROPORTIONS },
-            floorOffset: 0,
-        };
+        const characterId = character.id;
+        const draft = drafts[characterId] ?? { bodyType: inferredBodyType(character.gender), bodySize: "normal", proportions: { ...DEFAULT_PROPORTIONS }, floorOffset: 0 };
         let appearanceConfig: Record<string, unknown>;
         try {
-            const parsed = JSON.parse(appearanceJsonRef.current[character.id] ?? "{}");
+            const parsed = JSON.parse(appearanceJsonRef.current[characterId] ?? "{}");
             if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error();
-            appearanceConfig = parsed;
+            appearanceConfig = JSON.parse(JSON.stringify(parsed)) as Record<string, unknown>;
         } catch {
-            setErrors((current) => ({ ...current, [character.id]: "Appearance configuration must be a valid JSON object before saving." }));
+            setErrors((current) => ({ ...current, [characterId]: "Appearance configuration must be a valid JSON object before saving." }));
             return;
         }
         if (!draft.bodyType || !draft.bodySize) {
-            setErrors((current) => ({ ...current, [character.id]: "Choose a base rig and body size before saving." }));
+            setErrors((current) => ({ ...current, [characterId]: "Choose a base rig and body size before saving." }));
             return;
         }
-
-        setSaving(character.id);
-        setErrors((current) => ({ ...current, [character.id]: "" }));
+        setSaving(characterId);
+        setSaved((current) => ({ ...current, [characterId]: "" }));
+        setErrors((current) => ({ ...current, [characterId]: "" }));
         try {
-            const requests = [
-                fetch("/api/admin/character-rigs", {
-                    method: "PATCH", headers: { "Content-Type": "application/json" }, credentials: "same-origin",
-                    body: JSON.stringify({ characterId: character.id, modelConfig: { bodyType: draft.bodyType, bodySize: draft.bodySize, proportions: draft.proportions, floorOffset: draft.floorOffset } }),
+            // Require an explicit final transform snapshot from the live 3D preview.
+            if (previewCharacterId === characterId && previewCustomPartId) {
+                const frame = document.getElementById("character-appearance-preview-frame") as HTMLIFrameElement | null;
+                if (!HEROES_3D_COMBAT_ORIGIN || !frame?.contentWindow || !previewFrameReady) {
+                    throw new Error("The 3D preview is not ready to confirm the selected custom part. Nothing was saved.");
+                }
+                const requestId = `custom-part-flush-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+                await new Promise<void>((resolve, reject) => {
+                    const timeout = setTimeout(() => {
+                        pendingPreviewFlushesRef.current.delete(requestId);
+                        reject(new Error("The 3D preview did not confirm the latest custom-part transform. Nothing was saved; try again."));
+                    }, 3000);
+                    pendingPreviewFlushesRef.current.set(requestId, { resolve, reject, timeout });
+                    frame.contentWindow!.postMessage({
+                        type: "HEROES_APPEARANCE_PREVIEW_FLUSH_CUSTOM_PART_TRANSFORM",
+                        requestId,
+                    }, HEROES_3D_COMBAT_ORIGIN);
+                });
+                appearanceConfig = JSON.parse(appearanceJsonRef.current[characterId] ?? "{}") as Record<string, unknown>;
+            }
+            const response = await fetch("/api/admin/character-rigs", {
+                method: "PATCH", headers: { "Content-Type": "application/json" },
+                credentials: "same-origin", cache: "no-store",
+                body: JSON.stringify({
+                    characterId, saveAllConfigAction: "save",
+                    saveAll: {
+                        modelConfig: { bodyType: draft.bodyType, bodySize: draft.bodySize, proportions: draft.proportions, floorOffset: draft.floorOffset },
+                        equipment: normalizeEquipmentAttachments(equipmentDraftsRef.current[characterId] ?? []),
+                        appearanceConfig,
+                        ...(character.appearanceProfile ? { reviewNotes: reviewNotes[characterId] ?? "" } : {}),
+                    },
                 }),
-                fetch("/api/admin/character-rigs", {
-                    method: "PATCH", headers: { "Content-Type": "application/json" }, credentials: "same-origin",
-                    body: JSON.stringify({ characterId: character.id, equipmentConfigAction: "save", equipment: normalizeEquipmentAttachments(equipmentDraftsRef.current[character.id] ?? []) }),
-                }),
-                fetch("/api/admin/character-rigs", {
-                    method: "PATCH", headers: { "Content-Type": "application/json" }, credentials: "same-origin",
-                    body: JSON.stringify({ characterId: character.id, appearanceConfigAction: "save_draft", appearanceConfig }),
-                }),
-                ...(character.appearanceProfile ? [fetch("/api/admin/character-rigs", {
-                    method: "PATCH", headers: { "Content-Type": "application/json" }, credentials: "same-origin",
-                    body: JSON.stringify({ characterId: character.id, appearanceProfileAction: "save_notes", reviewNotes: reviewNotes[character.id] ?? "" }),
-                })] : []),
-            ];
-            const responses = await Promise.all(requests);
-            const results = await Promise.all(responses.map(async (response) => {
-                const result = await response.json() as { error?: string; equipment?: Array<Omit<EquipmentAttachment, "object">> };
-                if (!response.ok) throw new Error(result.error || "One or more sections could not be saved.");
-                return result;
-            }));
-            if (!Array.isArray(results[1]?.equipment)) throw new Error("The server did not confirm the saved equipment.");
-            const savedEquipment = {
-                ...equipmentDraftsRef.current,
-                [character.id]: (results[1].equipment ?? []).map((item) => ({
-                    ...item,
-                    object: libraryObjects.find((libraryItem) => libraryItem.id === item.objectId),
-                })),
-            };
-            equipmentDraftsRef.current = savedEquipment;
-            setEquipmentDrafts(savedEquipment);
-            setSaved((current) => ({ ...current, [character.id]: "All changes saved" }));
+            });
+            const raw = await response.text();
+            let result: Record<string, any> = {};
+            try { result = raw ? JSON.parse(raw) as Record<string, any> : {}; }
+            catch { throw new Error("Save All: server returned an unreadable response (HTTP " + response.status + ")."); }
+            if (!response.ok || result.success !== true || result.verified !== true || !Array.isArray(result.equipment)) {
+                const failedSections = result.verification && typeof result.verification === "object"
+                    ? Object.entries(result.verification).filter(([, matches]) => matches === false).map(([section]) => section)
+                    : [];
+                const detail = failedSections.length ? " Failed sections: " + failedSections.join(", ") + "." : "";
+                throw new Error("Save All: " + (typeof result.error === "string" ? result.error : "database verification failed (HTTP " + response.status + ").") + detail);
+            }
+            // The submitted draft is already the authoritative client state.
+            // Replacing it with the API's normalized read-back here would trigger
+            // the preview-update effect immediately after Save All and could echo
+            // a stale React render snapshot over the live gizmo transform.
+            setSaved((current) => ({ ...current, [characterId]: "All changes saved to the database." }));
         } catch (error) {
-            setErrors((current) => ({
-                ...current,
-                [character.id]: error instanceof Error ? error.message : "Unable to save all changes. Please try again.",
-            }));
-        } finally {
-            setSaving(null);
-        }
+            setErrors((current) => ({ ...current, [characterId]: error instanceof Error ? error.message : "Unable to save all changes. Please try again." }));
+        } finally { setSaving(null); }
     }
 
     async function reset(character: RigCharacter) {
@@ -1191,9 +1330,15 @@ export function CharacterRigsClient({ characters, query }: Props) {
                                 <Button type="button" size="sm" variant={previewTransformMode === "position" ? "default" : "outline"} onClick={() => { setPreviewTransformMode("position"); document.getElementById("character-appearance-preview-frame") && (document.getElementById("character-appearance-preview-frame") as HTMLIFrameElement).contentWindow?.postMessage({ type: "HEROES_APPEARANCE_PREVIEW_TRANSFORM_MODE", mode: "position" }, HEROES_3D_COMBAT_ORIGIN); }}>↔ Move</Button>
                                 <Button type="button" size="sm" variant={previewTransformMode === "rotation" ? "default" : "outline"} onClick={() => { setPreviewTransformMode("rotation"); document.getElementById("character-appearance-preview-frame") && (document.getElementById("character-appearance-preview-frame") as HTMLIFrameElement).contentWindow?.postMessage({ type: "HEROES_APPEARANCE_PREVIEW_TRANSFORM_MODE", mode: "rotation" }, HEROES_3D_COMBAT_ORIGIN); }}>⟳ Rotate</Button>
                                 <Button type="button" size="sm" variant={previewTransformMode === "scale" ? "default" : "outline"} onClick={() => { setPreviewTransformMode("scale"); document.getElementById("character-appearance-preview-frame") && (document.getElementById("character-appearance-preview-frame") as HTMLIFrameElement).contentWindow?.postMessage({ type: "HEROES_APPEARANCE_PREVIEW_TRANSFORM_MODE", mode: "scale" }, HEROES_3D_COMBAT_ORIGIN); }}>⤢ Scale</Button>
+                                <Button type="button" size="sm" onClick={() => saveAllCharacter(previewCharacter)} disabled={saving !== null}>{saving === previewCharacter.id ? <><LoaderCircle className="size-4 animate-spin" /> Saving…</> : <><Check className="size-4" /> Save All</>}</Button>
                                 <Button type="button" variant="outline" size="sm" onClick={() => { setPreviewCharacterId(null); setPreviewFrameReady(false); }}>Close preview</Button>
                             </div>
                         </div>
+                        {(errors[previewCharacter.id] || saved[previewCharacter.id]) && (
+                            <div role="status" aria-live="polite" className={"border-b px-4 py-2 text-xs " + (errors[previewCharacter.id] ? "border-red-500/40 bg-red-950/50 text-red-200" : "border-emerald-500/30 bg-emerald-950/30 text-emerald-200")}>
+                                {errors[previewCharacter.id] || saved[previewCharacter.id]}
+                            </div>
+                        )}
                         {HEROES_3D_COMBAT_URL ? (
                             <div className="relative min-h-0 w-full flex-1 overflow-hidden bg-[#090f1b]">
                                 <iframe id="character-appearance-preview-frame" title={`3D character preview: ${previewCharacter.name}`} src={`${HEROES_3D_COMBAT_URL}/?appearancePreview=1`} className="absolute inset-0 h-full w-full bg-[#090f1b]" style={{ overscrollBehavior: "none", touchAction: "none" }} allow="fullscreen" />
@@ -1222,6 +1367,12 @@ export function CharacterRigsClient({ characters, query }: Props) {
                                         setPreviewCustomPartId(remaining[0]?.id ?? "");
                                     }}
                                     onUpdate={(patch) => updateCustomPart(previewCharacter.id, selectedPreviewPartIndex, patch)}
+                                    onStartSurfacePick={() => {
+                                        const frame = document.getElementById("character-appearance-preview-frame") as HTMLIFrameElement | null;
+                                        frame?.contentWindow?.postMessage({ type: "HEROES_APPEARANCE_PREVIEW_SURFACE_PICK_MODE", enabled: true }, HEROES_3D_COMBAT_ORIGIN);
+                                        setErrors((current) => ({ ...current, [previewCharacter.id]: "Click the desired visible surface on the 3D character to place this attachment." }));
+                                    }}
+                                    availableRigNodes={availableRigNodes}
                                 />
                             </div>
                         ) : (

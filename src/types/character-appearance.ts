@@ -38,6 +38,13 @@ export type CharacterPartGeometry =
     | "primitive"
     | "vfx";
 
+export type CharacterCapeAnchorConfig = {
+    /** Exact TransformNode/Bone name exposed by the loaded character rig. */
+    nodeName?: string;
+    /** Offset in the selected node's local coordinate space. */
+    offset?: [number, number, number];
+};
+
 export type CharacterPartConfig = {
     /** Stable key within this character's appearance profile. */
     id: string;
@@ -45,11 +52,19 @@ export type CharacterPartConfig = {
     assetId: string;
     geometry: CharacterPartGeometry;
     attachment: CharacterAttachmentPoint;
+    /** Optional visible-surface parent. Bone mode preserves semantic rig attachment. */
+    placement?: { mode: "bone" | "surface"; parentNodeName?: string };
     visible: boolean;
     /** Local transform relative to the attachment bone. */
     position?: [number, number, number];
     rotation?: [number, number, number];
     scale?: [number, number, number];
+    /** Independent skeleton anchors for the cape upper edge. Existing profiles fall back to semantic shoulder/chest nodes. */
+    capeAttachments?: {
+        upperBack?: CharacterCapeAnchorConfig;
+        leftShoulder?: CharacterCapeAnchorConfig;
+        rightShoulder?: CharacterCapeAnchorConfig;
+    };
     /** Cape-specific cloth shaping controls. */
     capeTopWidth?: number;
     capeBottomWidth?: number;
