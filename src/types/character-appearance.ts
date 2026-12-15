@@ -52,6 +52,8 @@ export type CharacterPartConfig = {
     assetId: string;
     geometry: CharacterPartGeometry;
     attachment: CharacterAttachmentPoint;
+    /** Optional visible-surface parent. Bone mode preserves semantic rig attachment. */
+    placement?: { mode: "bone" | "surface"; parentNodeName?: string };
     visible: boolean;
     /** Local transform relative to the attachment bone. */
     position?: [number, number, number];
