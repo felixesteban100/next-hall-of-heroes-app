@@ -915,7 +915,11 @@ export function CharacterRigsClient({ characters, query }: Props) {
             try { result = raw ? JSON.parse(raw) as Record<string, any> : {}; }
             catch { throw new Error("Save All: server returned an unreadable response (HTTP " + response.status + ")."); }
             if (!response.ok || result.success !== true || result.verified !== true || !Array.isArray(result.equipment)) {
-                throw new Error("Save All: " + (typeof result.error === "string" ? result.error : "database verification failed (HTTP " + response.status + ")."));
+                const failedSections = result.verification && typeof result.verification === "object"
+                    ? Object.entries(result.verification).filter(([, matches]) => matches === false).map(([section]) => section)
+                    : [];
+                const detail = failedSections.length ? " Failed sections: " + failedSections.join(", ") + "." : "";
+                throw new Error("Save All: " + (typeof result.error === "string" ? result.error : "database verification failed (HTTP " + response.status + ").") + detail);
             }
             const savedEquipment = { ...equipmentDraftsRef.current, [characterId]: (result.equipment as Array<Omit<EquipmentAttachment, "object">>).map((item) => ({ ...item, object: libraryObjects.find((libraryItem) => libraryItem.id === item.objectId) })) };
             equipmentDraftsRef.current = savedEquipment;
