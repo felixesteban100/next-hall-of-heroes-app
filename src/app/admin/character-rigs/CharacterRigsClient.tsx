@@ -52,7 +52,7 @@ export type RigCharacter = {
     } | null;
 };
 
-type EquipmentAttachment = { objectId: string; attachmentPoint: string; position: [number, number, number]; rotation: [number, number, number]; scale: [number, number, number]; object?: LibraryItem };
+type EquipmentAttachment = { objectId: string; attachmentPoint: string; placement?: { mode: "bone" | "surface"; parentNodeName?: string }; position: [number, number, number]; rotation: [number, number, number]; scale: [number, number, number]; object?: LibraryItem };
 
 const VALID_EQUIPMENT_ATTACHMENT_POINTS = new Set(["left-hand", "right-hand", "left-forearm", "right-forearm", "back", "chest", "head", "custom"]);
 
@@ -88,6 +88,9 @@ function normalizeEquipmentAttachments(value: unknown): EquipmentAttachment[] {
             objectId: item.objectId,
             attachmentPoint: typeof item.attachmentPoint === "string" && VALID_EQUIPMENT_ATTACHMENT_POINTS.has(item.attachmentPoint)
                 ? item.attachmentPoint : "right-hand",
+            ...(item.placement && (item.placement.mode === "bone" || item.placement.mode === "surface")
+                ? { placement: { mode: item.placement.mode, ...(typeof item.placement.parentNodeName === "string" ? { parentNodeName: item.placement.parentNodeName } : {}) } }
+                : {}),
             position: vector(item.position, [0, 0, 0], -5, 5),
             rotation: vector(item.rotation, [0, 0, 0], -360, 360),
             scale: vector(item.scale, [1, 1, 1], 0.05, 5),
@@ -591,6 +594,9 @@ export function CharacterRigsClient({ characters, query }: Props) {
             if (!validVector(payload.position) || !validVector(payload.rotation) || !validVector(payload.scale)) return;
 
             updateEquipment(characterId, payload.index, {
+                ...(payload.placement && (payload.placement.mode === "bone" || payload.placement.mode === "surface")
+                    ? { placement: payload.placement }
+                    : {}),
                 position: payload.position,
                 rotation: payload.rotation,
                 scale: payload.scale,
