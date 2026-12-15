@@ -24,6 +24,8 @@ export async function PATCH(request: NextRequest) {
     try {
         const body = await request.json() as {
             characterId?: number;
+            saveAllConfigAction?: "save";
+            saveAll?: { modelConfig: CharacterModelConfig; equipment: EquipmentAttachment[]; appearanceConfig: unknown; reviewNotes?: string };
             appearanceProfileAction?: "approve" | "reject" | "save_notes";
             appearanceConfigAction?: "save_draft" | "approve" | "reject";
             appearanceConfig?: unknown;
@@ -47,6 +49,98 @@ export async function PATCH(request: NextRequest) {
 
         if (typeof body.characterId !== "number" || !Number.isInteger(body.characterId) || body.characterId < 1) {
             return NextResponse.json({ error: "A valid characterId is required." }, { status: 400 });
+        }
+
+        // Save every editable rig/appearance/equipment field in one database
+        // operation. This prevents a partially successful Save All where one
+        // independent PATCH succeeds and a later one fails.
+        if (body.saveAllConfigAction !== undefined) {
+            if (body.saveAllConfigAction !== "save" || !body.saveAll || typeof body.saveAll !== "object") {
+                return NextResponse.json({ error: "A complete Save All payload is required." }, { status: 400 });
+            }
+            const { modelConfig, equipment: submittedEquipment, appearanceConfig: submittedAppearance } = body.saveAll;
+            if (!modelConfig || !["male", "female"].includes(modelConfig.bodyType)
+                || !["tiny", "small", "normal", "large"].includes(modelConfig.bodySize)
+                || typeof modelConfig.floorOffset !== "number" || !Number.isFinite(modelConfig.floorOffset)
+                || modelConfig.floorOffset < -1 || modelConfig.floorOffset > 1) {
+                return NextResponse.json({ error: "Character rig settings are invalid." }, { status: 400 });
+            }
+            if (!Array.isArray(submittedEquipment) || submittedEquipment.length > 12) {
+                return NextResponse.json({ error: "Equipment must contain no more than 12 attachments." }, { status: 400 });
+            }
+            const attachmentPoints = ["left-hand", "right-hand", "left-forearm", "right-forearm", "back", "chest", "head", "custom"];
+            const equipmentIds = new Set<string>();
+            for (const item of submittedEquipment) {
+                if (!item || typeof item.objectId !== "string" || !item.objectId.trim()
+                    || equipmentIds.has(item.objectId) || !attachmentPoints.includes(item.attachmentPoint)
+                    || !validVector(item.position, -5, 5) || !validVector(item.rotation, -360, 360)
+                    || !validVector(item.scale, 0.05, 5)) {
+                    return NextResponse.json({ error: "An equipment attachment has invalid transform data." }, { status: 400 });
+                }
+                equipmentIds.add(item.objectId);
+            }
+            const libraryMatches = await objectLibrary.find({ id: { $in: [...equipmentIds] } }, { projection: { _id: 0, id: 1 } }).toArray();
+            if (libraryMatches.length !== equipmentIds.size) {
+                return NextResponse.json({ error: "One or more equipment objects no longer exist in the Object Library." }, { status: 400 });
+            }
+            if (!submittedAppearance || typeof submittedAppearance !== "object" || Array.isArray(submittedAppearance)) {
+                return NextResponse.json({ error: "Appearance configuration must be a JSON object." }, { status: 400 });
+            }
+            const appearance = submittedAppearance as Record<string, unknown>;
+            if (appearance.schemaVersion !== 1
+                || !["manual", "reference_analysis", "description", "mixed"].includes(String(appearance.source))
+                || typeof appearance.confidence !== "number" || !Number.isFinite(appearance.confidence)
+                || appearance.confidence < 0 || appearance.confidence > 100
+                || typeof appearance.needsReview !== "boolean"
+                || (appearance.customParts !== undefined && (!Array.isArray(appearance.customParts) || appearance.customParts.length > 100))
+                || JSON.stringify(submittedAppearance).length > 50000) {
+                return NextResponse.json({ error: "Appearance configuration is invalid or exceeds the 50 KB limit." }, { status: 400 });
+            }
+            const proportions = modelConfig.proportions ?? {};
+            for (const [key, value] of Object.entries(proportions)) {
+                const maximum = ["neckWidth", "overallBodyWidth", "upperArmWidth", "forearmWidth", "thighWidth", "lowerLegWidth"].includes(key) ? 2.25 : 1.5;
+                if (!Number.isFinite(value) || value < 0.65 || value > maximum) {
+                    return NextResponse.json({ error: "One or more body proportions are outside the supported range." }, { status: 400 });
+                }
+            }
+            const normalizedModelConfig = {
+                bodyType: modelConfig.bodyType, bodySize: modelConfig.bodySize,
+                ...(Object.keys(proportions).length ? { proportions } : {}),
+                floorOffset: modelConfig.floorOffset,
+            };
+            const normalizedEquipment = submittedEquipment.map(item => ({
+                objectId: item.objectId, attachmentPoint: item.attachmentPoint,
+                position: item.position, rotation: item.rotation, scale: item.scale,
+            }));
+            const normalizedAppearance = {
+                ...appearance, schemaVersion: 1, status: "draft", needsReview: true,
+                updatedAt: new Date().toISOString(),
+            } as CharacterAppearanceConfig;
+            const setFields: Record<string, unknown> = {
+                modelConfig: normalizedModelConfig,
+                equipment: normalizedEquipment,
+                appearanceConfig: normalizedAppearance,
+            };
+            if (typeof body.saveAll.reviewNotes === "string") {
+                setFields["appearanceProfile.reviewNotes"] = body.saveAll.reviewNotes.slice(0, 1000);
+            }
+            const write = await collectionCharacters.updateOne({ id: body.characterId }, { $set: setFields });
+            if (!write.matchedCount) return NextResponse.json({ error: "Character not found." }, { status: 404 });
+            const persisted = await collectionCharacters.findOne({ id: body.characterId }, {
+                projection: { _id: 0, modelConfig: 1, equipment: 1, appearanceConfig: 1, appearanceProfile: 1 },
+            });
+            if (!persisted
+                || JSON.stringify(persisted.modelConfig) !== JSON.stringify(normalizedModelConfig)
+                || JSON.stringify(persisted.equipment ?? []) !== JSON.stringify(normalizedEquipment)
+                || JSON.stringify(persisted.appearanceConfig) !== JSON.stringify(normalizedAppearance)
+                || (typeof body.saveAll.reviewNotes === "string" && persisted.appearanceProfile?.reviewNotes !== body.saveAll.reviewNotes.slice(0, 1000))) {
+                return NextResponse.json({ error: "Save All verification failed: database read-back did not match every submitted section." }, { status: 500 });
+            }
+            return NextResponse.json({
+                success: true, verified: true,
+                modelConfig: persisted.modelConfig, equipment: persisted.equipment,
+                appearanceConfig: persisted.appearanceConfig,
+            });
         }
 
         if (body.equipmentPowerActionsConfigAction !== undefined) {
