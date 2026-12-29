@@ -1,6 +1,7 @@
 import "server-only"
 
 import { Character, Power, Team, Universe } from '@/types';
+import type { StoredSkillDocument } from '@/lib/skills/types';
 import { MongoClient } from 'mongodb';
 
 if (!process.env.MONGODB_URI) {
@@ -45,4 +46,5 @@ export const db = client.db('test');
 export const collectionCharacters = db.collection<Character>('characters');
 export const collectionUniverses = db.collection<Universe>('universes');
 export const collectionTeams = db.collection<Team>('teams');
-export const collectionPowers = db.collection<Power>('powers'); 
+export const collectionPowers = db.collection<Power>('powers');
+export const collectionSkills = db.collection<StoredSkillDocument>('skills'); 

@@ -1,0 +1,893 @@
+{
+  "cape": {
+    "id": "custom-part-1797733702165",
+    "assetId": "cape",
+    "geometry": "primitive",
+    "attachment": "chest",
+    "visible": true,
+    "position": [
+      0,
+      -0.245,
+      -0.025
+    ],
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      0.651659247033666,
+      0.9956587983729488,
+      1.0058454931752157
+    ],
+    "material": {
+      "color": "#1d212a",
+      "secondaryColor": "#223048",
+      "roughness": 0.94,
+      "metallic": 0,
+      "opacity": 1,
+      "textureId": "fabric"
+    },
+    "capeTopWidth": 1.9,
+    "capeBottomWidth": 3,
+    "capeLength": 0.89,
+    "capeShoulderCoverage": 0.75,
+    "capeFoldIntensity": 1.4,
+    "curvature": 0.56,
+    "placement": {
+      "mode": "bone",
+      "parentNodeName": "chest"
+    },
+    "capeAttachments": {
+      "upperBack": {
+        "nodeName": "chest",
+        "offset": [
+          0,
+          0.15,
+          -0.1
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "leftShoulder": {
+        "nodeName": "chest",
+        "offset": [
+          0.256,
+          0.15,
+          -0.1
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "rightShoulder": {
+        "nodeName": "chest",
+        "offset": [
+          -0.256,
+          0.15,
+          -0.1
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "capeTopVerticalCurvature": 0,
+    "capeCenterVerticalCurvature": 0,
+    "capeBottomVerticalCurvature": 0,
+    "capeBottomHorizontalCurvature": 0,
+    "capeCenterHorizontalCurvature": 0,
+    "capeTopHorizontalCurvature": 0,
+    "capeDesign": {
+      "version": 1,
+      "preset": "starter-classic-batman",
+      "shape": {
+        "silhouette": "bat",
+        "topWidth": 1.9,
+        "bottomWidth": 3,
+        "length": 0.89,
+        "frontLength": 0.98,
+        "rearLength": 1.04,
+        "flare": 1.12,
+        "curvature": 0.56,
+        "foldIntensity": 1.4,
+        "topHorizontalCurvature": 0,
+        "topVerticalCurvature": 0,
+        "centerHorizontalCurvature": 0,
+        "centerVerticalCurvature": 0,
+        "bottomHorizontalCurvature": 0,
+        "bottomVerticalCurvature": 0,
+        "panels": 1,
+        "splitCount": 0,
+        "splitDepth": 0.55,
+        "splitStart": 0.35,
+        "points": 5,
+        "pointDepth": 0.3,
+        "scallopCount": 4,
+        "scallopDepth": 0.2,
+        "asymmetry": 0,
+        "tornEdges": false,
+        "tornAmount": 0.35,
+        "sideExtension": 0,
+        "separateSides": false,
+        "layeredTails": 0
+      },
+      "layers": [
+        {
+          "id": "outer",
+          "name": "Outer fabric",
+          "role": "outer",
+          "visible": true,
+          "color": "#1d212a",
+          "roughness": 0.94,
+          "metallic": 0,
+          "opacity": 1,
+          "textureId": "fabric",
+          "normalStrength": 0.45,
+          "doubleSided": true,
+          "thickness": 0.018,
+          "separation": 0,
+          "widthScale": 1,
+          "lengthScale": 1,
+          "offset": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "lining",
+          "name": "Inner lining",
+          "role": "lining",
+          "visible": true,
+          "color": "#223048",
+          "roughness": 0.9,
+          "metallic": 0,
+          "opacity": 1,
+          "textureId": "fabric",
+          "normalStrength": 0.25,
+          "doubleSided": true,
+          "thickness": 0.008,
+          "separation": 0.008,
+          "widthScale": 0.99,
+          "lengthScale": 0.99,
+          "offset": [
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "border": {
+        "enabled": false,
+        "color": "#c9a348",
+        "secondaryColor": "#7c5a1b",
+        "width": 0.055,
+        "thickness": 0.008,
+        "roughness": 0.55,
+        "metallic": 0.35,
+        "opacity": 1,
+        "textureId": "fabric",
+        "pattern": "solid",
+        "edgeSides": "all"
+      },
+      "shoulders": {
+        "enabled": true,
+        "style": "mantle",
+        "coverage": 0.75,
+        "widthExtension": 0.9,
+        "rise": 0.06,
+        "thickness": 0.018,
+        "color": "#1d212a",
+        "secondaryColor": "#1c2738",
+        "roughness": 0.94,
+        "metallic": 0,
+        "textureId": "fabric",
+        "left": {
+          "enabled": true,
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "offset": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        "right": {
+          "enabled": true,
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "offset": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        "collar": {
+          "enabled": true,
+          "height": 0.03,
+          "thickness": 0.025,
+          "color": "#1d212a",
+          "roughness": 0.93,
+          "metallic": 0
+        },
+        "clasps": {
+          "enabled": false,
+          "count": 2,
+          "size": 0.055,
+          "color": "#c9a348",
+          "metallic": 0.85,
+          "roughness": 0.3,
+          "spread": 0.26
+        },
+        "straps": {
+          "enabled": false,
+          "width": 0.035,
+          "color": "#2a1d16",
+          "metallic": 0.1
+        }
+      },
+      "physics": {
+        "weight": 1.16,
+        "stiffness": 1.06,
+        "damping": 3.4,
+        "windResponse": 0.78,
+        "gravity": 1.05,
+        "movementDrag": 1.12,
+        "runResponse": 1.08,
+        "flightResponse": 1.28,
+        "turnResponse": 1.05,
+        "idleMovement": 0.78,
+        "settling": 1.07,
+        "maxStretch": 1.035
+      },
+      "attachments": [
+        {
+          "id": "attachment-back",
+          "role": "upperBack",
+          "label": "Upper back",
+          "nodeName": "chest",
+          "offset": [
+            0,
+            0.15,
+            -0.1
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "space": "local",
+          "edgePosition": 0,
+          "weight": 1
+        },
+        {
+          "id": "attachment-left",
+          "role": "leftShoulder",
+          "label": "Left shoulder",
+          "nodeName": "chest",
+          "offset": [
+            0.256,
+            0.15,
+            -0.1
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "space": "local",
+          "edgePosition": 1,
+          "weight": 1
+        },
+        {
+          "id": "attachment-right",
+          "role": "rightShoulder",
+          "label": "Right shoulder",
+          "nodeName": "chest",
+          "offset": [
+            -0.256,
+            0.15,
+            -0.1
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "space": "local",
+          "edgePosition": -1,
+          "weight": 1
+        }
+      ],
+      "decorations": []
+    }
+  },
+  "unrelatedAppearance": {
+    "rest": {
+      "schemaVersion": 1,
+      "status": "draft",
+      "source": "manual",
+      "confidence": 0,
+      "needsReview": true,
+      "face": {},
+      "hair": {
+        "style": "none",
+        "color": "#808080"
+      },
+      "outfit": {},
+      "armor": {},
+      "accessories": {
+        "parts": []
+      },
+      "modelBrightness": 1.25,
+      "updatedAt": "2026-12-20T02:42:53.901Z"
+    },
+    "siblings": []
+  },
+  "rigControls": [
+    "SELECT:Base rigCustom model:custom",
+    "SELECT:Body size presetTinySmallNormalLarge:normal",
+    "INPUT:Character height in centimeters:187",
+    "INPUT:Character floor offset:0",
+    "INPUT:Overall body scale:1.25",
+    "INPUT:Torso width100%:1",
+    "INPUT:Shoulder width100%:1",
+    "INPUT:Hip width100%:1",
+    "INPUT:Upper-arm width100%:1",
+    "INPUT:Forearm width100%:1",
+    "INPUT:Thigh width100%:1",
+    "INPUT:Lower-leg width100%:1",
+    "INPUT:Arm length100%:1",
+    "INPUT:Leg length100%:1",
+    "INPUT:Head size100%:1",
+    "INPUT:Neck width100%:1",
+    "INPUT:Hand size100%:1",
+    "INPUT:Foot size100%:1"
+  ],
+  "equipmentOptions": [],
+  "markerSnapshot": [
+    {
+      "partId": "custom-part-1797733702165",
+      "attachmentId": "attachment-back",
+      "nodeName": "chest",
+      "space": "local",
+      "position": [
+        0,
+        1.4363712072372437,
+        -0.22676566243171692
+      ],
+      "selected": true
+    },
+    {
+      "partId": "custom-part-1797733702165",
+      "attachmentId": "attachment-left",
+      "nodeName": "chest",
+      "space": "local",
+      "position": [
+        -0.28131991624832153,
+        1.4363712072372437,
+        -0.22676566243171692
+      ],
+      "selected": false
+    },
+    {
+      "partId": "custom-part-1797733702165",
+      "attachmentId": "attachment-right",
+      "nodeName": "chest",
+      "space": "local",
+      "position": [
+        0.28131991624832153,
+        1.4363712072372437,
+        -0.22676566243171692
+      ],
+      "selected": false
+    }
+  ],
+  "snapshotAtRest": {
+    "ready": true,
+    "parts": [
+      {
+        "id": "appearance--1-custom-part-1797733702165-layer-outer",
+        "partId": "custom-part-1797733702165",
+        "assetId": "cape",
+        "geometry": "primitive",
+        "parent": "cape-geometry-custom-part-1797733702165",
+        "enabled": true,
+        "materialName": "appearance--1-custom-part-1797733702165-layer-mat-outer-0",
+        "materialColor": [
+          0.1137,
+          0.1294,
+          0.1647
+        ],
+        "capeIngredientKind": "layer",
+        "worldPosition": [
+          0,
+          1.0412544012069702,
+          -0.05001762881875038
+        ]
+      },
+      {
+        "id": "appearance--1-custom-part-1797733702165-layer-lining",
+        "partId": "custom-part-1797733702165",
+        "assetId": "cape",
+        "geometry": "primitive",
+        "parent": "cape-geometry-custom-part-1797733702165",
+        "enabled": true,
+        "materialName": "appearance--1-custom-part-1797733702165-layer-mat-lining-1",
+        "materialColor": [
+          0.1333,
+          0.1882,
+          0.2824
+        ],
+        "capeIngredientKind": "layer",
+        "worldPosition": [
+          0,
+          1.0412544012069702,
+          -0.05001762881875038
+        ]
+      },
+      {
+        "id": "appearance--1-custom-part-1797733702165-shoulder-mantle-left",
+        "partId": "custom-part-1797733702165",
+        "assetId": "cape",
+        "geometry": "primitive",
+        "parent": "cape-geometry-custom-part-1797733702165",
+        "enabled": true,
+        "materialName": "appearance--1-custom-part-1797733702165-shoulder-mat",
+        "materialColor": [
+          0.1137,
+          0.1294,
+          0.1647
+        ],
+        "capeIngredientKind": "shoulder",
+        "worldPosition": [
+          0.13903318345546722,
+          1.4274754524230957,
+          -0.1437118798494339
+        ]
+      },
+      {
+        "id": "appearance--1-custom-part-1797733702165-shoulder-mantle-right",
+        "partId": "custom-part-1797733702165",
+        "assetId": "cape",
+        "geometry": "primitive",
+        "parent": "cape-geometry-custom-part-1797733702165",
+        "enabled": true,
+        "materialName": "appearance--1-custom-part-1797733702165-shoulder-mat",
+        "materialColor": [
+          0.1137,
+          0.1294,
+          0.1647
+        ],
+        "capeIngredientKind": "shoulder",
+        "worldPosition": [
+          -0.13903318345546722,
+          1.4274754524230957,
+          -0.1437118798494339
+        ]
+      },
+      {
+        "id": "appearance--1-custom-part-1797733702165-collar",
+        "partId": "custom-part-1797733702165",
+        "assetId": "cape",
+        "geometry": "primitive",
+        "parent": "cape-geometry-custom-part-1797733702165",
+        "enabled": true,
+        "materialName": "appearance--1-custom-part-1797733702165-collar-mat",
+        "materialColor": [
+          0.1137,
+          0.1294,
+          0.1647
+        ],
+        "capeIngredientKind": "shoulder",
+        "worldPosition": [
+          0,
+          1.521751046180725,
+          -0.09073292464017868
+        ]
+      }
+    ],
+    "effects": [],
+    "equipment": {
+      "configCount": 0,
+      "anchors": []
+    },
+    "capes": [
+      {
+        "name": "appearance--1-custom-part-1797733702165-layer-outer",
+        "fighterId": -1,
+        "partId": "custom-part-1797733702165",
+        "disposed": false,
+        "controlPoints": 99,
+        "simulatedRows": 11,
+        "simulatedColumns": 9,
+        "visualVertices": 2378,
+        "updateCount": 214,
+        "averageSpeed": 0.06274,
+        "maxSpeed": 0.09368,
+        "averageDisplacement": 0.1054,
+        "maxDisplacement": 0.19507,
+        "trailBack": -0.08972,
+        "lateral": 0.00868,
+        "lift": -0.03434,
+        "maxStretchRatio": 1.02363,
+        "rootSpeed": 0,
+        "turnRate": 0,
+        "state": "idle",
+        "flight": false,
+        "layerId": "outer",
+        "layerRole": "outer",
+        "lastUpdateMs": 0.9,
+        "averageUpdateMs": 1.043,
+        "maxUpdateMs": 4.5
+      },
+      {
+        "name": "appearance--1-custom-part-1797733702165-layer-lining",
+        "fighterId": -1,
+        "partId": "custom-part-1797733702165",
+        "disposed": false,
+        "controlPoints": 99,
+        "simulatedRows": 11,
+        "simulatedColumns": 9,
+        "visualVertices": 2378,
+        "updateCount": 214,
+        "averageSpeed": 0.06306,
+        "maxSpeed": 0.09188,
+        "averageDisplacement": 0.10073,
+        "maxDisplacement": 0.19443,
+        "trailBack": -0.08431,
+        "lateral": 0.00645,
+        "lift": -0.0355,
+        "maxStretchRatio": 1.0236,
+        "rootSpeed": 0,
+        "turnRate": 0,
+        "state": "idle",
+        "flight": false,
+        "layerId": "lining",
+        "layerRole": "lining",
+        "lastUpdateMs": 0.9,
+        "averageUpdateMs": 0.859,
+        "maxUpdateMs": 1.7
+      }
+    ],
+    "rigHierarchy": [
+      {
+        "name": "__root__",
+        "parent": "preview-model-root",
+        "depth": 1,
+        "aliases": [
+          "__root__"
+        ],
+        "semantic": "__root__",
+        "isBone": false,
+        "hasChildren": true
+      },
+      {
+        "name": "Armature",
+        "parent": "__root__",
+        "depth": 2,
+        "aliases": [
+          "Armature"
+        ],
+        "semantic": "Armature",
+        "isBone": true,
+        "hasChildren": true
+      },
+      {
+        "name": "hips",
+        "parent": "Armature",
+        "depth": 3,
+        "aliases": [
+          "hips"
+        ],
+        "semantic": "hips",
+        "isBone": false,
+        "hasChildren": true
+      },
+      {
+        "name": "mesh_0",
+        "parent": "Armature",
+        "depth": 3,
+        "aliases": [
+          "mesh_0"
+        ],
+        "semantic": "mesh_0",
+        "isBone": false,
+        "hasChildren": false
+      },
+      {
+        "name": "spine",
+        "parent": "hips",
+        "depth": 4,
+        "aliases": [
+          "spine"
+        ],
+        "semantic": "spine",
+        "isBone": false,
+        "hasChildren": true
+      },
+      {
+        "name": "upperLeg.L",
+        "parent": "hips",
+        "depth": 4,
+        "aliases": [
+          "upperLeg.L"
+        ],
+        "semantic": "upperLeg.L",
+        "isBone": false,
+        "hasChildren": true
+      },
+      {
+        "name": "upperLeg.R",
+        "parent": "hips",
+        "depth": 4,
+        "aliases": [
+          "upperLeg.R"
+        ],
+        "semantic": "upperLeg.R",
+        "isBone": false,
+        "hasChildren": true
+      },
+      {
+        "name": "chest",
+        "parent": "spine",
+        "depth": 5,
+        "aliases": [
+          "chest"
+        ],
+        "semantic": "chest",
+        "isBone": false,
+        "hasChildren": true
+      },
+      {
+        "name": "lowerLeg.L",
+        "parent": "upperLeg.L",
+        "depth": 5,
+        "aliases": [
+          "lowerLeg.L"
+        ],
+        "semantic": "lowerLeg.L",
+        "isBone": false,
+        "hasChildren": true
+      },
+      {
+        "name": "lowerLeg.R",
+        "parent": "upperLeg.R",
+        "depth": 5,
+        "aliases": [
+          "lowerLeg.R"
+        ],
+        "semantic": "lowerLeg.R",
+        "isBone": false,
+        "hasChildren": true
+      },
+      {
+        "name": "foot.L",
+        "parent": "lowerLeg.L",
+        "depth": 6,
+        "aliases": [
+          "foot.L"
+        ],
+        "semantic": "foot.L",
+        "isBone": false,
+        "hasChildren": false
+      },
+      {
+        "name": "foot.R",
+        "parent": "lowerLeg.R",
+        "depth": 6,
+        "aliases": [
+          "foot.R"
+        ],
+        "semantic": "foot.R",
+        "isBone": false,
+        "hasChildren": false
+      },
+      {
+        "name": "neck",
+        "parent": "chest",
+        "depth": 6,
+        "aliases": [
+          "neck"
+        ],
+        "semantic": "neck",
+        "isBone": false,
+        "hasChildren": true
+      },
+      {
+        "name": "shoulder.L",
+        "parent": "chest",
+        "depth": 6,
+        "aliases": [
+          "shoulder.L"
+        ],
+        "semantic": "shoulder.L",
+        "isBone": false,
+        "hasChildren": true
+      },
+      {
+        "name": "shoulder.R",
+        "parent": "chest",
+        "depth": 6,
+        "aliases": [
+          "shoulder.R"
+        ],
+        "semantic": "shoulder.R",
+        "isBone": false,
+        "hasChildren": true
+      },
+      {
+        "name": "head",
+        "parent": "neck",
+        "depth": 7,
+        "aliases": [
+          "head"
+        ],
+        "semantic": "head",
+        "isBone": false,
+        "hasChildren": false
+      },
+      {
+        "name": "upperArm.L",
+        "parent": "shoulder.L",
+        "depth": 7,
+        "aliases": [
+          "upperArm.L"
+        ],
+        "semantic": "upperArm.L",
+        "isBone": false,
+        "hasChildren": true
+      },
+      {
+        "name": "upperArm.R",
+        "parent": "shoulder.R",
+        "depth": 7,
+        "aliases": [
+          "upperArm.R"
+        ],
+        "semantic": "upperArm.R",
+        "isBone": false,
+        "hasChildren": true
+      },
+      {
+        "name": "lowerArm.L",
+        "parent": "upperArm.L",
+        "depth": 8,
+        "aliases": [
+          "lowerArm.L"
+        ],
+        "semantic": "lowerArm.L",
+        "isBone": false,
+        "hasChildren": true
+      },
+      {
+        "name": "lowerArm.R",
+        "parent": "upperArm.R",
+        "depth": 8,
+        "aliases": [
+          "lowerArm.R"
+        ],
+        "semantic": "lowerArm.R",
+        "isBone": false,
+        "hasChildren": true
+      },
+      {
+        "name": "hand.L",
+        "parent": "lowerArm.L",
+        "depth": 9,
+        "aliases": [
+          "hand.L"
+        ],
+        "semantic": "hand.L",
+        "isBone": false,
+        "hasChildren": false
+      },
+      {
+        "name": "hand.R",
+        "parent": "lowerArm.R",
+        "depth": 9,
+        "aliases": [
+          "hand.R"
+        ],
+        "semantic": "hand.R",
+        "isBone": false,
+        "hasChildren": false
+      }
+    ],
+    "markers": [
+      {
+        "partId": "custom-part-1797733702165",
+        "attachmentId": "attachment-back",
+        "nodeName": "chest",
+        "space": "local",
+        "position": [
+          0,
+          1.4363712072372437,
+          -0.22676566243171692
+        ],
+        "selected": true
+      },
+      {
+        "partId": "custom-part-1797733702165",
+        "attachmentId": "attachment-left",
+        "nodeName": "chest",
+        "space": "local",
+        "position": [
+          -0.28131991624832153,
+          1.4363712072372437,
+          -0.22676566243171692
+        ],
+        "selected": false
+      },
+      {
+        "partId": "custom-part-1797733702165",
+        "attachmentId": "attachment-right",
+        "nodeName": "chest",
+        "space": "local",
+        "position": [
+          0.28131991624832153,
+          1.4363712072372437,
+          -0.22676566243171692
+        ],
+        "selected": false
+      }
+    ],
+    "motion": {
+      "mode": "rest",
+      "animationGroupCount": 2,
+      "skeletonCount": 1
+    },
+    "camera": {
+      "alpha": 1.57091661760287,
+      "beta": 1.464498528814653,
+      "radius": 4.020500010376935,
+      "target": [
+        0.00039949037585174096,
+        0.9724000025097705,
+        -0.005136415725210064
+      ]
+    },
+    "selected": {
+      "target": "part",
+      "partId": "custom-part-1797733702165",
+      "equipmentIndex": 0,
+      "attachment": {
+        "partId": "custom-part-1797733702165",
+        "attachmentId": "attachment-back"
+      },
+      "transformMode": "rotation",
+      "transformSpace": "local"
+    },
+    "placement": {
+      "active": false,
+      "staged": false,
+      "partId": null,
+      "surfaceNodeName": null,
+      "parentNodeName": null
+    }
+  }
+}

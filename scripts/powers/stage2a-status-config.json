@@ -1,0 +1,2826 @@
+{
+  "batchId": "Stage2A-status",
+  "localOnly": true,
+  "expectedCounts": {
+    "expectedPowerCount": 110,
+    "expectedCharacterCount": 1404,
+    "actionCountBefore": 431,
+    "actionCountAfter": 501
+  },
+  "expectedActionsPerBehavior": {
+    "defensive-shield": 44,
+    "enemy-debuff": 26
+  },
+  "expectedUniquePowers": 60,
+  "powerLevels": {
+    "1": {
+      "energyCost": 22,
+      "cooldown": 11
+    },
+    "3": {
+      "energyCost": 20,
+      "cooldown": 8
+    },
+    "9": {
+      "energyCost": 10,
+      "cooldown": 6
+    },
+    "10": {
+      "energyCost": 16,
+      "cooldown": 7
+    },
+    "11": {
+      "energyCost": 10,
+      "cooldown": 6
+    },
+    "12": {
+      "energyCost": 18,
+      "cooldown": 8
+    },
+    "13": {
+      "energyCost": 10,
+      "cooldown": 6
+    },
+    "20": {
+      "energyCost": 15,
+      "cooldown": 7
+    },
+    "21": {
+      "energyCost": 12,
+      "cooldown": 6
+    },
+    "24": {
+      "energyCost": 22,
+      "cooldown": 10
+    },
+    "26": {
+      "energyCost": 8,
+      "cooldown": 5
+    },
+    "30": {
+      "energyCost": 10,
+      "cooldown": 6
+    },
+    "32": {
+      "energyCost": 18,
+      "cooldown": 8
+    },
+    "33": {
+      "energyCost": 16,
+      "cooldown": 12
+    },
+    "36": {
+      "energyCost": 18,
+      "cooldown": 10
+    },
+    "39": {
+      "energyCost": 12,
+      "cooldown": 8
+    },
+    "41": {
+      "energyCost": 12,
+      "cooldown": 6
+    },
+    "45": {
+      "energyCost": 14,
+      "cooldown": 7
+    },
+    "46": {
+      "energyCost": 18,
+      "cooldown": 9
+    },
+    "48": {
+      "energyCost": 18,
+      "cooldown": 8
+    },
+    "50": {
+      "energyCost": 16,
+      "cooldown": 8
+    },
+    "51": {
+      "energyCost": 16,
+      "cooldown": 8
+    },
+    "55": {
+      "energyCost": 20,
+      "cooldown": 9
+    },
+    "57": {
+      "energyCost": 18,
+      "cooldown": 7
+    },
+    "60": {
+      "energyCost": 10,
+      "cooldown": 7
+    },
+    "61": {
+      "energyCost": 18,
+      "cooldown": 7
+    },
+    "62": {
+      "energyCost": 26,
+      "cooldown": 12
+    },
+    "64": {
+      "energyCost": 18,
+      "cooldown": 9
+    },
+    "65": {
+      "energyCost": 32,
+      "cooldown": 15
+    },
+    "67": {
+      "energyCost": 12,
+      "cooldown": 8
+    },
+    "68": {
+      "energyCost": 14,
+      "cooldown": 7
+    },
+    "71": {
+      "energyCost": 20,
+      "cooldown": 8
+    },
+    "73": {
+      "energyCost": 16,
+      "cooldown": 9
+    },
+    "75": {
+      "energyCost": 10,
+      "cooldown": 7
+    },
+    "76": {
+      "energyCost": 22,
+      "cooldown": 9
+    },
+    "77": {
+      "energyCost": 18,
+      "cooldown": 9
+    },
+    "78": {
+      "energyCost": 16,
+      "cooldown": 7
+    },
+    "79": {
+      "energyCost": 12,
+      "cooldown": 7
+    },
+    "80": {
+      "energyCost": 18,
+      "cooldown": 8
+    },
+    "83": {
+      "energyCost": 10,
+      "cooldown": 6
+    },
+    "84": {
+      "energyCost": 12,
+      "cooldown": 6
+    },
+    "85": {
+      "energyCost": 16,
+      "cooldown": 7
+    },
+    "88": {
+      "energyCost": 12,
+      "cooldown": 7
+    },
+    "90": {
+      "energyCost": 18,
+      "cooldown": 8
+    },
+    "91": {
+      "energyCost": 22,
+      "cooldown": 10
+    },
+    "92": {
+      "energyCost": 14,
+      "cooldown": 6
+    },
+    "94": {
+      "energyCost": 16,
+      "cooldown": 8
+    },
+    "96": {
+      "energyCost": 14,
+      "cooldown": 8
+    },
+    "97": {
+      "energyCost": 18,
+      "cooldown": 7
+    },
+    "100": {
+      "energyCost": 20,
+      "cooldown": 10
+    },
+    "101": {
+      "energyCost": 18,
+      "cooldown": 9
+    },
+    "102": {
+      "energyCost": 14,
+      "cooldown": 7
+    },
+    "103": {
+      "energyCost": 18,
+      "cooldown": 9
+    },
+    "104": {
+      "energyCost": 18,
+      "cooldown": 8
+    },
+    "105": {
+      "energyCost": 10,
+      "cooldown": 6
+    },
+    "106": {
+      "energyCost": 16,
+      "cooldown": 7
+    },
+    "107": {
+      "energyCost": 15,
+      "cooldown": 8
+    },
+    "108": {
+      "energyCost": 18,
+      "cooldown": 9
+    },
+    "109": {
+      "energyCost": 16,
+      "cooldown": 8
+    },
+    "110": {
+      "energyCost": 20,
+      "cooldown": 10
+    }
+  },
+  "legacyGuard": {
+    "powerId": 8,
+    "action": {
+      "name": "Rapid Strikes",
+      "description": "Deliver a flurry of hundreds of punches in the span of a single second.",
+      "activationType": "Instant",
+      "range": "Melee",
+      "targetType": "Single Target",
+      "combatRole": "Offensive",
+      "execution": {
+        "mechanic": "strength",
+        "behaviorId": "multi-hit",
+        "motion": "strike",
+        "bodyPart": "both-arms"
+      }
+    }
+  },
+  "actions": [
+    {
+      "powerId": 1,
+      "actionId": "p1-plot-armor",
+      "actionName": "Plot Armor",
+      "behaviorId": "defensive-shield",
+      "appendIndex": 4,
+      "action": {
+        "id": "p1-plot-armor",
+        "name": "Plot Armor",
+        "description": "Pull narration boxes between yourself and an incoming attack.",
+        "combatRole": "Defensive",
+        "activationType": "Action",
+        "range": "Self",
+        "targetType": "Self",
+        "execution": {
+          "behaviorId": "defensive-shield",
+          "mechanic": "force-field",
+          "motion": "guard",
+          "bodyPart": "whole-body",
+          "durationMs": 480,
+          "recoveryMs": 400,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "damage_reduction",
+            "duration": 2,
+            "value": 25
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 3,
+      "actionId": "p3-kinetic-barrier",
+      "actionName": "Kinetic Barrier",
+      "behaviorId": "defensive-shield",
+      "appendIndex": 3,
+      "action": {
+        "id": "p3-kinetic-barrier",
+        "name": "Kinetic Barrier",
+        "description": "Wrap the body in a shifting energy shell.",
+        "combatRole": "Defensive",
+        "activationType": "Action",
+        "range": "Self",
+        "targetType": "Self",
+        "execution": {
+          "behaviorId": "defensive-shield",
+          "mechanic": "force-field",
+          "motion": "guard",
+          "bodyPart": "whole-body",
+          "durationMs": 520,
+          "recoveryMs": 440,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "shield",
+            "duration": 2,
+            "value": 2
+          },
+          {
+            "type": "damage_reduction",
+            "duration": 2,
+            "value": 20
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 9,
+      "actionId": "p9-aerial-guard",
+      "actionName": "Aerial Guard",
+      "behaviorId": "defensive-shield",
+      "appendIndex": 3,
+      "action": {
+        "id": "p9-aerial-guard",
+        "name": "Aerial Guard",
+        "description": "Use altitude and wing/body angle to veer away from attacks.",
+        "combatRole": "Defensive",
+        "activationType": "Action",
+        "range": "Self",
+        "targetType": "Self",
+        "execution": {
+          "behaviorId": "defensive-shield",
+          "mechanic": "force-field",
+          "motion": "guard",
+          "bodyPart": "whole-body",
+          "durationMs": 420,
+          "recoveryMs": 380,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "damage_reduction",
+            "duration": 2,
+            "value": 15
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 10,
+      "actionId": "p10-disorienting-hum",
+      "actionName": "Disorienting Hum",
+      "behaviorId": "enemy-debuff",
+      "appendIndex": 3,
+      "action": {
+        "id": "p10-disorienting-hum",
+        "name": "Disorienting Hum",
+        "description": "Send a vibrating tone that ruins balance and concentration.",
+        "combatRole": "Control",
+        "activationType": "Action",
+        "range": "Ranged",
+        "targetType": "Single Target",
+        "execution": {
+          "behaviorId": "enemy-debuff",
+          "mechanic": "generic",
+          "motion": "project",
+          "bodyPart": "torso",
+          "durationMs": 460,
+          "recoveryMs": 400,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "slow",
+            "duration": 2,
+            "value": 20
+          },
+          {
+            "type": "silence",
+            "duration": 2,
+            "value": 1
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 10,
+      "actionId": "p10-echo-barrier",
+      "actionName": "Echo Barrier",
+      "behaviorId": "defensive-shield",
+      "appendIndex": 4,
+      "action": {
+        "id": "p10-echo-barrier",
+        "name": "Echo Barrier",
+        "description": "Thicken the air with opposing sound waves to absorb impacts.",
+        "combatRole": "Defensive",
+        "activationType": "Action",
+        "range": "Self",
+        "targetType": "Self",
+        "execution": {
+          "behaviorId": "defensive-shield",
+          "mechanic": "force-field",
+          "motion": "guard",
+          "bodyPart": "both-arms",
+          "durationMs": 500,
+          "recoveryMs": 420,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "damage_reduction",
+            "duration": 2,
+            "value": 20
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 11,
+      "actionId": "p11-reinforced-frame",
+      "actionName": "Reinforced Frame",
+      "behaviorId": "defensive-shield",
+      "appendIndex": 3,
+      "action": {
+        "id": "p11-reinforced-frame",
+        "name": "Reinforced Frame",
+        "description": "Set the body to take sustained punishment.",
+        "combatRole": "Defensive",
+        "activationType": "Action",
+        "range": "Self",
+        "targetType": "Self",
+        "execution": {
+          "behaviorId": "defensive-shield",
+          "mechanic": "force-field",
+          "motion": "guard",
+          "bodyPart": "whole-body",
+          "durationMs": 520,
+          "recoveryMs": 440,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "damage_reduction",
+            "duration": 3,
+            "value": 25
+          },
+          {
+            "type": "shield",
+            "duration": 2,
+            "value": 1
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 12,
+      "actionId": "p12-counterspell",
+      "actionName": "Counterspell",
+      "behaviorId": "enemy-debuff",
+      "appendIndex": 4,
+      "action": {
+        "id": "p12-counterspell",
+        "name": "Counterspell",
+        "description": "Speak a short counter-incantation to mute an enemy's power.",
+        "combatRole": "Control",
+        "activationType": "Instant",
+        "range": "Ranged",
+        "targetType": "Single Target",
+        "execution": {
+          "behaviorId": "enemy-debuff",
+          "mechanic": "generic",
+          "motion": "project",
+          "bodyPart": "right-arm",
+          "durationMs": 340,
+          "recoveryMs": 300,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "silence",
+            "duration": 2,
+            "value": 1
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 13,
+      "actionId": "p13-hold-the-line",
+      "actionName": "Hold the Line",
+      "behaviorId": "defensive-shield",
+      "appendIndex": 3,
+      "action": {
+        "id": "p13-hold-the-line",
+        "name": "Hold the Line",
+        "description": "Plant the feet and withstand a sustained assault.",
+        "combatRole": "Defensive",
+        "activationType": "Action",
+        "range": "Self",
+        "targetType": "Self",
+        "execution": {
+          "behaviorId": "defensive-shield",
+          "mechanic": "force-field",
+          "motion": "guard",
+          "bodyPart": "whole-body",
+          "durationMs": 560,
+          "recoveryMs": 480,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "damage_reduction",
+            "duration": 3,
+            "value": 25
+          },
+          {
+            "type": "shield",
+            "duration": 2,
+            "value": 1
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 20,
+      "actionId": "p20-steel-skin",
+      "actionName": "Steel Skin",
+      "behaviorId": "defensive-shield",
+      "appendIndex": 4,
+      "action": {
+        "id": "p20-steel-skin",
+        "name": "Steel Skin",
+        "description": "Take on the hardness of nearby metal or stone.",
+        "combatRole": "Defensive",
+        "activationType": "Action",
+        "range": "Self",
+        "targetType": "Self",
+        "execution": {
+          "behaviorId": "defensive-shield",
+          "mechanic": "force-field",
+          "motion": "guard",
+          "bodyPart": "whole-body",
+          "durationMs": 520,
+          "recoveryMs": 440,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "damage_reduction",
+            "duration": 3,
+            "value": 25
+          },
+          {
+            "type": "shield",
+            "duration": 2,
+            "value": 1
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 21,
+      "actionId": "p21-weapon-lock",
+      "actionName": "Weapon Lock",
+      "behaviorId": "enemy-debuff",
+      "appendIndex": 4,
+      "action": {
+        "id": "p21-weapon-lock",
+        "name": "Weapon Lock",
+        "description": "Trap an opponent's weapon arm and wrench it aside.",
+        "combatRole": "Control",
+        "activationType": "Action",
+        "range": "Melee",
+        "targetType": "Single Target",
+        "execution": {
+          "behaviorId": "enemy-debuff",
+          "mechanic": "restraint",
+          "motion": "grab",
+          "bodyPart": "both-arms",
+          "durationMs": 460,
+          "recoveryMs": 420,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "strength_down",
+            "duration": 2,
+            "value": 20
+          },
+          {
+            "type": "slow",
+            "duration": 2,
+            "value": 15
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 24,
+      "actionId": "p24-out-of-sync",
+      "actionName": "Out-of-Sync",
+      "behaviorId": "defensive-shield",
+      "appendIndex": 4,
+      "action": {
+        "id": "p24-out-of-sync",
+        "name": "Out-of-Sync",
+        "description": "Drift slightly ahead of the present so attacks arrive late.",
+        "combatRole": "Defensive",
+        "activationType": "Action",
+        "range": "Self",
+        "targetType": "Self",
+        "execution": {
+          "behaviorId": "defensive-shield",
+          "mechanic": "force-field",
+          "motion": "guard",
+          "bodyPart": "whole-body",
+          "durationMs": 440,
+          "recoveryMs": 400,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "evasion_up",
+            "duration": 2,
+            "value": 30
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 26,
+      "actionId": "p26-pressure-interview",
+      "actionName": "Pressure Interview",
+      "behaviorId": "enemy-debuff",
+      "appendIndex": 3,
+      "action": {
+        "id": "p26-pressure-interview",
+        "name": "Pressure Interview",
+        "description": "Break down a suspect's story with pointed questions.",
+        "combatRole": "Control",
+        "activationType": "Action",
+        "range": "Ranged",
+        "targetType": "Single Target",
+        "execution": {
+          "behaviorId": "enemy-debuff",
+          "mechanic": "generic",
+          "motion": "project",
+          "bodyPart": "right-arm",
+          "durationMs": 460,
+          "recoveryMs": 380,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "exposed",
+            "duration": 2,
+            "value": 25
+          },
+          {
+            "type": "damage_down",
+            "duration": 2,
+            "value": 15
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 30,
+      "actionId": "p30-suppressing-fire",
+      "actionName": "Suppressing Fire",
+      "behaviorId": "enemy-debuff",
+      "appendIndex": 4,
+      "action": {
+        "id": "p30-suppressing-fire",
+        "name": "Suppressing Fire",
+        "description": "Pin a target with controlled fire so they cannot advance.",
+        "combatRole": "Control",
+        "activationType": "Action",
+        "range": "Ranged",
+        "targetType": "Single Target",
+        "execution": {
+          "behaviorId": "enemy-debuff",
+          "mechanic": "generic",
+          "motion": "project",
+          "bodyPart": "right-arm",
+          "durationMs": 420,
+          "recoveryMs": 360,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "damage_down",
+            "duration": 2,
+            "value": 20
+          },
+          {
+            "type": "slow",
+            "duration": 2,
+            "value": 15
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 32,
+      "actionId": "p32-shields-of-the-seraphim",
+      "actionName": "Shields of the Seraphim",
+      "behaviorId": "defensive-shield",
+      "appendIndex": 5,
+      "action": {
+        "id": "p32-shields-of-the-seraphim",
+        "name": "Shields of the Seraphim",
+        "description": "Raise a mandala shield against incoming attacks.",
+        "combatRole": "Defensive",
+        "activationType": "Action",
+        "range": "Self",
+        "targetType": "Self",
+        "execution": {
+          "behaviorId": "defensive-shield",
+          "mechanic": "force-field",
+          "motion": "guard",
+          "bodyPart": "whole-body",
+          "durationMs": 560,
+          "recoveryMs": 480,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "shield",
+            "duration": 2,
+            "value": 2
+          },
+          {
+            "type": "damage_reduction",
+            "duration": 2,
+            "value": 20
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 33,
+      "actionId": "p33-defy-the-end",
+      "actionName": "Defy the End",
+      "behaviorId": "defensive-shield",
+      "appendIndex": 3,
+      "action": {
+        "id": "p33-defy-the-end",
+        "name": "Defy the End",
+        "description": "Refuse to fall for a moment even against a lethal blow.",
+        "combatRole": "Defensive",
+        "activationType": "Action",
+        "range": "Self",
+        "targetType": "Self",
+        "execution": {
+          "behaviorId": "defensive-shield",
+          "mechanic": "force-field",
+          "motion": "guard",
+          "bodyPart": "whole-body",
+          "durationMs": 460,
+          "recoveryMs": 420,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "invulnerable",
+            "duration": 1,
+            "value": 1
+          },
+          {
+            "type": "damage_reduction",
+            "duration": 1,
+            "value": 20
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 36,
+      "actionId": "p36-ironclad-body",
+      "actionName": "Ironclad Body",
+      "behaviorId": "defensive-shield",
+      "appendIndex": 4,
+      "action": {
+        "id": "p36-ironclad-body",
+        "name": "Ironclad Body",
+        "description": "Set the body to utterly ignore a burst of harm.",
+        "combatRole": "Defensive",
+        "activationType": "Action",
+        "range": "Self",
+        "targetType": "Self",
+        "execution": {
+          "behaviorId": "defensive-shield",
+          "mechanic": "force-field",
+          "motion": "guard",
+          "bodyPart": "whole-body",
+          "durationMs": 520,
+          "recoveryMs": 440,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "invulnerable",
+            "duration": 1,
+            "value": 1
+          },
+          {
+            "type": "damage_reduction",
+            "duration": 2,
+            "value": 30
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 39,
+      "actionId": "p39-undying-endurance",
+      "actionName": "Undying Endurance",
+      "behaviorId": "defensive-shield",
+      "appendIndex": 3,
+      "action": {
+        "id": "p39-undying-endurance",
+        "name": "Undying Endurance",
+        "description": "Keep fighting while regrowing under fire.",
+        "combatRole": "Defensive",
+        "activationType": "Action",
+        "range": "Self",
+        "targetType": "Self",
+        "execution": {
+          "behaviorId": "defensive-shield",
+          "mechanic": "force-field",
+          "motion": "guard",
+          "bodyPart": "whole-body",
+          "durationMs": 520,
+          "recoveryMs": 440,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "damage_reduction",
+            "duration": 2,
+            "value": 15
+          },
+          {
+            "type": "regen",
+            "duration": 2,
+            "value": 8
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 41,
+      "actionId": "p41-covering-fire",
+      "actionName": "Covering Fire",
+      "behaviorId": "enemy-debuff",
+      "appendIndex": 4,
+      "action": {
+        "id": "p41-covering-fire",
+        "name": "Covering Fire",
+        "description": "Lay down fire that keeps a target pinned behind cover.",
+        "combatRole": "Control",
+        "activationType": "Action",
+        "range": "Ranged",
+        "targetType": "Single Target",
+        "execution": {
+          "behaviorId": "enemy-debuff",
+          "mechanic": "generic",
+          "motion": "project",
+          "bodyPart": "right-arm",
+          "durationMs": 420,
+          "recoveryMs": 360,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "damage_down",
+            "duration": 2,
+            "value": 15
+          },
+          {
+            "type": "slow",
+            "duration": 2,
+            "value": 15
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 45,
+      "actionId": "p45-absorb-energy",
+      "actionName": "Absorb Energy",
+      "behaviorId": "defensive-shield",
+      "appendIndex": 4,
+      "action": {
+        "id": "p45-absorb-energy",
+        "name": "Absorb Energy",
+        "description": "Take the sting out of an incoming energy attack.",
+        "combatRole": "Defensive",
+        "activationType": "Action",
+        "range": "Self",
+        "targetType": "Self",
+        "execution": {
+          "behaviorId": "defensive-shield",
+          "mechanic": "force-field",
+          "motion": "guard",
+          "bodyPart": "whole-body",
+          "durationMs": 480,
+          "recoveryMs": 420,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "damage_reduction",
+            "duration": 2,
+            "value": 20
+          },
+          {
+            "type": "shield",
+            "duration": 2,
+            "value": 2
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 46,
+      "actionId": "p46-realm-anchor",
+      "actionName": "Realm Anchor",
+      "behaviorId": "enemy-debuff",
+      "appendIndex": 4,
+      "action": {
+        "id": "p46-realm-anchor",
+        "name": "Realm Anchor",
+        "description": "Pin a target in place with a collapsing dimensional fold.",
+        "combatRole": "Control",
+        "activationType": "Action",
+        "range": "Ranged",
+        "targetType": "Single Target",
+        "execution": {
+          "behaviorId": "enemy-debuff",
+          "mechanic": "restraint",
+          "motion": "project",
+          "bodyPart": "right-arm",
+          "durationMs": 520,
+          "recoveryMs": 440,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "root",
+            "duration": 1,
+            "value": 1
+          },
+          {
+            "type": "slow",
+            "duration": 2,
+            "value": 20
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 48,
+      "actionId": "p48-dragonscale-hide",
+      "actionName": "Dragonscale Hide",
+      "behaviorId": "defensive-shield",
+      "appendIndex": 4,
+      "action": {
+        "id": "p48-dragonscale-hide",
+        "name": "Dragonscale Hide",
+        "description": "Harden scales to turn aside weapons.",
+        "combatRole": "Defensive",
+        "activationType": "Action",
+        "range": "Self",
+        "targetType": "Self",
+        "execution": {
+          "behaviorId": "defensive-shield",
+          "mechanic": "force-field",
+          "motion": "guard",
+          "bodyPart": "whole-body",
+          "durationMs": 520,
+          "recoveryMs": 460,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "damage_reduction",
+            "duration": 2,
+            "value": 25
+          },
+          {
+            "type": "shield",
+            "duration": 2,
+            "value": 2
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 50,
+      "actionId": "p50-spatial-snare",
+      "actionName": "Spatial Snare",
+      "behaviorId": "enemy-debuff",
+      "appendIndex": 5,
+      "action": {
+        "id": "p50-spatial-snare",
+        "name": "Spatial Snare",
+        "description": "Warp local space around a target so they cannot move freely.",
+        "combatRole": "Control",
+        "activationType": "Action",
+        "range": "Ranged",
+        "targetType": "Single Target",
+        "execution": {
+          "behaviorId": "enemy-debuff",
+          "mechanic": "restraint",
+          "motion": "project",
+          "bodyPart": "right-arm",
+          "durationMs": 480,
+          "recoveryMs": 420,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "slow",
+            "duration": 2,
+            "value": 25
+          },
+          {
+            "type": "root",
+            "duration": 1,
+            "value": 1
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 51,
+      "actionId": "p51-telekinetic-barrier",
+      "actionName": "Telekinetic Barrier",
+      "behaviorId": "defensive-shield",
+      "appendIndex": 4,
+      "action": {
+        "id": "p51-telekinetic-barrier",
+        "name": "Telekinetic Barrier",
+        "description": "Hold a telekinetic wall in front of yourself.",
+        "combatRole": "Defensive",
+        "activationType": "Action",
+        "range": "Self",
+        "targetType": "Self",
+        "execution": {
+          "behaviorId": "defensive-shield",
+          "mechanic": "force-field",
+          "motion": "guard",
+          "bodyPart": "both-arms",
+          "durationMs": 520,
+          "recoveryMs": 480,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "shield",
+            "duration": 2,
+            "value": 2
+          },
+          {
+            "type": "damage_reduction",
+            "duration": 2,
+            "value": 20
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 51,
+      "actionId": "p51-psychic-overload",
+      "actionName": "Psychic Overload",
+      "behaviorId": "enemy-debuff",
+      "appendIndex": 5,
+      "action": {
+        "id": "p51-psychic-overload",
+        "name": "Psychic Overload",
+        "description": "Flood a target's nervous system with telekinetic pressure.",
+        "combatRole": "Control",
+        "activationType": "Action",
+        "range": "Ranged",
+        "targetType": "Single Target",
+        "execution": {
+          "behaviorId": "enemy-debuff",
+          "mechanic": "force-field",
+          "motion": "project",
+          "bodyPart": "right-arm",
+          "durationMs": 480,
+          "recoveryMs": 420,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "stun",
+            "duration": 1,
+            "value": 1
+          },
+          {
+            "type": "silence",
+            "duration": 2,
+            "value": 1
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 55,
+      "actionId": "p55-mana-drain",
+      "actionName": "Mana Drain",
+      "behaviorId": "enemy-debuff",
+      "appendIndex": 4,
+      "action": {
+        "id": "p55-mana-drain",
+        "name": "Mana Drain",
+        "description": "Siphon magical energy and stamina from a target.",
+        "combatRole": "Control",
+        "activationType": "Action",
+        "range": "Ranged",
+        "targetType": "Single Target",
+        "execution": {
+          "behaviorId": "enemy-debuff",
+          "mechanic": "generic",
+          "motion": "project",
+          "bodyPart": "right-arm",
+          "durationMs": 460,
+          "recoveryMs": 400,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "energy_drain",
+            "duration": 2,
+            "value": 20
+          },
+          {
+            "type": "slow",
+            "duration": 2,
+            "value": 15
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 57,
+      "actionId": "p57-flame-aegis",
+      "actionName": "Flame Aegis",
+      "behaviorId": "defensive-shield",
+      "appendIndex": 3,
+      "action": {
+        "id": "p57-flame-aegis",
+        "name": "Flame Aegis",
+        "description": "Wrap yourself in a controlled mantle of flame.",
+        "combatRole": "Defensive",
+        "activationType": "Action",
+        "range": "Self",
+        "targetType": "Self",
+        "execution": {
+          "behaviorId": "defensive-shield",
+          "mechanic": "force-field",
+          "motion": "guard",
+          "bodyPart": "whole-body",
+          "durationMs": 500,
+          "recoveryMs": 420,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "shield",
+            "duration": 2,
+            "value": 2
+          },
+          {
+            "type": "damage_reduction",
+            "duration": 2,
+            "value": 15
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 60,
+      "actionId": "p60-deployable-cover",
+      "actionName": "Deployable Cover",
+      "behaviorId": "defensive-shield",
+      "appendIndex": 4,
+      "action": {
+        "id": "p60-deployable-cover",
+        "name": "Deployable Cover",
+        "description": "Assemble a quick barricade or shield from nearby material.",
+        "combatRole": "Defensive",
+        "activationType": "Action",
+        "range": "Self",
+        "targetType": "Self",
+        "execution": {
+          "behaviorId": "defensive-shield",
+          "mechanic": "force-field",
+          "motion": "guard",
+          "bodyPart": "whole-body",
+          "durationMs": 480,
+          "recoveryMs": 420,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "shield",
+            "duration": 2,
+            "value": 2
+          },
+          {
+            "type": "damage_reduction",
+            "duration": 2,
+            "value": 15
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 60,
+      "actionId": "p60-sabotage-systems",
+      "actionName": "Sabotage Systems",
+      "behaviorId": "enemy-debuff",
+      "appendIndex": 5,
+      "action": {
+        "id": "p60-sabotage-systems",
+        "name": "Sabotage Systems",
+        "description": "Jury-rig a failure into an enemy's gear or stance.",
+        "combatRole": "Control",
+        "activationType": "Action",
+        "range": "Ranged",
+        "targetType": "Single Target",
+        "execution": {
+          "behaviorId": "enemy-debuff",
+          "mechanic": "generic",
+          "motion": "project",
+          "bodyPart": "right-arm",
+          "durationMs": 420,
+          "recoveryMs": 360,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "armor_break",
+            "duration": 2,
+            "value": 15
+          },
+          {
+            "type": "slow",
+            "duration": 2,
+            "value": 15
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 61,
+      "actionId": "p61-energy-aegis",
+      "actionName": "Energy Aegis",
+      "behaviorId": "defensive-shield",
+      "appendIndex": 4,
+      "action": {
+        "id": "p61-energy-aegis",
+        "name": "Energy Aegis",
+        "description": "Wrap projected energy around the body as a barrier.",
+        "combatRole": "Defensive",
+        "activationType": "Action",
+        "range": "Self",
+        "targetType": "Self",
+        "execution": {
+          "behaviorId": "defensive-shield",
+          "mechanic": "force-field",
+          "motion": "guard",
+          "bodyPart": "whole-body",
+          "durationMs": 520,
+          "recoveryMs": 450,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "shield",
+            "duration": 2,
+            "value": 2
+          },
+          {
+            "type": "damage_reduction",
+            "duration": 2,
+            "value": 15
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 62,
+      "actionId": "p62-local-rewrite",
+      "actionName": "Local Rewrite",
+      "behaviorId": "enemy-debuff",
+      "appendIndex": 4,
+      "action": {
+        "id": "p62-local-rewrite",
+        "name": "Local Rewrite",
+        "description": "Rewrite a target's immediate surroundings to slow and mute them.",
+        "combatRole": "Control",
+        "activationType": "Action",
+        "range": "Ranged",
+        "targetType": "Single Target",
+        "execution": {
+          "behaviorId": "enemy-debuff",
+          "mechanic": "generic",
+          "motion": "project",
+          "bodyPart": "whole-body",
+          "durationMs": 700,
+          "recoveryMs": 600,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "slow",
+            "duration": 2,
+            "value": 25
+          },
+          {
+            "type": "silence",
+            "duration": 2,
+            "value": 1
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 62,
+      "actionId": "p62-sanctuary-fold",
+      "actionName": "Sanctuary Fold",
+      "behaviorId": "defensive-shield",
+      "appendIndex": 5,
+      "action": {
+        "id": "p62-sanctuary-fold",
+        "name": "Sanctuary Fold",
+        "description": "Fold space around yourself into a protective pocket.",
+        "combatRole": "Defensive",
+        "activationType": "Action",
+        "range": "Self",
+        "targetType": "Self",
+        "execution": {
+          "behaviorId": "defensive-shield",
+          "mechanic": "force-field",
+          "motion": "guard",
+          "bodyPart": "whole-body",
+          "durationMs": 620,
+          "recoveryMs": 520,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "shield",
+            "duration": 3,
+            "value": 3
+          },
+          {
+            "type": "damage_reduction",
+            "duration": 2,
+            "value": 25
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 64,
+      "actionId": "p64-reactive-armor",
+      "actionName": "Reactive Armor",
+      "behaviorId": "defensive-shield",
+      "appendIndex": 4,
+      "action": {
+        "id": "p64-reactive-armor",
+        "name": "Reactive Armor",
+        "description": "Adapt skin and density against the current attack type.",
+        "combatRole": "Defensive",
+        "activationType": "Action",
+        "range": "Self",
+        "targetType": "Self",
+        "execution": {
+          "behaviorId": "defensive-shield",
+          "mechanic": "force-field",
+          "motion": "guard",
+          "bodyPart": "whole-body",
+          "durationMs": 520,
+          "recoveryMs": 440,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "damage_reduction",
+            "duration": 2,
+            "value": 25
+          },
+          {
+            "type": "shield",
+            "duration": 2,
+            "value": 2
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 65,
+      "actionId": "p65-edict-of-stillness",
+      "actionName": "Edict of Stillness",
+      "behaviorId": "enemy-debuff",
+      "appendIndex": 4,
+      "action": {
+        "id": "p65-edict-of-stillness",
+        "name": "Edict of Stillness",
+        "description": "Declare that a target shall not move or act.",
+        "combatRole": "Control",
+        "activationType": "Action",
+        "range": "Ranged",
+        "targetType": "Single Target",
+        "execution": {
+          "behaviorId": "enemy-debuff",
+          "mechanic": "restraint",
+          "motion": "project",
+          "bodyPart": "right-arm",
+          "durationMs": 620,
+          "recoveryMs": 560,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "freeze",
+            "duration": 1,
+            "value": 2
+          },
+          {
+            "type": "silence",
+            "duration": 2,
+            "value": 1
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 65,
+      "actionId": "p65-inviolable-self",
+      "actionName": "Inviolable Self",
+      "behaviorId": "defensive-shield",
+      "appendIndex": 5,
+      "action": {
+        "id": "p65-inviolable-self",
+        "name": "Inviolable Self",
+        "description": "Declare yourself untouched for a moment.",
+        "combatRole": "Defensive",
+        "activationType": "Action",
+        "range": "Self",
+        "targetType": "Self",
+        "execution": {
+          "behaviorId": "defensive-shield",
+          "mechanic": "force-field",
+          "motion": "guard",
+          "bodyPart": "whole-body",
+          "durationMs": 600,
+          "recoveryMs": 520,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "invulnerable",
+            "duration": 1,
+            "value": 2
+          },
+          {
+            "type": "damage_reduction",
+            "duration": 2,
+            "value": 30
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 67,
+      "actionId": "p67-pack-harass",
+      "actionName": "Pack Harass",
+      "behaviorId": "enemy-debuff",
+      "appendIndex": 3,
+      "action": {
+        "id": "p67-pack-harass",
+        "name": "Pack Harass",
+        "description": "Direct a pack to snap at a target's legs and gear.",
+        "combatRole": "Control",
+        "activationType": "Action",
+        "range": "Ranged",
+        "targetType": "Single Target",
+        "execution": {
+          "behaviorId": "enemy-debuff",
+          "mechanic": "generic",
+          "motion": "project",
+          "bodyPart": "right-arm",
+          "durationMs": 420,
+          "recoveryMs": 360,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "slow",
+            "duration": 2,
+            "value": 20
+          },
+          {
+            "type": "exposed",
+            "duration": 2,
+            "value": 15
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 68,
+      "actionId": "p68-rhino-hide",
+      "actionName": "Rhino Hide",
+      "behaviorId": "defensive-shield",
+      "appendIndex": 5,
+      "action": {
+        "id": "p68-rhino-hide",
+        "name": "Rhino Hide",
+        "description": "Thicken skin like a rhino's armored hide.",
+        "combatRole": "Defensive",
+        "activationType": "Action",
+        "range": "Self",
+        "targetType": "Self",
+        "execution": {
+          "behaviorId": "defensive-shield",
+          "mechanic": "force-field",
+          "motion": "guard",
+          "bodyPart": "whole-body",
+          "durationMs": 500,
+          "recoveryMs": 440,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "damage_reduction",
+            "duration": 2,
+            "value": 20
+          },
+          {
+            "type": "shield",
+            "duration": 2,
+            "value": 1
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 71,
+      "actionId": "p71-protective-shell",
+      "actionName": "Protective Shell",
+      "behaviorId": "defensive-shield",
+      "appendIndex": 4,
+      "action": {
+        "id": "p71-protective-shell",
+        "name": "Protective Shell",
+        "description": "Wrap yourself in a ring-forged hard-light shell.",
+        "combatRole": "Defensive",
+        "activationType": "Action",
+        "range": "Self",
+        "targetType": "Self",
+        "execution": {
+          "behaviorId": "defensive-shield",
+          "mechanic": "force-field",
+          "motion": "guard",
+          "bodyPart": "whole-body",
+          "durationMs": 520,
+          "recoveryMs": 440,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "shield",
+            "duration": 2,
+            "value": 3
+          },
+          {
+            "type": "damage_reduction",
+            "duration": 2,
+            "value": 20
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 73,
+      "actionId": "p73-fortune-s-favor",
+      "actionName": "Fortune's Favor",
+      "behaviorId": "defensive-shield",
+      "appendIndex": 4,
+      "action": {
+        "id": "p73-fortune-s-favor",
+        "name": "Fortune's Favor",
+        "description": "Bend luck so incoming attacks narrowly miss.",
+        "combatRole": "Defensive",
+        "activationType": "Action",
+        "range": "Self",
+        "targetType": "Self",
+        "execution": {
+          "behaviorId": "defensive-shield",
+          "mechanic": "force-field",
+          "motion": "guard",
+          "bodyPart": "whole-body",
+          "durationMs": 420,
+          "recoveryMs": 380,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "evasion_up",
+            "duration": 2,
+            "value": 25
+          },
+          {
+            "type": "damage_reduction",
+            "duration": 2,
+            "value": 10
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 73,
+      "actionId": "p73-jinx-field",
+      "actionName": "Jinx Field",
+      "behaviorId": "enemy-debuff",
+      "appendIndex": 5,
+      "action": {
+        "id": "p73-jinx-field",
+        "name": "Jinx Field",
+        "description": "Coat a target in bad luck that trips and exposes them.",
+        "combatRole": "Control",
+        "activationType": "Action",
+        "range": "Ranged",
+        "targetType": "Single Target",
+        "execution": {
+          "behaviorId": "enemy-debuff",
+          "mechanic": "generic",
+          "motion": "project",
+          "bodyPart": "right-arm",
+          "durationMs": 460,
+          "recoveryMs": 400,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "slow",
+            "duration": 2,
+            "value": 20
+          },
+          {
+            "type": "exposed",
+            "duration": 2,
+            "value": 20
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 75,
+      "actionId": "p75-deep-sea-resilience",
+      "actionName": "Deep-Sea Resilience",
+      "behaviorId": "defensive-shield",
+      "appendIndex": 4,
+      "action": {
+        "id": "p75-deep-sea-resilience",
+        "name": "Deep-Sea Resilience",
+        "description": "Endure pressure and cold like the deep ocean.",
+        "combatRole": "Defensive",
+        "activationType": "Action",
+        "range": "Self",
+        "targetType": "Self",
+        "execution": {
+          "behaviorId": "defensive-shield",
+          "mechanic": "force-field",
+          "motion": "guard",
+          "bodyPart": "whole-body",
+          "durationMs": 500,
+          "recoveryMs": 420,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "damage_reduction",
+            "duration": 2,
+            "value": 20
+          },
+          {
+            "type": "shield",
+            "duration": 2,
+            "value": 1
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 76,
+      "actionId": "p76-failsafe-guard",
+      "actionName": "Failsafe Guard",
+      "behaviorId": "defensive-shield",
+      "appendIndex": 5,
+      "action": {
+        "id": "p76-failsafe-guard",
+        "name": "Failsafe Guard",
+        "description": "Trigger the watch's defensive failsafe around the user.",
+        "combatRole": "Defensive",
+        "activationType": "Action",
+        "range": "Self",
+        "targetType": "Self",
+        "execution": {
+          "behaviorId": "defensive-shield",
+          "mechanic": "force-field",
+          "motion": "guard",
+          "bodyPart": "whole-body",
+          "durationMs": 500,
+          "recoveryMs": 440,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "shield",
+            "duration": 2,
+            "value": 2
+          },
+          {
+            "type": "damage_reduction",
+            "duration": 2,
+            "value": 20
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 77,
+      "actionId": "p77-evolved-carapace",
+      "actionName": "Evolved Carapace",
+      "behaviorId": "defensive-shield",
+      "appendIndex": 4,
+      "action": {
+        "id": "p77-evolved-carapace",
+        "name": "Evolved Carapace",
+        "description": "Form a temporary cocoon-like carapace.",
+        "combatRole": "Defensive",
+        "activationType": "Action",
+        "range": "Self",
+        "targetType": "Self",
+        "execution": {
+          "behaviorId": "defensive-shield",
+          "mechanic": "force-field",
+          "motion": "guard",
+          "bodyPart": "whole-body",
+          "durationMs": 560,
+          "recoveryMs": 480,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "shield",
+            "duration": 2,
+            "value": 2
+          },
+          {
+            "type": "regen",
+            "duration": 2,
+            "value": 8
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 78,
+      "actionId": "p78-system-hack",
+      "actionName": "System Hack",
+      "behaviorId": "enemy-debuff",
+      "appendIndex": 4,
+      "action": {
+        "id": "p78-system-hack",
+        "name": "System Hack",
+        "description": "Interface with enemy tech to slow and mute it.",
+        "combatRole": "Control",
+        "activationType": "Action",
+        "range": "Ranged",
+        "targetType": "Single Target",
+        "execution": {
+          "behaviorId": "enemy-debuff",
+          "mechanic": "generic",
+          "motion": "project",
+          "bodyPart": "right-arm",
+          "durationMs": 360,
+          "recoveryMs": 320,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "silence",
+            "duration": 2,
+            "value": 1
+          },
+          {
+            "type": "slow",
+            "duration": 2,
+            "value": 20
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 78,
+      "actionId": "p78-reinforced-frame",
+      "actionName": "Reinforced Frame",
+      "behaviorId": "defensive-shield",
+      "appendIndex": 5,
+      "action": {
+        "id": "p78-reinforced-frame",
+        "name": "Reinforced Frame",
+        "description": "Brace plated cybernetics against incoming damage.",
+        "combatRole": "Defensive",
+        "activationType": "Action",
+        "range": "Self",
+        "targetType": "Self",
+        "execution": {
+          "behaviorId": "defensive-shield",
+          "mechanic": "force-field",
+          "motion": "guard",
+          "bodyPart": "whole-body",
+          "durationMs": 500,
+          "recoveryMs": 440,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "damage_reduction",
+            "duration": 2,
+            "value": 20
+          },
+          {
+            "type": "shield",
+            "duration": 2,
+            "value": 1
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 79,
+      "actionId": "p79-blinding-bend",
+      "actionName": "Blinding Bend",
+      "behaviorId": "enemy-debuff",
+      "appendIndex": 4,
+      "action": {
+        "id": "p79-blinding-bend",
+        "name": "Blinding Bend",
+        "description": "Bend light into a target's eyes to blind them.",
+        "combatRole": "Control",
+        "activationType": "Action",
+        "range": "Ranged",
+        "targetType": "Single Target",
+        "execution": {
+          "behaviorId": "enemy-debuff",
+          "mechanic": "generic",
+          "motion": "project",
+          "bodyPart": "right-arm",
+          "durationMs": 380,
+          "recoveryMs": 340,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "blind",
+            "duration": 1,
+            "value": 2
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 80,
+      "actionId": "p80-electromagnetic-shield",
+      "actionName": "Electromagnetic Shield",
+      "behaviorId": "defensive-shield",
+      "appendIndex": 3,
+      "action": {
+        "id": "p80-electromagnetic-shield",
+        "name": "Electromagnetic Shield",
+        "description": "Raise a curved magnetic barrier against attacks.",
+        "combatRole": "Defensive",
+        "activationType": "Action",
+        "range": "Self",
+        "targetType": "Self",
+        "execution": {
+          "behaviorId": "defensive-shield",
+          "mechanic": "force-field",
+          "motion": "guard",
+          "bodyPart": "whole-body",
+          "durationMs": 480,
+          "recoveryMs": 420,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "shield",
+            "duration": 2,
+            "value": 2
+          },
+          {
+            "type": "damage_reduction",
+            "duration": 2,
+            "value": 20
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 83,
+      "actionId": "p83-serpent-ward",
+      "actionName": "Serpent Ward",
+      "behaviorId": "defensive-shield",
+      "appendIndex": 4,
+      "action": {
+        "id": "p83-serpent-ward",
+        "name": "Serpent Ward",
+        "description": "Have a bonded serpent coil around you as a living shield.",
+        "combatRole": "Defensive",
+        "activationType": "Action",
+        "range": "Self",
+        "targetType": "Self",
+        "execution": {
+          "behaviorId": "defensive-shield",
+          "mechanic": "force-field",
+          "motion": "guard",
+          "bodyPart": "whole-body",
+          "durationMs": 480,
+          "recoveryMs": 420,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "shield",
+            "duration": 2,
+            "value": 2
+          },
+          {
+            "type": "damage_reduction",
+            "duration": 2,
+            "value": 15
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 84,
+      "actionId": "p84-photosynthetic-guard",
+      "actionName": "Photosynthetic Guard",
+      "behaviorId": "defensive-shield",
+      "appendIndex": 4,
+      "action": {
+        "id": "p84-photosynthetic-guard",
+        "name": "Photosynthetic Guard",
+        "description": "Grow a dense leafy screen that mends and shields.",
+        "combatRole": "Defensive",
+        "activationType": "Action",
+        "range": "Self",
+        "targetType": "Self",
+        "execution": {
+          "behaviorId": "defensive-shield",
+          "mechanic": "force-field",
+          "motion": "guard",
+          "bodyPart": "whole-body",
+          "durationMs": 500,
+          "recoveryMs": 440,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "shield",
+            "duration": 2,
+            "value": 2
+          },
+          {
+            "type": "regen",
+            "duration": 2,
+            "value": 6
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 85,
+      "actionId": "p85-vacuum-sphere",
+      "actionName": "Vacuum Sphere",
+      "behaviorId": "enemy-debuff",
+      "appendIndex": 4,
+      "action": {
+        "id": "p85-vacuum-sphere",
+        "name": "Vacuum Sphere",
+        "description": "Pull the air from around a target's head and chest.",
+        "combatRole": "Control",
+        "activationType": "Action",
+        "range": "Ranged",
+        "targetType": "Single Target",
+        "execution": {
+          "behaviorId": "enemy-debuff",
+          "mechanic": "generic",
+          "motion": "project",
+          "bodyPart": "right-arm",
+          "durationMs": 480,
+          "recoveryMs": 420,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "silence",
+            "duration": 2,
+            "value": 1
+          },
+          {
+            "type": "slow",
+            "duration": 2,
+            "value": 20
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 88,
+      "actionId": "p88-chitin-guard",
+      "actionName": "Chitin Guard",
+      "behaviorId": "defensive-shield",
+      "appendIndex": 4,
+      "action": {
+        "id": "p88-chitin-guard",
+        "name": "Chitin Guard",
+        "description": "Form a shield from a dense knot of insects.",
+        "combatRole": "Defensive",
+        "activationType": "Action",
+        "range": "Self",
+        "targetType": "Self",
+        "execution": {
+          "behaviorId": "defensive-shield",
+          "mechanic": "force-field",
+          "motion": "guard",
+          "bodyPart": "whole-body",
+          "durationMs": 460,
+          "recoveryMs": 400,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "shield",
+            "duration": 2,
+            "value": 2
+          },
+          {
+            "type": "damage_reduction",
+            "duration": 2,
+            "value": 15
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 90,
+      "actionId": "p90-electromagnetic-field",
+      "actionName": "Electromagnetic Field",
+      "behaviorId": "defensive-shield",
+      "appendIndex": 3,
+      "action": {
+        "id": "p90-electromagnetic-field",
+        "name": "Electromagnetic Field",
+        "description": "Raise a crackling field around the body.",
+        "combatRole": "Defensive",
+        "activationType": "Action",
+        "range": "Self",
+        "targetType": "Self",
+        "execution": {
+          "behaviorId": "defensive-shield",
+          "mechanic": "force-field",
+          "motion": "guard",
+          "bodyPart": "whole-body",
+          "durationMs": 460,
+          "recoveryMs": 400,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "shield",
+            "duration": 2,
+            "value": 2
+          },
+          {
+            "type": "damage_reduction",
+            "duration": 2,
+            "value": 15
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 91,
+      "actionId": "p91-storm-shield",
+      "actionName": "Storm Shield",
+      "behaviorId": "defensive-shield",
+      "appendIndex": 4,
+      "action": {
+        "id": "p91-storm-shield",
+        "name": "Storm Shield",
+        "description": "Wrap yourself in rain, wind and static to blunt attacks.",
+        "combatRole": "Defensive",
+        "activationType": "Action",
+        "range": "Self",
+        "targetType": "Self",
+        "execution": {
+          "behaviorId": "defensive-shield",
+          "mechanic": "force-field",
+          "motion": "guard",
+          "bodyPart": "whole-body",
+          "durationMs": 520,
+          "recoveryMs": 450,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "shield",
+            "duration": 2,
+            "value": 2
+          },
+          {
+            "type": "damage_reduction",
+            "duration": 2,
+            "value": 20
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 92,
+      "actionId": "p92-rubber-bulwark",
+      "actionName": "Rubber Bulwark",
+      "behaviorId": "defensive-shield",
+      "appendIndex": 6,
+      "action": {
+        "id": "p92-rubber-bulwark",
+        "name": "Rubber Bulwark",
+        "description": "Flatten and rebound the body to absorb blows.",
+        "combatRole": "Defensive",
+        "activationType": "Action",
+        "range": "Self",
+        "targetType": "Self",
+        "execution": {
+          "behaviorId": "defensive-shield",
+          "mechanic": "elasticity",
+          "motion": "guard",
+          "bodyPart": "both-arms",
+          "durationMs": 520,
+          "recoveryMs": 440,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "damage_reduction",
+            "duration": 2,
+            "value": 25
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 94,
+      "actionId": "p94-ice-wall",
+      "actionName": "Ice Wall",
+      "behaviorId": "defensive-shield",
+      "appendIndex": 4,
+      "action": {
+        "id": "p94-ice-wall",
+        "name": "Ice Wall",
+        "description": "Raise a thick wall of ice for cover.",
+        "combatRole": "Defensive",
+        "activationType": "Action",
+        "range": "Self",
+        "targetType": "Self",
+        "execution": {
+          "behaviorId": "defensive-shield",
+          "mechanic": "force-field",
+          "motion": "guard",
+          "bodyPart": "both-arms",
+          "durationMs": 520,
+          "recoveryMs": 450,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "shield",
+            "duration": 2,
+            "value": 2
+          },
+          {
+            "type": "damage_reduction",
+            "duration": 2,
+            "value": 20
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 96,
+      "actionId": "p96-phobia-spike",
+      "actionName": "Phobia Spike",
+      "behaviorId": "enemy-debuff",
+      "appendIndex": 3,
+      "action": {
+        "id": "p96-phobia-spike",
+        "name": "Phobia Spike",
+        "description": "Find a target's deepest fear and make them flinch.",
+        "combatRole": "Control",
+        "activationType": "Action",
+        "range": "Ranged",
+        "targetType": "Single Target",
+        "execution": {
+          "behaviorId": "enemy-debuff",
+          "mechanic": "generic",
+          "motion": "project",
+          "bodyPart": "right-arm",
+          "durationMs": 480,
+          "recoveryMs": 400,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "damage_down",
+            "duration": 2,
+            "value": 20
+          },
+          {
+            "type": "slow",
+            "duration": 2,
+            "value": 15
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 96,
+      "actionId": "p96-terrifying-presence",
+      "actionName": "Terrifying Presence",
+      "behaviorId": "defensive-shield",
+      "appendIndex": 4,
+      "action": {
+        "id": "p96-terrifying-presence",
+        "name": "Terrifying Presence",
+        "description": "Project menace that makes attackers hesitate.",
+        "combatRole": "Defensive",
+        "activationType": "Action",
+        "range": "Self",
+        "targetType": "Self",
+        "execution": {
+          "behaviorId": "defensive-shield",
+          "mechanic": "force-field",
+          "motion": "guard",
+          "bodyPart": "whole-body",
+          "durationMs": 440,
+          "recoveryMs": 380,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "damage_down",
+            "duration": 2,
+            "value": 15
+          },
+          {
+            "type": "evasion_up",
+            "duration": 2,
+            "value": 15
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 97,
+      "actionId": "p97-blast-guard",
+      "actionName": "Blast Guard",
+      "behaviorId": "defensive-shield",
+      "appendIndex": 3,
+      "action": {
+        "id": "p97-blast-guard",
+        "name": "Blast Guard",
+        "description": "Contain a blast against your own body as a cushion.",
+        "combatRole": "Defensive",
+        "activationType": "Action",
+        "range": "Self",
+        "targetType": "Self",
+        "execution": {
+          "behaviorId": "defensive-shield",
+          "mechanic": "force-field",
+          "motion": "guard",
+          "bodyPart": "whole-body",
+          "durationMs": 460,
+          "recoveryMs": 400,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "damage_reduction",
+            "duration": 2,
+            "value": 20
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 100,
+      "actionId": "p100-command-pulse",
+      "actionName": "Command Pulse",
+      "behaviorId": "enemy-debuff",
+      "appendIndex": 3,
+      "action": {
+        "id": "p100-command-pulse",
+        "name": "Command Pulse",
+        "description": "Force a target to hesitate and obey a single command.",
+        "combatRole": "Control",
+        "activationType": "Action",
+        "range": "Ranged",
+        "targetType": "Single Target",
+        "execution": {
+          "behaviorId": "enemy-debuff",
+          "mechanic": "generic",
+          "motion": "project",
+          "bodyPart": "right-arm",
+          "durationMs": 560,
+          "recoveryMs": 480,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "stun",
+            "duration": 1,
+            "value": 1
+          },
+          {
+            "type": "silence",
+            "duration": 2,
+            "value": 1
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 100,
+      "actionId": "p100-puppet-step",
+      "actionName": "Puppet Step",
+      "behaviorId": "enemy-debuff",
+      "appendIndex": 4,
+      "action": {
+        "id": "p100-puppet-step",
+        "name": "Puppet Step",
+        "description": "Turn an enemy's movement against their allies for a moment.",
+        "combatRole": "Control",
+        "activationType": "Action",
+        "range": "Ranged",
+        "targetType": "Single Target",
+        "execution": {
+          "behaviorId": "enemy-debuff",
+          "mechanic": "generic",
+          "motion": "project",
+          "bodyPart": "whole-body",
+          "durationMs": 480,
+          "recoveryMs": 420,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "slow",
+            "duration": 2,
+            "value": 25
+          },
+          {
+            "type": "exposed",
+            "duration": 2,
+            "value": 15
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 101,
+      "actionId": "p101-blood-ward",
+      "actionName": "Blood Ward",
+      "behaviorId": "defensive-shield",
+      "appendIndex": 4,
+      "action": {
+        "id": "p101-blood-ward",
+        "name": "Blood Ward",
+        "description": "Raise a hardened film of blood as a shield.",
+        "combatRole": "Defensive",
+        "activationType": "Action",
+        "range": "Self",
+        "targetType": "Self",
+        "execution": {
+          "behaviorId": "defensive-shield",
+          "mechanic": "force-field",
+          "motion": "guard",
+          "bodyPart": "both-arms",
+          "durationMs": 520,
+          "recoveryMs": 440,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "shield",
+            "duration": 2,
+            "value": 2
+          },
+          {
+            "type": "damage_reduction",
+            "duration": 2,
+            "value": 15
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 102,
+      "actionId": "p102-feather-guard",
+      "actionName": "Feather Guard",
+      "behaviorId": "defensive-shield",
+      "appendIndex": 4,
+      "action": {
+        "id": "p102-feather-guard",
+        "name": "Feather Guard",
+        "description": "Wrap manifested wings around the body as a shield.",
+        "combatRole": "Defensive",
+        "activationType": "Action",
+        "range": "Self",
+        "targetType": "Self",
+        "execution": {
+          "behaviorId": "defensive-shield",
+          "mechanic": "force-field",
+          "motion": "guard",
+          "bodyPart": "whole-body",
+          "durationMs": 480,
+          "recoveryMs": 420,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "shield",
+            "duration": 2,
+            "value": 2
+          },
+          {
+            "type": "damage_reduction",
+            "duration": 2,
+            "value": 15
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 103,
+      "actionId": "p103-null-field",
+      "actionName": "Null Field",
+      "behaviorId": "enemy-debuff",
+      "appendIndex": 3,
+      "action": {
+        "id": "p103-null-field",
+        "name": "Null Field",
+        "description": "Project a local field where active powers are muted.",
+        "combatRole": "Control",
+        "activationType": "Channeled",
+        "range": "Ranged",
+        "targetType": "Single Target",
+        "execution": {
+          "behaviorId": "enemy-debuff",
+          "mechanic": "generic",
+          "motion": "project",
+          "bodyPart": "whole-body",
+          "durationMs": 600,
+          "recoveryMs": 520,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "silence",
+            "duration": 2,
+            "value": 2
+          },
+          {
+            "type": "slow",
+            "duration": 2,
+            "value": 20
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 103,
+      "actionId": "p103-energy-dissipation",
+      "actionName": "Energy Dissipation",
+      "behaviorId": "defensive-shield",
+      "appendIndex": 4,
+      "action": {
+        "id": "p103-energy-dissipation",
+        "name": "Energy Dissipation",
+        "description": "Cancel an incoming energy attack and dissipate it.",
+        "combatRole": "Defensive",
+        "activationType": "Action",
+        "range": "Self",
+        "targetType": "Self",
+        "execution": {
+          "behaviorId": "defensive-shield",
+          "mechanic": "force-field",
+          "motion": "guard",
+          "bodyPart": "whole-body",
+          "durationMs": 420,
+          "recoveryMs": 380,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "damage_reduction",
+            "duration": 2,
+            "value": 25
+          },
+          {
+            "type": "shield",
+            "duration": 1,
+            "value": 2
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 104,
+      "actionId": "p104-spite-armor",
+      "actionName": "Spite Armor",
+      "behaviorId": "defensive-shield",
+      "appendIndex": 5,
+      "action": {
+        "id": "p104-spite-armor",
+        "name": "Spite Armor",
+        "description": "Wrap negative energy around the body as armor.",
+        "combatRole": "Defensive",
+        "activationType": "Action",
+        "range": "Self",
+        "targetType": "Self",
+        "execution": {
+          "behaviorId": "defensive-shield",
+          "mechanic": "force-field",
+          "motion": "guard",
+          "bodyPart": "whole-body",
+          "durationMs": 480,
+          "recoveryMs": 420,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "shield",
+            "duration": 2,
+            "value": 2
+          },
+          {
+            "type": "damage_reduction",
+            "duration": 2,
+            "value": 15
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 105,
+      "actionId": "p105-false-trail",
+      "actionName": "False Trail",
+      "behaviorId": "enemy-debuff",
+      "appendIndex": 4,
+      "action": {
+        "id": "p105-false-trail",
+        "name": "False Trail",
+        "description": "Leave a false trail or decoy that confuses pursuit.",
+        "combatRole": "Control",
+        "activationType": "Action",
+        "range": "Ranged",
+        "targetType": "Single Target",
+        "execution": {
+          "behaviorId": "enemy-debuff",
+          "mechanic": "generic",
+          "motion": "project",
+          "bodyPart": "right-arm",
+          "durationMs": 420,
+          "recoveryMs": 360,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "exposed",
+            "duration": 2,
+            "value": 15
+          },
+          {
+            "type": "slow",
+            "duration": 2,
+            "value": 15
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 106,
+      "actionId": "p106-rhythm-disrupt",
+      "actionName": "Rhythm Disrupt",
+      "behaviorId": "enemy-debuff",
+      "appendIndex": 4,
+      "action": {
+        "id": "p106-rhythm-disrupt",
+        "name": "Rhythm Disrupt",
+        "description": "Match an enemy's rhythm to throw off their coordination.",
+        "combatRole": "Control",
+        "activationType": "Action",
+        "range": "Ranged",
+        "targetType": "Single Target",
+        "execution": {
+          "behaviorId": "enemy-debuff",
+          "mechanic": "generic",
+          "motion": "project",
+          "bodyPart": "right-arm",
+          "durationMs": 420,
+          "recoveryMs": 360,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "slow",
+            "duration": 2,
+            "value": 20
+          },
+          {
+            "type": "exposed",
+            "duration": 2,
+            "value": 15
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 107,
+      "actionId": "p107-mirage-decoys",
+      "actionName": "Mirage Decoys",
+      "behaviorId": "enemy-debuff",
+      "appendIndex": 2,
+      "action": {
+        "id": "p107-mirage-decoys",
+        "name": "Mirage Decoys",
+        "description": "Conjure false attackers that distract and expose a target.",
+        "combatRole": "Control",
+        "activationType": "Action",
+        "range": "Ranged",
+        "targetType": "Single Target",
+        "execution": {
+          "behaviorId": "enemy-debuff",
+          "mechanic": "generic",
+          "motion": "project",
+          "bodyPart": "both-arms",
+          "durationMs": 480,
+          "recoveryMs": 420,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "exposed",
+            "duration": 2,
+            "value": 20
+          },
+          {
+            "type": "slow",
+            "duration": 2,
+            "value": 15
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 108,
+      "actionId": "p108-fallout-shield",
+      "actionName": "Fallout Shield",
+      "behaviorId": "defensive-shield",
+      "appendIndex": 5,
+      "action": {
+        "id": "p108-fallout-shield",
+        "name": "Fallout Shield",
+        "description": "Contain absorbed radiation as a protective shell.",
+        "combatRole": "Defensive",
+        "activationType": "Action",
+        "range": "Self",
+        "targetType": "Self",
+        "execution": {
+          "behaviorId": "defensive-shield",
+          "mechanic": "force-field",
+          "motion": "guard",
+          "bodyPart": "whole-body",
+          "durationMs": 480,
+          "recoveryMs": 420,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "shield",
+            "duration": 2,
+            "value": 2
+          },
+          {
+            "type": "damage_reduction",
+            "duration": 2,
+            "value": 15
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 109,
+      "actionId": "p109-mesmerizing-gaze",
+      "actionName": "Mesmerizing Gaze",
+      "behaviorId": "enemy-debuff",
+      "appendIndex": 6,
+      "action": {
+        "id": "p109-mesmerizing-gaze",
+        "name": "Mesmerizing Gaze",
+        "description": "Lock eyes and freeze a target in place.",
+        "combatRole": "Control",
+        "activationType": "Action",
+        "range": "Ranged",
+        "targetType": "Single Target",
+        "execution": {
+          "behaviorId": "enemy-debuff",
+          "mechanic": "generic",
+          "motion": "project",
+          "bodyPart": "torso",
+          "durationMs": 420,
+          "recoveryMs": 360,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "stun",
+            "duration": 1,
+            "value": 1
+          },
+          {
+            "type": "slow",
+            "duration": 2,
+            "value": 20
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 110,
+      "actionId": "p110-decoy-double",
+      "actionName": "Decoy Double",
+      "behaviorId": "defensive-shield",
+      "appendIndex": 5,
+      "action": {
+        "id": "p110-decoy-double",
+        "name": "Decoy Double",
+        "description": "Split off a duplicate that takes the next hit for you.",
+        "combatRole": "Defensive",
+        "activationType": "Action",
+        "range": "Self",
+        "targetType": "Self",
+        "execution": {
+          "behaviorId": "defensive-shield",
+          "mechanic": "generic",
+          "motion": "guard",
+          "bodyPart": "whole-body",
+          "durationMs": 460,
+          "recoveryMs": 400,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "evasion_up",
+            "duration": 2,
+            "value": 20
+          },
+          {
+            "type": "damage_reduction",
+            "duration": 2,
+            "value": 15
+          }
+        ]
+      }
+    }
+  ]
+}

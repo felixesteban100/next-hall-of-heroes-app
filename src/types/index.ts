@@ -16,6 +16,24 @@ export type {
 } from "./character-appearance";
 import type { CharacterAppearanceConfig } from "./character-appearance";
 
+export type SizeManipulationActionMode = "growth" | "shrinking";
+export type SizeManipulationMode = "normal" | "growth" | "shrinking";
+
+export type SizeManipulationConfig = {
+    schemaVersion: 1;
+    growthScale: number;
+    shrinkingScale: number;
+    transitionDurationMs: number;
+};
+
+export type CharacterSizeManipulationOverride = {
+    schemaVersion: 1;
+    powerId: number;
+    growthScale?: number;
+    shrinkingScale?: number;
+    transitionDurationMs?: number;
+};
+
 export type CharacterModelConfig = {
     bodyType: "male" | "female";
     bodySize: "tiny" | "small" | "normal" | "large";
@@ -118,6 +136,8 @@ export type Character = {
         lg: string;
     };
     powers: (number | string | { id?: number; name?: string })[];
+    /** Authoritative ordered skill ID references from the shared skills collection. */
+    skills?: (string | number | { skillId?: string | number; id?: string | number; slot?: number })[];
     class: number;
     logo: string;
     tier: number;
@@ -133,6 +153,8 @@ export type Character = {
     appearanceProfile?: CharacterAppearanceProfile;
     /** Approved visual identity configuration; absent on legacy characters. */
     appearanceConfig?: CharacterAppearanceConfig;
+    /** Optional character-specific Size Manipulation overrides keyed by assigned power. */
+    sizeManipulationOverrides?: CharacterSizeManipulationOverride[];
 }
 
 export type Universe = {
@@ -192,6 +214,12 @@ export type PowerStatusEffect = {
 
 type PowerTargetType = "Self" | "Single Target" | "Area of Effect (AoE)" | "Single Target / AoE" | "Self / AoE"
 
+export type PowerActionMultiHitConfig = {
+    hitCount: number;
+    hitIntervalMs: number;
+    damagePerHit: number[];
+};
+
 export type PowerActionExecution = {
     behaviorId?: import("@/lib/power-behaviors").PowerBehaviorId;
     mechanic: "elasticity" | "energy-projection" | "force-field" | "flight" | "teleport" | "strength" | "restraint" | "healing" | "generic";
@@ -201,6 +229,7 @@ export type PowerActionExecution = {
     durationMs?: number;
     recoveryMs?: number;
     maxTargets?: number;
+    multiHit?: PowerActionMultiHitConfig;
 };
 
 export type PowerVisualType = "beam" | "projectile" | "force-field" | "construct" | "chains" | "aura" | "shockwave" | "impact";
@@ -216,6 +245,12 @@ export type PowerVisualProfile = {
     modelUrl?: string;
 };
 
+export type PowerActionBalance = {
+    damage?: number;
+    energyCost?: number;
+    cooldownSeconds?: number;
+};
+
 export type PowerAction = {
     id?: string;
     name: string;
@@ -226,6 +261,8 @@ export type PowerAction = {
     targetType?: PowerTargetType;
     isDefault?: boolean;
     execution?: PowerActionExecution;
+    /** Maps this action to Growth or Shrinking without changing its normal combat fields. */
+    sizeManipulationMode?: SizeManipulationActionMode;
     visualProfileIds?: string[];
     visualProfiles?: PowerVisualProfile[];
     characterAnimation?: { cast?: string; movement?: string; recovery?: string };
@@ -234,6 +271,8 @@ export type PowerAction = {
     soundCue?: string;
     /** Explicit action-level effects override parent effects; [] means no inherited effects. */
     statusEffects?: PowerStatusEffect[];
+    /** Optional per-action balance overrides; missing fields fall back to parent values. */
+    balance?: PowerActionBalance;
 };
 
 export type PowerRole =
@@ -259,6 +298,8 @@ export type Power = {
     duration: "Instantaneous" | "Timed" | "Persistent";
     combatRole: PowerRole
     actions?: PowerAction[]; // Optional list of specific moves
+    /** Shared Size Manipulation defaults for this power. */
+    sizeManipulation?: SizeManipulationConfig;
 
     // Energy and cooldown overrides
     energyCost?: number;

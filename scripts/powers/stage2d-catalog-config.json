@@ -1,0 +1,726 @@
+{
+  "batchId": "Stage2D-catalog",
+  "localOnly": true,
+  "expectedCounts": {
+    "expectedPowerCount": 110,
+    "expectedCharacterCount": 1404,
+    "actionCountBefore": 567,
+    "actionCountAfter": 586
+  },
+  "expectedActionsPerBehavior": {
+    "counter": 16,
+    "damage-reflection": 3
+  },
+  "expectedUniquePowers": 18,
+  "powerLevels": {
+    "11": {
+      "energyCost": 10,
+      "cooldown": 6
+    },
+    "16": {
+      "energyCost": 8,
+      "cooldown": 5
+    },
+    "17": {
+      "energyCost": 9,
+      "cooldown": 6
+    },
+    "21": {
+      "energyCost": 12,
+      "cooldown": 6
+    },
+    "23": {
+      "energyCost": 15,
+      "cooldown": 7
+    },
+    "25": {
+      "energyCost": 18,
+      "cooldown": 9
+    },
+    "29": {
+      "energyCost": 9,
+      "cooldown": 5
+    },
+    "31": {
+      "energyCost": 8,
+      "cooldown": 5
+    },
+    "34": {
+      "energyCost": 10,
+      "cooldown": 6
+    },
+    "35": {
+      "energyCost": 10,
+      "cooldown": 7
+    },
+    "37": {
+      "energyCost": 8,
+      "cooldown": 6
+    },
+    "47": {
+      "energyCost": 14,
+      "cooldown": 7
+    },
+    "52": {
+      "energyCost": 10,
+      "cooldown": 6
+    },
+    "53": {
+      "energyCost": 9,
+      "cooldown": 6
+    },
+    "56": {
+      "energyCost": 16,
+      "cooldown": 8
+    },
+    "58": {
+      "energyCost": 11,
+      "cooldown": 6
+    },
+    "59": {
+      "energyCost": 9,
+      "cooldown": 6
+    },
+    "99": {
+      "energyCost": 12,
+      "cooldown": 6
+    }
+  },
+  "legacyGuard": {
+    "powerId": 8,
+    "action": {
+      "name": "Rapid Strikes",
+      "description": "Deliver a flurry of hundreds of punches in the span of a single second.",
+      "activationType": "Instant",
+      "range": "Melee",
+      "targetType": "Single Target",
+      "combatRole": "Offensive",
+      "execution": {
+        "mechanic": "strength",
+        "behaviorId": "multi-hit",
+        "motion": "strike",
+        "bodyPart": "both-arms"
+      }
+    }
+  },
+  "actions": [
+    {
+      "powerId": 11,
+      "actionId": "p11-rebound-check",
+      "actionName": "Rebound Check",
+      "behaviorId": "counter",
+      "appendIndex": 5,
+      "action": {
+        "id": "p11-rebound-check",
+        "name": "Rebound Check",
+        "description": "Absorb a blow and answer immediately with a short counter.",
+        "combatRole": "Defensive",
+        "activationType": "Action",
+        "range": "Self",
+        "targetType": "Self",
+        "execution": {
+          "behaviorId": "counter",
+          "mechanic": "strength",
+          "motion": "guard",
+          "bodyPart": "whole-body",
+          "durationMs": 320,
+          "recoveryMs": 360,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "damage_reduction",
+            "duration": 2,
+            "value": 15
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 16,
+      "actionId": "p16-radar-counter",
+      "actionName": "Radar Counter",
+      "behaviorId": "counter",
+      "appendIndex": 3,
+      "action": {
+        "id": "p16-radar-counter",
+        "name": "Radar Counter",
+        "description": "React to an attack from beyond normal sight and turn it aside.",
+        "combatRole": "Defensive",
+        "activationType": "Action",
+        "range": "Self",
+        "targetType": "Self",
+        "execution": {
+          "behaviorId": "counter",
+          "mechanic": "generic",
+          "motion": "guard",
+          "bodyPart": "whole-body",
+          "durationMs": 300,
+          "recoveryMs": 340,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "evasion_up",
+            "duration": 2,
+            "value": 20
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 17,
+      "actionId": "p17-read-and-react",
+      "actionName": "Read and React",
+      "behaviorId": "counter",
+      "appendIndex": 3,
+      "action": {
+        "id": "p17-read-and-react",
+        "name": "Read and React",
+        "description": "Have the counter ready before the enemy commits.",
+        "combatRole": "Defensive",
+        "activationType": "Action",
+        "range": "Self",
+        "targetType": "Self",
+        "execution": {
+          "behaviorId": "counter",
+          "mechanic": "strength",
+          "motion": "guard",
+          "bodyPart": "whole-body",
+          "durationMs": 320,
+          "recoveryMs": 360,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "damage_reduction",
+            "duration": 2,
+            "value": 15
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 21,
+      "actionId": "p21-deflecting-guard",
+      "actionName": "Deflecting Guard",
+      "behaviorId": "counter",
+      "appendIndex": 5,
+      "action": {
+        "id": "p21-deflecting-guard",
+        "name": "Deflecting Guard",
+        "description": "Catch a strike on the weapon and turn it away.",
+        "combatRole": "Defensive",
+        "activationType": "Action",
+        "range": "Self",
+        "targetType": "Self",
+        "execution": {
+          "behaviorId": "counter",
+          "mechanic": "strength",
+          "motion": "guard",
+          "bodyPart": "right-arm",
+          "durationMs": 340,
+          "recoveryMs": 360,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "damage_reduction",
+            "duration": 2,
+            "value": 15
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 23,
+      "actionId": "p23-deflection-plane",
+      "actionName": "Deflection Plane",
+      "behaviorId": "damage-reflection",
+      "appendIndex": 4,
+      "action": {
+        "id": "p23-deflection-plane",
+        "name": "Deflection Plane",
+        "description": "Angle a force plane to bounce an incoming attack.",
+        "combatRole": "Defensive",
+        "activationType": "Action",
+        "range": "Self",
+        "targetType": "Self",
+        "execution": {
+          "behaviorId": "damage-reflection",
+          "mechanic": "force-field",
+          "motion": "guard",
+          "bodyPart": "whole-body",
+          "durationMs": 500,
+          "recoveryMs": 420,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "damage_reduction",
+            "duration": 2,
+            "value": 15
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 25,
+      "actionId": "p25-copycat-counter",
+      "actionName": "Copycat Counter",
+      "behaviorId": "counter",
+      "appendIndex": 4,
+      "action": {
+        "id": "p25-copycat-counter",
+        "name": "Copycat Counter",
+        "description": "Use a copied reflex to turn an enemy's move against them.",
+        "combatRole": "Defensive",
+        "activationType": "Action",
+        "range": "Self",
+        "targetType": "Self",
+        "execution": {
+          "behaviorId": "counter",
+          "mechanic": "generic",
+          "motion": "guard",
+          "bodyPart": "whole-body",
+          "durationMs": 340,
+          "recoveryMs": 360,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "evasion_up",
+            "duration": 2,
+            "value": 20
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 29,
+      "actionId": "p29-tight-guard",
+      "actionName": "Tight Guard",
+      "behaviorId": "counter",
+      "appendIndex": 4,
+      "action": {
+        "id": "p29-tight-guard",
+        "name": "Tight Guard",
+        "description": "Keep the guard tight and counter the first opening.",
+        "combatRole": "Defensive",
+        "activationType": "Action",
+        "range": "Self",
+        "targetType": "Self",
+        "execution": {
+          "behaviorId": "counter",
+          "mechanic": "strength",
+          "motion": "guard",
+          "bodyPart": "both-arms",
+          "durationMs": 320,
+          "recoveryMs": 340,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "damage_reduction",
+            "duration": 2,
+            "value": 15
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 31,
+      "actionId": "p31-instinctive-dodge",
+      "actionName": "Instinctive Dodge",
+      "behaviorId": "counter",
+      "appendIndex": 4,
+      "action": {
+        "id": "p31-instinctive-dodge",
+        "name": "Instinctive Dodge",
+        "description": "Twist away from an attack on pure instinct.",
+        "combatRole": "Defensive",
+        "activationType": "Action",
+        "range": "Self",
+        "targetType": "Self",
+        "execution": {
+          "behaviorId": "counter",
+          "mechanic": "generic",
+          "motion": "guard",
+          "bodyPart": "whole-body",
+          "durationMs": 280,
+          "recoveryMs": 320,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "evasion_up",
+            "duration": 2,
+            "value": 20
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 34,
+      "actionId": "p34-riposte-guard",
+      "actionName": "Riposte Guard",
+      "behaviorId": "counter",
+      "appendIndex": 5,
+      "action": {
+        "id": "p34-riposte-guard",
+        "name": "Riposte Guard",
+        "description": "Bait an attack and answer from a guarded stance.",
+        "combatRole": "Defensive",
+        "activationType": "Action",
+        "range": "Self",
+        "targetType": "Self",
+        "execution": {
+          "behaviorId": "counter",
+          "mechanic": "strength",
+          "motion": "guard",
+          "bodyPart": "both-arms",
+          "durationMs": 320,
+          "recoveryMs": 340,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "damage_reduction",
+            "duration": 2,
+            "value": 15
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 35,
+      "actionId": "p35-foreseen-defense",
+      "actionName": "Foreseen Defense",
+      "behaviorId": "counter",
+      "appendIndex": 3,
+      "action": {
+        "id": "p35-foreseen-defense",
+        "name": "Foreseen Defense",
+        "description": "Act on a premonition before the attack lands.",
+        "combatRole": "Defensive",
+        "activationType": "Action",
+        "range": "Self",
+        "targetType": "Self",
+        "execution": {
+          "behaviorId": "counter",
+          "mechanic": "generic",
+          "motion": "guard",
+          "bodyPart": "whole-body",
+          "durationMs": 380,
+          "recoveryMs": 380,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "evasion_up",
+            "duration": 2,
+            "value": 25
+          },
+          {
+            "type": "damage_reduction",
+            "duration": 2,
+            "value": 10
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 37,
+      "actionId": "p37-predict-the-move",
+      "actionName": "Predict the Move",
+      "behaviorId": "counter",
+      "appendIndex": 4,
+      "action": {
+        "id": "p37-predict-the-move",
+        "name": "Predict the Move",
+        "description": "Be already moving before the enemy's attack commits.",
+        "combatRole": "Defensive",
+        "activationType": "Action",
+        "range": "Self",
+        "targetType": "Self",
+        "execution": {
+          "behaviorId": "counter",
+          "mechanic": "generic",
+          "motion": "guard",
+          "bodyPart": "whole-body",
+          "durationMs": 300,
+          "recoveryMs": 340,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "evasion_up",
+            "duration": 2,
+            "value": 25
+          },
+          {
+            "type": "damage_reduction",
+            "duration": 2,
+            "value": 10
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 47,
+      "actionId": "p47-reflect-shot",
+      "actionName": "Reflect Shot",
+      "behaviorId": "damage-reflection",
+      "appendIndex": 4,
+      "action": {
+        "id": "p47-reflect-shot",
+        "name": "Reflect Shot",
+        "description": "Angle the blade to send an incoming bolt back at its shooter.",
+        "combatRole": "Defensive",
+        "activationType": "Action",
+        "range": "Self",
+        "targetType": "Self",
+        "execution": {
+          "behaviorId": "damage-reflection",
+          "mechanic": "force-field",
+          "motion": "guard",
+          "bodyPart": "right-arm",
+          "durationMs": 320,
+          "recoveryMs": 340,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "damage_reduction",
+            "duration": 2,
+            "value": 15
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 47,
+      "actionId": "p47-soresu-guard",
+      "actionName": "Soresu Guard",
+      "behaviorId": "counter",
+      "appendIndex": 5,
+      "action": {
+        "id": "p47-soresu-guard",
+        "name": "Soresu Guard",
+        "description": "Hold a tight defensive guard and wait for the opening.",
+        "combatRole": "Defensive",
+        "activationType": "Action",
+        "range": "Self",
+        "targetType": "Self",
+        "execution": {
+          "behaviorId": "counter",
+          "mechanic": "strength",
+          "motion": "guard",
+          "bodyPart": "both-arms",
+          "durationMs": 340,
+          "recoveryMs": 360,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "damage_reduction",
+            "duration": 2,
+            "value": 20
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 52,
+      "actionId": "p52-deflect-projectile",
+      "actionName": "Deflect Projectile",
+      "behaviorId": "counter",
+      "appendIndex": 5,
+      "action": {
+        "id": "p52-deflect-projectile",
+        "name": "Deflect Projectile",
+        "description": "Spot a fast attack and knock it aside.",
+        "combatRole": "Defensive",
+        "activationType": "Action",
+        "range": "Self",
+        "targetType": "Self",
+        "execution": {
+          "behaviorId": "counter",
+          "mechanic": "strength",
+          "motion": "guard",
+          "bodyPart": "right-arm",
+          "durationMs": 280,
+          "recoveryMs": 320,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "evasion_up",
+            "duration": 2,
+            "value": 20
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 53,
+      "actionId": "p53-rapid-countermeasure",
+      "actionName": "Rapid Countermeasure",
+      "behaviorId": "counter",
+      "appendIndex": 3,
+      "action": {
+        "id": "p53-rapid-countermeasure",
+        "name": "Rapid Countermeasure",
+        "description": "Assemble a counter to an attack in real time.",
+        "combatRole": "Defensive",
+        "activationType": "Action",
+        "range": "Self",
+        "targetType": "Self",
+        "execution": {
+          "behaviorId": "counter",
+          "mechanic": "generic",
+          "motion": "guard",
+          "bodyPart": "whole-body",
+          "durationMs": 340,
+          "recoveryMs": 360,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "evasion_up",
+            "duration": 2,
+            "value": 20
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 56,
+      "actionId": "p56-prism-guard",
+      "actionName": "Prism Guard",
+      "behaviorId": "damage-reflection",
+      "appendIndex": 4,
+      "action": {
+        "id": "p56-prism-guard",
+        "name": "Prism Guard",
+        "description": "Turn faceted edges to deflect and reflect energy attacks.",
+        "combatRole": "Defensive",
+        "activationType": "Action",
+        "range": "Self",
+        "targetType": "Self",
+        "execution": {
+          "behaviorId": "damage-reflection",
+          "mechanic": "force-field",
+          "motion": "guard",
+          "bodyPart": "whole-body",
+          "durationMs": 520,
+          "recoveryMs": 420,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "damage_reduction",
+            "duration": 2,
+            "value": 25
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 58,
+      "actionId": "p58-flow-counter",
+      "actionName": "Flow Counter",
+      "behaviorId": "counter",
+      "appendIndex": 4,
+      "action": {
+        "id": "p58-flow-counter",
+        "name": "Flow Counter",
+        "description": "Redirect an attack with a smooth circular counter.",
+        "combatRole": "Defensive",
+        "activationType": "Action",
+        "range": "Self",
+        "targetType": "Self",
+        "execution": {
+          "behaviorId": "counter",
+          "mechanic": "strength",
+          "motion": "guard",
+          "bodyPart": "both-arms",
+          "durationMs": 320,
+          "recoveryMs": 340,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "damage_reduction",
+            "duration": 2,
+            "value": 15
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 59,
+      "actionId": "p59-improvised-counter",
+      "actionName": "Improvised Counter",
+      "behaviorId": "counter",
+      "appendIndex": 3,
+      "action": {
+        "id": "p59-improvised-counter",
+        "name": "Improvised Counter",
+        "description": "Improvise a defence from the terrain and the enemy's habits.",
+        "combatRole": "Defensive",
+        "activationType": "Action",
+        "range": "Self",
+        "targetType": "Self",
+        "execution": {
+          "behaviorId": "counter",
+          "mechanic": "generic",
+          "motion": "guard",
+          "bodyPart": "whole-body",
+          "durationMs": 320,
+          "recoveryMs": 360,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "damage_reduction",
+            "duration": 2,
+            "value": 15
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 99,
+      "actionId": "p99-sword-guard",
+      "actionName": "Sword Guard",
+      "behaviorId": "counter",
+      "appendIndex": 5,
+      "action": {
+        "id": "p99-sword-guard",
+        "name": "Sword Guard",
+        "description": "Set the blade to parry and answer cleanly.",
+        "combatRole": "Defensive",
+        "activationType": "Action",
+        "range": "Self",
+        "targetType": "Self",
+        "execution": {
+          "behaviorId": "counter",
+          "mechanic": "strength",
+          "motion": "guard",
+          "bodyPart": "right-arm",
+          "durationMs": 320,
+          "recoveryMs": 340,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "damage_reduction",
+            "duration": 2,
+            "value": 15
+          }
+        ]
+      }
+    }
+  ]
+}

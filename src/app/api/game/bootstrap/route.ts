@@ -3,10 +3,12 @@ import { NextResponse } from "next/server";
 import {
   collectionCharacters,
   collectionPowers,
+  collectionSkills,
   collectionTeams,
   collectionUniverses,
   db,
 } from "@/db/mongodb";
+import { serializeSkillDocument } from "@/lib/skills/types";
 import type { Character, Power } from "@/types";
 
 
@@ -94,13 +96,18 @@ export async function GET(request: Request) {
   }
 
   try {
-    const [rawCharacters, powers, teams, universes, powerVisualProfiles] = await Promise.all([
+    const [rawCharacters, powers, rawSkills, teams, universes, powerVisualProfiles] = await Promise.all([
       collectionCharacters.find({}, { projection: { _id: 0 } }).toArray(),
       collectionPowers.find({}, { projection: { _id: 0 } }).toArray(),
+      collectionSkills.find({}).toArray(),
       collectionTeams.find({}, { projection: { _id: 0 } }).toArray(),
       collectionUniverses.find({}, { projection: { _id: 0 } }).toArray(),
       db.collection("powerVisualProfiles").find({}, { projection: { _id: 0 } }).toArray(),
     ]);
+    const skills = rawSkills
+      .map(skill => serializeSkillDocument(skill as unknown as Record<string, unknown>))
+      .filter((skill): skill is NonNullable<typeof skill> => Boolean(skill))
+      .sort((left, right) => left.id.localeCompare(right.id));
 
     const equippedObjectIds = [...new Set(rawCharacters.flatMap((character) => {
       const equipment = (character as typeof character & { equipment?: EquipmentAttachmentRecord[] }).equipment;
@@ -134,10 +141,11 @@ export async function GET(request: Request) {
 
     return NextResponse.json(
       {
-        data: { characters, powers, teams, universes, powerVisualProfiles },
+        data: { characters, powers, skills, teams, universes, powerVisualProfiles, skillVisualProfiles: powerVisualProfiles },
         meta: {
           characterCount: characters.length,
           powerCount: powers.length,
+          skillCount: skills.length,
           teamCount: teams.length,
           universeCount: universes.length,
           powerVisualProfileCount: powerVisualProfiles.length,

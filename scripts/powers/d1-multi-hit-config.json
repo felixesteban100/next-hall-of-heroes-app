@@ -1,0 +1,160 @@
+{
+  "batchId": "D1-multi-hit",
+  "localOnly": true,
+  "expectedCounts": {
+    "expectedPowerCount": 110,
+    "expectedCharacterCount": 1404,
+    "actionCountBefore": 427,
+    "actionCountAfter": 431
+  },
+  "powerLevels": {
+    "44": { "energyCost": 12, "cooldown": 6 },
+    "47": { "energyCost": 14, "cooldown": 7 },
+    "88": { "energyCost": 12, "cooldown": 7 },
+    "99": { "energyCost": 12, "cooldown": 6 }
+  },
+  "legacyGuard": {
+    "powerId": 8,
+    "action": {
+      "name": "Rapid Strikes",
+      "description": "Deliver a flurry of hundreds of punches in the span of a single second.",
+      "activationType": "Instant",
+      "range": "Melee",
+      "targetType": "Single Target",
+      "combatRole": "Offensive",
+      "execution": {
+        "mechanic": "strength",
+        "behaviorId": "multi-hit",
+        "motion": "strike",
+        "bodyPart": "both-arms"
+      }
+    }
+  },
+  "actions": [
+    {
+      "powerId": 44,
+      "actionId": "p44-feral-flurry",
+      "actionName": "Feral Flurry",
+      "catalogIndex": 5,
+      "behaviorId": "multi-hit",
+      "expectedTotalDamage": 47,
+      "multiHit": { "hitCount": 3, "hitIntervalMs": 110, "damagePerHit": [16, 16, 15] },
+      "action": {
+        "id": "p44-feral-flurry",
+        "name": "Feral Flurry",
+        "description": "Unleash a rapid series of slashes that shred armor.",
+        "combatRole": "Offensive",
+        "activationType": "Action",
+        "range": "Melee",
+        "targetType": "Single Target",
+        "execution": {
+          "behaviorId": "multi-hit",
+          "mechanic": "strength",
+          "motion": "strike",
+          "bodyPart": "both-arms",
+          "durationMs": 480,
+          "recoveryMs": 500,
+          "maxTargets": 1,
+          "multiHit": { "hitCount": 3, "hitIntervalMs": 110, "damagePerHit": [16, 16, 15] }
+        },
+        "statusEffects": [
+          { "type": "bleed", "duration": 2, "value": 8 },
+          { "type": "armor_break", "duration": 2, "value": 15 }
+        ]
+      }
+    },
+    {
+      "powerId": 47,
+      "actionId": "p47-saber-flurry",
+      "actionName": "Saber Flurry",
+      "catalogIndex": 3,
+      "behaviorId": "multi-hit",
+      "expectedTotalDamage": 61,
+      "multiHit": { "hitCount": 3, "hitIntervalMs": 100, "damagePerHit": [21, 20, 20] },
+      "action": {
+        "id": "p47-saber-flurry",
+        "name": "Saber Flurry",
+        "description": "Chain precise blade cuts in a rapid sequence.",
+        "combatRole": "Offensive",
+        "activationType": "Action",
+        "range": "Melee",
+        "targetType": "Single Target",
+        "execution": {
+          "behaviorId": "multi-hit",
+          "mechanic": "generic",
+          "motion": "strike",
+          "bodyPart": "both-arms",
+          "durationMs": 420,
+          "recoveryMs": 460,
+          "maxTargets": 1,
+          "multiHit": { "hitCount": 3, "hitIntervalMs": 100, "damagePerHit": [21, 20, 20] }
+        },
+        "statusEffects": [
+          { "type": "armor_break", "duration": 2, "value": 15 }
+        ]
+      }
+    },
+    {
+      "powerId": 88,
+      "actionId": "p88-biting-swarm",
+      "actionName": "Biting Swarm",
+      "catalogIndex": 3,
+      "behaviorId": "multi-hit",
+      "expectedTotalDamage": 54,
+      "multiHit": { "hitCount": 4, "hitIntervalMs": 120, "damagePerHit": [14, 14, 13, 13] },
+      "action": {
+        "id": "p88-biting-swarm",
+        "name": "Biting Swarm",
+        "description": "Send a cloud of insects to bite and envenom a target.",
+        "combatRole": "Offensive",
+        "activationType": "Action",
+        "range": "Ranged",
+        "targetType": "Single Target",
+        "execution": {
+          "behaviorId": "multi-hit",
+          "mechanic": "generic",
+          "motion": "project",
+          "bodyPart": "both-arms",
+          "durationMs": 440,
+          "recoveryMs": 400,
+          "maxTargets": 1,
+          "multiHit": { "hitCount": 4, "hitIntervalMs": 120, "damagePerHit": [14, 14, 13, 13] }
+        },
+        "statusEffects": [
+          { "type": "poison", "duration": 3, "value": 10 }
+        ]
+      }
+    },
+    {
+      "powerId": 99,
+      "actionId": "p99-blade-tempo",
+      "actionName": "Blade Tempo",
+      "catalogIndex": 4,
+      "behaviorId": "multi-hit",
+      "expectedTotalDamage": 61,
+      "multiHit": { "hitCount": 3, "hitIntervalMs": 100, "damagePerHit": [21, 20, 20] },
+      "action": {
+        "id": "p99-blade-tempo",
+        "name": "Blade Tempo",
+        "description": "Chain fast cuts to break a guard and armor.",
+        "combatRole": "Offensive",
+        "activationType": "Action",
+        "range": "Melee",
+        "targetType": "Single Target",
+        "execution": {
+          "behaviorId": "multi-hit",
+          "mechanic": "strength",
+          "motion": "strike",
+          "bodyPart": "both-arms",
+          "durationMs": 440,
+          "recoveryMs": 460,
+          "maxTargets": 1,
+          "multiHit": { "hitCount": 3, "hitIntervalMs": 100, "damagePerHit": [21, 20, 20] }
+        },
+        "statusEffects": [
+          { "type": "armor_break", "duration": 2, "value": 15 }
+        ]
+      }
+    }
+  ]
+}

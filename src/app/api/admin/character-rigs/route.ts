@@ -1,8 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
-import { collectionCharacters, db } from "@/db/mongodb";
+import { collectionCharacters, collectionPowers, db } from "@/db/mongodb";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
 import type { CharacterModelConfig } from "@/types";
 import type { CharacterAppearanceConfig } from "@/types/character-appearance";
+import {
+    getSizeManipulationActionModes,
+    validateCharacterSizeManipulationOverrides,
+} from "@/lib/size-manipulation";
 
 type EquipmentAttachment = {
     objectId: string;
@@ -35,6 +39,8 @@ export async function PATCH(request: NextRequest) {
             equipment?: EquipmentAttachment[];
             equipmentPowerActionsConfigAction?: "save";
             equipmentPowerActions?: Array<{ powerId: number; equipmentObjectId: string | null; action: string }>;
+            sizeManipulationOverridesConfigAction?: "save";
+            sizeManipulationOverrides?: unknown;
             modelConfig?: {
                 bodyType?: string;
                 bodySize?: string;
@@ -149,6 +155,57 @@ export async function PATCH(request: NextRequest) {
                 success: true, verified: true,
                 modelConfig: persisted.modelConfig, equipment: persisted.equipment,
                 appearanceConfig: persisted.appearanceConfig,
+            });
+        }
+
+        if (body.sizeManipulationOverridesConfigAction !== undefined) {
+            if (body.sizeManipulationOverridesConfigAction !== "save" || !Array.isArray(body.sizeManipulationOverrides)) {
+                return NextResponse.json({ error: "Size Manipulation overrides must be an array." }, { status: 400 });
+            }
+            const character = await collectionCharacters.findOne({ id: body.characterId }, { projection: { _id: 0, powers: 1 } });
+            if (!character) return NextResponse.json({ error: "Character not found." }, { status: 404 });
+            const assignedPowerIds = [...new Set((Array.isArray(character.powers) ? character.powers : [])
+                .map((power: unknown) => typeof power === "object" && power !== null ? (power as { id?: unknown }).id : power)
+                .map((powerId: unknown) => Number(powerId))
+                .filter((powerId) => Number.isInteger(powerId) && powerId > 0))];
+            const assignedPowers = assignedPowerIds.length
+                ? await collectionPowers.find(
+                    { id: { $in: assignedPowerIds } },
+                    { projection: { _id: 0, id: 1, sizeManipulation: 1, actions: 1 } },
+                ).toArray()
+                : [];
+            const allowedSizePowerIds = new Set<number>();
+            for (const power of assignedPowers) {
+                const actions = Array.isArray(power.actions) ? power.actions : [];
+                if (power.sizeManipulation || getSizeManipulationActionModes(actions).length > 0) {
+                    allowedSizePowerIds.add(power.id);
+                }
+            }
+            const validation = validateCharacterSizeManipulationOverrides(body.sizeManipulationOverrides, allowedSizePowerIds);
+            if (!validation.ok) return NextResponse.json({ error: validation.error }, { status: 400 });
+            const sizeManipulationOverrides = validation.value;
+            const result = await collectionCharacters.updateOne(
+                { id: body.characterId },
+                sizeManipulationOverrides.length > 0
+                    ? { $set: { sizeManipulationOverrides } }
+                    : { $unset: { sizeManipulationOverrides: "" } },
+            );
+            if (!result.matchedCount) return NextResponse.json({ error: "Character not found." }, { status: 404 });
+            const persisted = await collectionCharacters.findOne({ id: body.characterId }, {
+                projection: { _id: 0, sizeManipulationOverrides: 1 },
+            });
+            const persistedOverrides = Array.isArray(persisted?.sizeManipulationOverrides)
+                ? persisted.sizeManipulationOverrides
+                : [];
+            if (JSON.stringify(persistedOverrides) !== JSON.stringify(sizeManipulationOverrides)) {
+                return NextResponse.json({
+                    error: "Size Manipulation override write did not persist. The database read-back did not match the submitted overrides.",
+                }, { status: 500 });
+            }
+            return NextResponse.json({
+                success: true,
+                verified: true,
+                sizeManipulationOverrides: sizeManipulationOverrides.length > 0 ? persistedOverrides : [],
             });
         }
 

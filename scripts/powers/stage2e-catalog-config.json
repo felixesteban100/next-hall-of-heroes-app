@@ -1,0 +1,188 @@
+{
+  "batchId": "Stage2E-catalog",
+  "localOnly": true,
+  "expectedCounts": {
+    "expectedPowerCount": 110,
+    "expectedCharacterCount": 1404,
+    "actionCountBefore": 586,
+    "actionCountAfter": 590
+  },
+  "expectedActionsPerBehavior": {
+    "jump": 4
+  },
+  "expectedUniquePowers": 4,
+  "powerLevels": {
+    "2": {
+      "energyCost": 18,
+      "cooldown": 6
+    },
+    "15": {
+      "energyCost": 18,
+      "cooldown": 8
+    },
+    "22": {
+      "energyCost": 8,
+      "cooldown": 5
+    },
+    "31": {
+      "energyCost": 8,
+      "cooldown": 5
+    }
+  },
+  "legacyGuard": {
+    "powerId": 8,
+    "action": {
+      "name": "Rapid Strikes",
+      "description": "Deliver a flurry of hundreds of punches in the span of a single second.",
+      "activationType": "Instant",
+      "range": "Melee",
+      "targetType": "Single Target",
+      "combatRole": "Offensive",
+      "execution": {
+        "mechanic": "strength",
+        "behaviorId": "multi-hit",
+        "motion": "strike",
+        "bodyPart": "both-arms"
+      }
+    }
+  },
+  "legacyJumpGuard": {
+    "powerId": 92,
+    "action": {
+      "name": "Elastic Bounce",
+      "description": "Compress body like a spring to launch yourself across obstacles.",
+      "combatRole": "Utility",
+      "targetType": "Self",
+      "range": "Global",
+      "execution": {
+        "mechanic": "elasticity",
+        "behaviorId": "jump",
+        "motion": "leap",
+        "bodyPart": "whole-body"
+      }
+    }
+  },
+  "actions": [
+    {
+      "powerId": 2,
+      "actionId": "p2-blast-leap",
+      "actionName": "Blast Leap",
+      "behaviorId": "jump",
+      "appendIndex": 5,
+      "action": {
+        "id": "p2-blast-leap",
+        "name": "Blast Leap",
+        "description": "Detonate force beneath the feet to launch across the field.",
+        "combatRole": "Utility",
+        "activationType": "Action",
+        "range": "Global",
+        "targetType": "Self",
+        "execution": {
+          "behaviorId": "jump",
+          "mechanic": "energy-projection",
+          "motion": "leap",
+          "bodyPart": "both-legs",
+          "durationMs": 360,
+          "recoveryMs": 400,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "evasion_up",
+            "duration": 2,
+            "value": 15
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 15,
+      "actionId": "p15-seismic-leap",
+      "actionName": "Seismic Leap",
+      "behaviorId": "jump",
+      "appendIndex": 7,
+      "action": {
+        "id": "p15-seismic-leap",
+        "name": "Seismic Leap",
+        "description": "Jump with enough force to cross the arena and shake the landing.",
+        "combatRole": "Utility",
+        "activationType": "Action",
+        "range": "Global",
+        "targetType": "Self",
+        "execution": {
+          "behaviorId": "jump",
+          "mechanic": "strength",
+          "motion": "leap",
+          "bodyPart": "both-legs",
+          "durationMs": 400,
+          "recoveryMs": 460,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "evasion_up",
+            "duration": 2,
+            "value": 15
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 22,
+      "actionId": "p22-rooftop-leap",
+      "actionName": "Rooftop Leap",
+      "behaviorId": "jump",
+      "appendIndex": 5,
+      "action": {
+        "id": "p22-rooftop-leap",
+        "name": "Rooftop Leap",
+        "description": "Spring an impossible distance over obstacles.",
+        "combatRole": "Utility",
+        "activationType": "Action",
+        "range": "Global",
+        "targetType": "Self",
+        "execution": {
+          "behaviorId": "jump",
+          "mechanic": "generic",
+          "motion": "leap",
+          "bodyPart": "both-legs",
+          "durationMs": 300,
+          "recoveryMs": 400,
+          "maxTargets": 1
+        }
+      }
+    },
+    {
+      "powerId": 31,
+      "actionId": "p31-springing-leap",
+      "actionName": "Springing Leap",
+      "behaviorId": "jump",
+      "appendIndex": 5,
+      "action": {
+        "id": "p31-springing-leap",
+        "name": "Springing Leap",
+        "description": "Spring off a wall or ledge to clear an obstacle.",
+        "combatRole": "Utility",
+        "activationType": "Action",
+        "range": "Global",
+        "targetType": "Self",
+        "execution": {
+          "behaviorId": "jump",
+          "mechanic": "generic",
+          "motion": "leap",
+          "bodyPart": "both-legs",
+          "durationMs": 320,
+          "recoveryMs": 380,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "evasion_up",
+            "duration": 2,
+            "value": 15
+          }
+        ]
+      }
+    }
+  ]
+}

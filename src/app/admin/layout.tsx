@@ -26,6 +26,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
                     <nav className="flex items-center gap-3 text-sm text-muted-foreground">
                         <Link href="/admin/model-generator" className="hover:text-foreground">Model Generator</Link>
                         <Link href="/admin/character-rigs" className="hover:text-foreground">Character Rigs</Link>
+                        <Link href="/admin/skills" className="hover:text-foreground">Skills</Link>
                         <Link href="/admin/powers" className="hover:text-foreground">Powers Engine</Link>
                         <Link href="/admin/powers/behaviors" className="hover:text-foreground">Behavior Library</Link>
                         <Link href="/admin/object-library" className="hover:text-foreground">Object Library</Link>

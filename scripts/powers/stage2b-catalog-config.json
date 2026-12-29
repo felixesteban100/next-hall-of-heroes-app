@@ -1,0 +1,1694 @@
+{
+  "batchId": "Stage2B-catalog",
+  "localOnly": true,
+  "expectedCounts": {
+    "expectedPowerCount": 110,
+    "expectedCharacterCount": 1404,
+    "actionCountBefore": 501,
+    "actionCountAfter": 544
+  },
+  "expectedActionsPerBehavior": {
+    "restraint": 18,
+    "stealth": 14,
+    "cleanse": 8,
+    "knockback": 2,
+    "beam": 1
+  },
+  "expectedUniquePowers": 42,
+  "powerLevels": {
+    "1": {
+      "energyCost": 22,
+      "cooldown": 11
+    },
+    "4": {
+      "energyCost": 9,
+      "cooldown": 6
+    },
+    "5": {
+      "energyCost": 24,
+      "cooldown": 11
+    },
+    "6": {
+      "energyCost": 18,
+      "cooldown": 9
+    },
+    "8": {
+      "energyCost": 16,
+      "cooldown": 6
+    },
+    "11": {
+      "energyCost": 10,
+      "cooldown": 6
+    },
+    "13": {
+      "energyCost": 10,
+      "cooldown": 6
+    },
+    "15": {
+      "energyCost": 18,
+      "cooldown": 8
+    },
+    "18": {
+      "energyCost": 10,
+      "cooldown": 6
+    },
+    "19": {
+      "energyCost": 15,
+      "cooldown": 7
+    },
+    "23": {
+      "energyCost": 15,
+      "cooldown": 7
+    },
+    "24": {
+      "energyCost": 22,
+      "cooldown": 10
+    },
+    "27": {
+      "energyCost": 16,
+      "cooldown": 7
+    },
+    "34": {
+      "energyCost": 10,
+      "cooldown": 6
+    },
+    "36": {
+      "energyCost": 18,
+      "cooldown": 10
+    },
+    "37": {
+      "energyCost": 8,
+      "cooldown": 6
+    },
+    "38": {
+      "energyCost": 12,
+      "cooldown": 6
+    },
+    "39": {
+      "energyCost": 12,
+      "cooldown": 8
+    },
+    "40": {
+      "energyCost": 14,
+      "cooldown": 8
+    },
+    "46": {
+      "energyCost": 18,
+      "cooldown": 9
+    },
+    "55": {
+      "energyCost": 20,
+      "cooldown": 9
+    },
+    "64": {
+      "energyCost": 18,
+      "cooldown": 9
+    },
+    "66": {
+      "energyCost": 14,
+      "cooldown": 9
+    },
+    "70": {
+      "energyCost": 9,
+      "cooldown": 6
+    },
+    "72": {
+      "energyCost": 14,
+      "cooldown": 8
+    },
+    "74": {
+      "energyCost": 10,
+      "cooldown": 6
+    },
+    "79": {
+      "energyCost": 12,
+      "cooldown": 7
+    },
+    "80": {
+      "energyCost": 18,
+      "cooldown": 8
+    },
+    "83": {
+      "energyCost": 10,
+      "cooldown": 6
+    },
+    "84": {
+      "energyCost": 12,
+      "cooldown": 6
+    },
+    "86": {
+      "energyCost": 13,
+      "cooldown": 7
+    },
+    "87": {
+      "energyCost": 17,
+      "cooldown": 8
+    },
+    "93": {
+      "energyCost": 11,
+      "cooldown": 6
+    },
+    "94": {
+      "energyCost": 16,
+      "cooldown": 8
+    },
+    "95": {
+      "energyCost": 18,
+      "cooldown": 8
+    },
+    "98": {
+      "energyCost": 20,
+      "cooldown": 9
+    },
+    "100": {
+      "energyCost": 20,
+      "cooldown": 10
+    },
+    "101": {
+      "energyCost": 18,
+      "cooldown": 9
+    },
+    "103": {
+      "energyCost": 18,
+      "cooldown": 9
+    },
+    "105": {
+      "energyCost": 10,
+      "cooldown": 6
+    },
+    "107": {
+      "energyCost": 15,
+      "cooldown": 8
+    },
+    "109": {
+      "energyCost": 16,
+      "cooldown": 8
+    }
+  },
+  "legacyGuard": {
+    "powerId": 8,
+    "action": {
+      "name": "Rapid Strikes",
+      "description": "Deliver a flurry of hundreds of punches in the span of a single second.",
+      "activationType": "Instant",
+      "range": "Melee",
+      "targetType": "Single Target",
+      "combatRole": "Offensive",
+      "execution": {
+        "mechanic": "strength",
+        "behaviorId": "multi-hit",
+        "motion": "strike",
+        "bodyPart": "both-arms"
+      }
+    }
+  },
+  "actions": [
+    {
+      "powerId": 1,
+      "actionId": "p1-caption-snare",
+      "actionName": "Caption Snare",
+      "behaviorId": "restraint",
+      "appendIndex": 5,
+      "action": {
+        "id": "p1-caption-snare",
+        "name": "Caption Snare",
+        "description": "Trap a target inside an empty caption box that closes around them.",
+        "combatRole": "Control",
+        "activationType": "Action",
+        "range": "Ranged",
+        "targetType": "Single Target",
+        "execution": {
+          "behaviorId": "restraint",
+          "mechanic": "restraint",
+          "motion": "grab",
+          "bodyPart": "both-arms",
+          "durationMs": 520,
+          "recoveryMs": 440,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "root",
+            "duration": 1,
+            "value": 1
+          },
+          {
+            "type": "slow",
+            "duration": 2,
+            "value": 15
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 4,
+      "actionId": "p4-bola-snare",
+      "actionName": "Bola Snare",
+      "behaviorId": "restraint",
+      "appendIndex": 4,
+      "action": {
+        "id": "p4-bola-snare",
+        "name": "Bola Snare",
+        "description": "Throw a weighted bolas to tangle a target's legs.",
+        "combatRole": "Control",
+        "activationType": "Action",
+        "range": "Ranged",
+        "targetType": "Single Target",
+        "execution": {
+          "behaviorId": "restraint",
+          "mechanic": "restraint",
+          "motion": "project",
+          "bodyPart": "right-arm",
+          "durationMs": 460,
+          "recoveryMs": 400,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "root",
+            "duration": 1,
+            "value": 2
+          },
+          {
+            "type": "slow",
+            "duration": 2,
+            "value": 15
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 5,
+      "actionId": "p5-stasis-field",
+      "actionName": "Stasis Field",
+      "behaviorId": "restraint",
+      "appendIndex": 5,
+      "action": {
+        "id": "p5-stasis-field",
+        "name": "Stasis Field",
+        "description": "Freeze a target in a local time bubble.",
+        "combatRole": "Control",
+        "activationType": "Action",
+        "range": "Ranged",
+        "targetType": "Single Target",
+        "execution": {
+          "behaviorId": "restraint",
+          "mechanic": "restraint",
+          "motion": "project",
+          "bodyPart": "right-arm",
+          "durationMs": 560,
+          "recoveryMs": 480,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "freeze",
+            "duration": 1,
+            "value": 2
+          },
+          {
+            "type": "slow",
+            "duration": 2,
+            "value": 20
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 6,
+      "actionId": "p6-microscopic-slip",
+      "actionName": "Microscopic Slip",
+      "behaviorId": "stealth",
+      "appendIndex": 4,
+      "action": {
+        "id": "p6-microscopic-slip",
+        "name": "Microscopic Slip",
+        "description": "Shrink to insect scale to slip out of targeting.",
+        "combatRole": "Utility",
+        "activationType": "Action",
+        "range": "Self",
+        "targetType": "Self",
+        "execution": {
+          "behaviorId": "stealth",
+          "mechanic": "generic",
+          "motion": "guard",
+          "bodyPart": "whole-body",
+          "durationMs": 420,
+          "recoveryMs": 360,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "evasion_up",
+            "duration": 2,
+            "value": 25
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 8,
+      "actionId": "p8-afterimage-feint",
+      "actionName": "Afterimage Feint",
+      "behaviorId": "stealth",
+      "appendIndex": 3,
+      "action": {
+        "id": "p8-afterimage-feint",
+        "name": "Afterimage Feint",
+        "description": "Leave a blurred afterimage while stepping off the attack line.",
+        "combatRole": "Utility",
+        "activationType": "Action",
+        "range": "Self",
+        "targetType": "Self",
+        "execution": {
+          "behaviorId": "stealth",
+          "mechanic": "generic",
+          "motion": "guard",
+          "bodyPart": "whole-body",
+          "durationMs": 320,
+          "recoveryMs": 300,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "evasion_up",
+            "duration": 2,
+            "value": 25
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 11,
+      "actionId": "p11-shrug-it-off",
+      "actionName": "Shrug It Off",
+      "behaviorId": "cleanse",
+      "appendIndex": 4,
+      "action": {
+        "id": "p11-shrug-it-off",
+        "name": "Shrug It Off",
+        "description": "Roll with a hit and shed pinning or weakening effects.",
+        "combatRole": "Defensive",
+        "activationType": "Action",
+        "range": "Self",
+        "targetType": "Self",
+        "execution": {
+          "behaviorId": "cleanse",
+          "mechanic": "healing",
+          "motion": "guard",
+          "bodyPart": "whole-body",
+          "durationMs": 360,
+          "recoveryMs": 300,
+          "maxTargets": 1
+        }
+      }
+    },
+    {
+      "powerId": 13,
+      "actionId": "p13-break-the-hold",
+      "actionName": "Break the Hold",
+      "behaviorId": "cleanse",
+      "appendIndex": 4,
+      "action": {
+        "id": "p13-break-the-hold",
+        "name": "Break the Hold",
+        "description": "Flex out of bindings and ignore slowing effects.",
+        "combatRole": "Utility",
+        "activationType": "Action",
+        "range": "Self",
+        "targetType": "Self",
+        "execution": {
+          "behaviorId": "cleanse",
+          "mechanic": "generic",
+          "motion": "guard",
+          "bodyPart": "whole-body",
+          "durationMs": 360,
+          "recoveryMs": 300,
+          "maxTargets": 1
+        }
+      }
+    },
+    {
+      "powerId": 15,
+      "actionId": "p15-crushing-grip",
+      "actionName": "Crushing Grip",
+      "behaviorId": "restraint",
+      "appendIndex": 5,
+      "action": {
+        "id": "p15-crushing-grip",
+        "name": "Crushing Grip",
+        "description": "Squeeze a held target before throwing; requires restraint-style grip handling.",
+        "combatRole": "Control",
+        "activationType": "Action",
+        "range": "Melee",
+        "targetType": "Single Target",
+        "execution": {
+          "behaviorId": "restraint",
+          "mechanic": "strength",
+          "motion": "grab",
+          "bodyPart": "both-arms",
+          "durationMs": 420,
+          "recoveryMs": 360,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "root",
+            "duration": 1,
+            "value": 1
+          },
+          {
+            "type": "damage_down",
+            "duration": 2,
+            "value": 15
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 18,
+      "actionId": "p18-bolo-launcher",
+      "actionName": "Bolo Launcher",
+      "behaviorId": "restraint",
+      "appendIndex": 4,
+      "action": {
+        "id": "p18-bolo-launcher",
+        "name": "Bolo Launcher",
+        "description": "Fire a bolo that wraps and pins a target.",
+        "combatRole": "Control",
+        "activationType": "Action",
+        "range": "Ranged",
+        "targetType": "Single Target",
+        "execution": {
+          "behaviorId": "restraint",
+          "mechanic": "restraint",
+          "motion": "project",
+          "bodyPart": "right-arm",
+          "durationMs": 460,
+          "recoveryMs": 400,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "root",
+            "duration": 1,
+            "value": 2
+          },
+          {
+            "type": "slow",
+            "duration": 2,
+            "value": 15
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 18,
+      "actionId": "p18-smoke-pellet",
+      "actionName": "Smoke Pellet",
+      "behaviorId": "stealth",
+      "appendIndex": 5,
+      "action": {
+        "id": "p18-smoke-pellet",
+        "name": "Smoke Pellet",
+        "description": "Break a smoke pellet to vanish into the cloud.",
+        "combatRole": "Utility",
+        "activationType": "Action",
+        "range": "Self",
+        "targetType": "Self",
+        "execution": {
+          "behaviorId": "stealth",
+          "mechanic": "generic",
+          "motion": "guard",
+          "bodyPart": "whole-body",
+          "durationMs": 340,
+          "recoveryMs": 300,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "evasion_up",
+            "duration": 2,
+            "value": 20
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 19,
+      "actionId": "p19-untouchable",
+      "actionName": "Untouchable",
+      "behaviorId": "stealth",
+      "appendIndex": 4,
+      "action": {
+        "id": "p19-untouchable",
+        "name": "Untouchable",
+        "description": "Become briefly immune to incoming physical attacks.",
+        "combatRole": "Defensive",
+        "activationType": "Channeled",
+        "range": "Self",
+        "targetType": "Self",
+        "execution": {
+          "behaviorId": "stealth",
+          "mechanic": "generic",
+          "motion": "guard",
+          "bodyPart": "whole-body",
+          "durationMs": 420,
+          "recoveryMs": 380,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "evasion_up",
+            "duration": 2,
+            "value": 30
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 23,
+      "actionId": "p23-containment-bubble",
+      "actionName": "Containment Bubble",
+      "behaviorId": "restraint",
+      "appendIndex": 3,
+      "action": {
+        "id": "p23-containment-bubble",
+        "name": "Containment Bubble",
+        "description": "Enclose a target in a sealed force bubble.",
+        "combatRole": "Control",
+        "activationType": "Action",
+        "range": "Ranged",
+        "targetType": "Single Target",
+        "execution": {
+          "behaviorId": "restraint",
+          "mechanic": "force-field",
+          "motion": "project",
+          "bodyPart": "right-arm",
+          "durationMs": 520,
+          "recoveryMs": 460,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "root",
+            "duration": 1,
+            "value": 2
+          },
+          {
+            "type": "slow",
+            "duration": 2,
+            "value": 20
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 24,
+      "actionId": "p24-paradox-snare",
+      "actionName": "Paradox Snare",
+      "behaviorId": "restraint",
+      "appendIndex": 5,
+      "action": {
+        "id": "p24-paradox-snare",
+        "name": "Paradox Snare",
+        "description": "Loop a target's recent timeline so they briefly repeat themselves.",
+        "combatRole": "Control",
+        "activationType": "Action",
+        "range": "Ranged",
+        "targetType": "Single Target",
+        "execution": {
+          "behaviorId": "restraint",
+          "mechanic": "restraint",
+          "motion": "project",
+          "bodyPart": "right-arm",
+          "durationMs": 560,
+          "recoveryMs": 480,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "root",
+            "duration": 1,
+            "value": 2
+          },
+          {
+            "type": "slow",
+            "duration": 2,
+            "value": 20
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 27,
+      "actionId": "p27-refraction-veil",
+      "actionName": "Refraction Veil",
+      "behaviorId": "stealth",
+      "appendIndex": 3,
+      "action": {
+        "id": "p27-refraction-veil",
+        "name": "Refraction Veil",
+        "description": "Bend light around the body to blur and hide.",
+        "combatRole": "Defensive",
+        "activationType": "Action",
+        "range": "Self",
+        "targetType": "Self",
+        "execution": {
+          "behaviorId": "stealth",
+          "mechanic": "generic",
+          "motion": "guard",
+          "bodyPart": "whole-body",
+          "durationMs": 400,
+          "recoveryMs": 340,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "invisibility",
+            "duration": 2,
+            "value": 1
+          },
+          {
+            "type": "evasion_up",
+            "duration": 2,
+            "value": 20
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 34,
+      "actionId": "p34-leg-sweep",
+      "actionName": "Leg Sweep",
+      "behaviorId": "knockback",
+      "appendIndex": 4,
+      "action": {
+        "id": "p34-leg-sweep",
+        "name": "Leg Sweep",
+        "description": "Sweep a target's legs out from under them.",
+        "combatRole": "Control",
+        "activationType": "Action",
+        "range": "Melee",
+        "targetType": "Single Target",
+        "execution": {
+          "behaviorId": "knockback",
+          "mechanic": "strength",
+          "motion": "sweep",
+          "bodyPart": "right-leg",
+          "durationMs": 380,
+          "recoveryMs": 360,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "root",
+            "duration": 1,
+            "value": 1
+          },
+          {
+            "type": "slow",
+            "duration": 1,
+            "value": 15
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 36,
+      "actionId": "p36-shake-off",
+      "actionName": "Shake Off",
+      "behaviorId": "cleanse",
+      "appendIndex": 5,
+      "action": {
+        "id": "p36-shake-off",
+        "name": "Shake Off",
+        "description": "Ignore control effects that would stop a normal body.",
+        "combatRole": "Utility",
+        "activationType": "Action",
+        "range": "Self",
+        "targetType": "Self",
+        "execution": {
+          "behaviorId": "cleanse",
+          "mechanic": "generic",
+          "motion": "guard",
+          "bodyPart": "whole-body",
+          "durationMs": 340,
+          "recoveryMs": 300,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "damage_reduction",
+            "duration": 2,
+            "value": 15
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 37,
+      "actionId": "p37-infiltrate",
+      "actionName": "Infiltrate",
+      "behaviorId": "stealth",
+      "appendIndex": 3,
+      "action": {
+        "id": "p37-infiltrate",
+        "name": "Infiltrate",
+        "description": "Slip into a guarded area unseen through routine and timing.",
+        "combatRole": "Utility",
+        "activationType": "Action",
+        "range": "Self",
+        "targetType": "Self",
+        "execution": {
+          "behaviorId": "stealth",
+          "mechanic": "generic",
+          "motion": "guard",
+          "bodyPart": "whole-body",
+          "durationMs": 420,
+          "recoveryMs": 340,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "invisibility",
+            "duration": 2,
+            "value": 1
+          },
+          {
+            "type": "evasion_up",
+            "duration": 2,
+            "value": 15
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 38,
+      "actionId": "p38-web-cocoon",
+      "actionName": "Web Cocoon",
+      "behaviorId": "restraint",
+      "appendIndex": 4,
+      "action": {
+        "id": "p38-web-cocoon",
+        "name": "Web Cocoon",
+        "description": "Wrap a target in dense webbing that pins their limbs.",
+        "combatRole": "Control",
+        "activationType": "Action",
+        "range": "Ranged",
+        "targetType": "Single Target",
+        "execution": {
+          "behaviorId": "restraint",
+          "mechanic": "restraint",
+          "motion": "grab",
+          "bodyPart": "both-arms",
+          "durationMs": 520,
+          "recoveryMs": 420,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "root",
+            "duration": 1,
+            "value": 2
+          },
+          {
+            "type": "slow",
+            "duration": 2,
+            "value": 20
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 39,
+      "actionId": "p39-metabolic-purge",
+      "actionName": "Metabolic Purge",
+      "behaviorId": "cleanse",
+      "appendIndex": 4,
+      "action": {
+        "id": "p39-metabolic-purge",
+        "name": "Metabolic Purge",
+        "description": "Burn through toxins and foreign substances with a regenerative surge.",
+        "combatRole": "Utility",
+        "activationType": "Action",
+        "range": "Self",
+        "targetType": "Self",
+        "execution": {
+          "behaviorId": "cleanse",
+          "mechanic": "healing",
+          "motion": "guard",
+          "bodyPart": "whole-body",
+          "durationMs": 380,
+          "recoveryMs": 320,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "regen",
+            "duration": 2,
+            "value": 6
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 40,
+      "actionId": "p40-telepathic-hold",
+      "actionName": "Telepathic Hold",
+      "behaviorId": "restraint",
+      "appendIndex": 3,
+      "action": {
+        "id": "p40-telepathic-hold",
+        "name": "Telepathic Hold",
+        "description": "Lock a target's mind so they cannot speak or move freely.",
+        "combatRole": "Control",
+        "activationType": "Action",
+        "range": "Ranged",
+        "targetType": "Single Target",
+        "execution": {
+          "behaviorId": "restraint",
+          "mechanic": "restraint",
+          "motion": "project",
+          "bodyPart": "right-arm",
+          "durationMs": 520,
+          "recoveryMs": 460,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "root",
+            "duration": 1,
+            "value": 1
+          },
+          {
+            "type": "silence",
+            "duration": 1,
+            "value": 1
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 46,
+      "actionId": "p46-fold-into-the-rift",
+      "actionName": "Fold Into the Rift",
+      "behaviorId": "stealth",
+      "appendIndex": 5,
+      "action": {
+        "id": "p46-fold-into-the-rift",
+        "name": "Fold Into the Rift",
+        "description": "Wrap yourself in a pocket of alien space to avoid targeting.",
+        "combatRole": "Defensive",
+        "activationType": "Action",
+        "range": "Self",
+        "targetType": "Self",
+        "execution": {
+          "behaviorId": "stealth",
+          "mechanic": "generic",
+          "motion": "guard",
+          "bodyPart": "whole-body",
+          "durationMs": 420,
+          "recoveryMs": 360,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "evasion_up",
+            "duration": 2,
+            "value": 25
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 55,
+      "actionId": "p55-arcane-bind",
+      "actionName": "Arcane Bind",
+      "behaviorId": "restraint",
+      "appendIndex": 5,
+      "action": {
+        "id": "p55-arcane-bind",
+        "name": "Arcane Bind",
+        "description": "Wrap a target in bands of solid magic.",
+        "combatRole": "Control",
+        "activationType": "Action",
+        "range": "Ranged",
+        "targetType": "Single Target",
+        "execution": {
+          "behaviorId": "restraint",
+          "mechanic": "restraint",
+          "motion": "grab",
+          "bodyPart": "both-arms",
+          "durationMs": 520,
+          "recoveryMs": 440,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "root",
+            "duration": 1,
+            "value": 2
+          },
+          {
+            "type": "slow",
+            "duration": 2,
+            "value": 15
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 64,
+      "actionId": "p64-countermeasure-form",
+      "actionName": "Countermeasure Form",
+      "behaviorId": "cleanse",
+      "appendIndex": 5,
+      "action": {
+        "id": "p64-countermeasure-form",
+        "name": "Countermeasure Form",
+        "description": "Shift physiology to purge a harmful condition.",
+        "combatRole": "Utility",
+        "activationType": "Action",
+        "range": "Self",
+        "targetType": "Self",
+        "execution": {
+          "behaviorId": "cleanse",
+          "mechanic": "healing",
+          "motion": "guard",
+          "bodyPart": "whole-body",
+          "durationMs": 380,
+          "recoveryMs": 320,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "regen",
+            "duration": 2,
+            "value": 8
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 66,
+      "actionId": "p66-fight-through",
+      "actionName": "Fight Through",
+      "behaviorId": "cleanse",
+      "appendIndex": 3,
+      "action": {
+        "id": "p66-fight-through",
+        "name": "Fight Through",
+        "description": "Ignore pain and keep moving while the body repairs.",
+        "combatRole": "Defensive",
+        "activationType": "Action",
+        "range": "Self",
+        "targetType": "Self",
+        "execution": {
+          "behaviorId": "cleanse",
+          "mechanic": "generic",
+          "motion": "guard",
+          "bodyPart": "whole-body",
+          "durationMs": 380,
+          "recoveryMs": 320,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "damage_reduction",
+            "duration": 2,
+            "value": 20
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 70,
+      "actionId": "p70-shrug-off-fatigue",
+      "actionName": "Shrug Off Fatigue",
+      "behaviorId": "cleanse",
+      "appendIndex": 4,
+      "action": {
+        "id": "p70-shrug-off-fatigue",
+        "name": "Shrug Off Fatigue",
+        "description": "Push through slowing effects and keep going.",
+        "combatRole": "Defensive",
+        "activationType": "Action",
+        "range": "Self",
+        "targetType": "Self",
+        "execution": {
+          "behaviorId": "cleanse",
+          "mechanic": "generic",
+          "motion": "guard",
+          "bodyPart": "whole-body",
+          "durationMs": 340,
+          "recoveryMs": 300,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "damage_reduction",
+            "duration": 2,
+            "value": 15
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 72,
+      "actionId": "p72-mimic-semblance",
+      "actionName": "Mimic Semblance",
+      "behaviorId": "stealth",
+      "appendIndex": 4,
+      "action": {
+        "id": "p72-mimic-semblance",
+        "name": "Mimic Semblance",
+        "description": "Shift appearance and posture to pass unnoticed.",
+        "combatRole": "Utility",
+        "activationType": "Action",
+        "range": "Self",
+        "targetType": "Self",
+        "execution": {
+          "behaviorId": "stealth",
+          "mechanic": "generic",
+          "motion": "guard",
+          "bodyPart": "whole-body",
+          "durationMs": 420,
+          "recoveryMs": 360,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "evasion_up",
+            "duration": 2,
+            "value": 20
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 74,
+      "actionId": "p74-vanishing-smoke",
+      "actionName": "Vanishing Smoke",
+      "behaviorId": "stealth",
+      "appendIndex": 5,
+      "action": {
+        "id": "p74-vanishing-smoke",
+        "name": "Vanishing Smoke",
+        "description": "Drop a smoke bomb and disappear into the cloud.",
+        "combatRole": "Utility",
+        "activationType": "Action",
+        "range": "Self",
+        "targetType": "Self",
+        "execution": {
+          "behaviorId": "stealth",
+          "mechanic": "generic",
+          "motion": "guard",
+          "bodyPart": "whole-body",
+          "durationMs": 340,
+          "recoveryMs": 300,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "evasion_up",
+            "duration": 2,
+            "value": 20
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 79,
+      "actionId": "p79-vanishing-veil",
+      "actionName": "Vanishing Veil",
+      "behaviorId": "stealth",
+      "appendIndex": 5,
+      "action": {
+        "id": "p79-vanishing-veil",
+        "name": "Vanishing Veil",
+        "description": "Bend light around yourself to disappear.",
+        "combatRole": "Defensive",
+        "activationType": "Action",
+        "range": "Self",
+        "targetType": "Self",
+        "execution": {
+          "behaviorId": "stealth",
+          "mechanic": "generic",
+          "motion": "guard",
+          "bodyPart": "whole-body",
+          "durationMs": 380,
+          "recoveryMs": 340,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "invisibility",
+            "duration": 2,
+            "value": 1
+          },
+          {
+            "type": "evasion_up",
+            "duration": 2,
+            "value": 15
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 80,
+      "actionId": "p80-magnetic-lock",
+      "actionName": "Magnetic Lock",
+      "behaviorId": "restraint",
+      "appendIndex": 4,
+      "action": {
+        "id": "p80-magnetic-lock",
+        "name": "Magnetic Lock",
+        "description": "Pin a target's metal gear and limbs in a magnetic field.",
+        "combatRole": "Control",
+        "activationType": "Action",
+        "range": "Ranged",
+        "targetType": "Single Target",
+        "execution": {
+          "behaviorId": "restraint",
+          "mechanic": "restraint",
+          "motion": "grab",
+          "bodyPart": "both-arms",
+          "durationMs": 560,
+          "recoveryMs": 450,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "root",
+            "duration": 1,
+            "value": 2
+          },
+          {
+            "type": "slow",
+            "duration": 2,
+            "value": 15
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 83,
+      "actionId": "p83-shed-skin",
+      "actionName": "Shed Skin",
+      "behaviorId": "cleanse",
+      "appendIndex": 5,
+      "action": {
+        "id": "p83-shed-skin",
+        "name": "Shed Skin",
+        "description": "Shed a poisoned or weakened outer layer and slip free.",
+        "combatRole": "Utility",
+        "activationType": "Action",
+        "range": "Self",
+        "targetType": "Self",
+        "execution": {
+          "behaviorId": "cleanse",
+          "mechanic": "healing",
+          "motion": "guard",
+          "bodyPart": "whole-body",
+          "durationMs": 380,
+          "recoveryMs": 300,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "regen",
+            "duration": 2,
+            "value": 6
+          },
+          {
+            "type": "evasion_up",
+            "duration": 2,
+            "value": 15
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 84,
+      "actionId": "p84-rooting-vines",
+      "actionName": "Rooting Vines",
+      "behaviorId": "restraint",
+      "appendIndex": 5,
+      "action": {
+        "id": "p84-rooting-vines",
+        "name": "Rooting Vines",
+        "description": "Launch a seed that erupts into binding roots.",
+        "combatRole": "Control",
+        "activationType": "Action",
+        "range": "Ranged",
+        "targetType": "Single Target",
+        "execution": {
+          "behaviorId": "restraint",
+          "mechanic": "restraint",
+          "motion": "project",
+          "bodyPart": "right-arm",
+          "durationMs": 500,
+          "recoveryMs": 440,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "root",
+            "duration": 1,
+            "value": 2
+          },
+          {
+            "type": "slow",
+            "duration": 2,
+            "value": 15
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 86,
+      "actionId": "p86-fog-form",
+      "actionName": "Fog Form",
+      "behaviorId": "stealth",
+      "appendIndex": 4,
+      "action": {
+        "id": "p86-fog-form",
+        "name": "Fog Form",
+        "description": "Thin your body into vapor so attacks pass through.",
+        "combatRole": "Defensive",
+        "activationType": "Action",
+        "range": "Self",
+        "targetType": "Self",
+        "execution": {
+          "behaviorId": "stealth",
+          "mechanic": "generic",
+          "motion": "guard",
+          "bodyPart": "whole-body",
+          "durationMs": 420,
+          "recoveryMs": 360,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "evasion_up",
+            "duration": 2,
+            "value": 20
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 87,
+      "actionId": "p87-earth-bind",
+      "actionName": "Earth Bind",
+      "behaviorId": "restraint",
+      "appendIndex": 3,
+      "action": {
+        "id": "p87-earth-bind",
+        "name": "Earth Bind",
+        "description": "Raise stone around a target's legs to pin them.",
+        "combatRole": "Control",
+        "activationType": "Action",
+        "range": "Ranged",
+        "targetType": "Single Target",
+        "execution": {
+          "behaviorId": "restraint",
+          "mechanic": "restraint",
+          "motion": "grab",
+          "bodyPart": "both-legs",
+          "durationMs": 560,
+          "recoveryMs": 480,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "root",
+            "duration": 1,
+            "value": 2
+          },
+          {
+            "type": "slow",
+            "duration": 2,
+            "value": 20
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 93,
+      "actionId": "p93-trick-arrow-net",
+      "actionName": "Trick Arrow: Net",
+      "behaviorId": "restraint",
+      "appendIndex": 4,
+      "action": {
+        "id": "p93-trick-arrow-net",
+        "name": "Trick Arrow: Net",
+        "description": "Fire a net arrow that drops over and pins a target.",
+        "combatRole": "Control",
+        "activationType": "Action",
+        "range": "Ranged",
+        "targetType": "Single Target",
+        "execution": {
+          "behaviorId": "restraint",
+          "mechanic": "restraint",
+          "motion": "project",
+          "bodyPart": "right-arm",
+          "durationMs": 480,
+          "recoveryMs": 420,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "root",
+            "duration": 1,
+            "value": 2
+          },
+          {
+            "type": "slow",
+            "duration": 2,
+            "value": 20
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 94,
+      "actionId": "p94-deep-freeze",
+      "actionName": "Deep Freeze",
+      "behaviorId": "restraint",
+      "appendIndex": 5,
+      "action": {
+        "id": "p94-deep-freeze",
+        "name": "Deep Freeze",
+        "description": "Freeze the moisture around a target to lock them in place.",
+        "combatRole": "Control",
+        "activationType": "Action",
+        "range": "Ranged",
+        "targetType": "Single Target",
+        "execution": {
+          "behaviorId": "restraint",
+          "mechanic": "restraint",
+          "motion": "project",
+          "bodyPart": "right-arm",
+          "durationMs": 560,
+          "recoveryMs": 480,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "freeze",
+            "duration": 1,
+            "value": 2
+          },
+          {
+            "type": "slow",
+            "duration": 2,
+            "value": 20
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 95,
+      "actionId": "p95-umbra-grasp",
+      "actionName": "Umbra Grasp",
+      "behaviorId": "restraint",
+      "appendIndex": 4,
+      "action": {
+        "id": "p95-umbra-grasp",
+        "name": "Umbra Grasp",
+        "description": "Send shadow tendrils to bind a target.",
+        "combatRole": "Control",
+        "activationType": "Action",
+        "range": "Ranged",
+        "targetType": "Single Target",
+        "execution": {
+          "behaviorId": "restraint",
+          "mechanic": "restraint",
+          "motion": "grab",
+          "bodyPart": "both-arms",
+          "durationMs": 520,
+          "recoveryMs": 450,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "root",
+            "duration": 1,
+            "value": 2
+          },
+          {
+            "type": "slow",
+            "duration": 2,
+            "value": 20
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 98,
+      "actionId": "p98-gravity-repulse",
+      "actionName": "Gravity Repulse",
+      "behaviorId": "knockback",
+      "appendIndex": 3,
+      "action": {
+        "id": "p98-gravity-repulse",
+        "name": "Gravity Repulse",
+        "description": "Reverse gravity in a sharp pulse to throw a target back.",
+        "combatRole": "Control",
+        "activationType": "Action",
+        "range": "Ranged",
+        "targetType": "Single Target",
+        "execution": {
+          "behaviorId": "knockback",
+          "mechanic": "force-field",
+          "motion": "sweep",
+          "bodyPart": "both-arms",
+          "durationMs": 460,
+          "recoveryMs": 400,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "stun",
+            "duration": 1,
+            "value": 1
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 100,
+      "actionId": "p100-motor-lock",
+      "actionName": "Motor Lock",
+      "behaviorId": "restraint",
+      "appendIndex": 5,
+      "action": {
+        "id": "p100-motor-lock",
+        "name": "Motor Lock",
+        "description": "Lock a target's next action in place.",
+        "combatRole": "Control",
+        "activationType": "Action",
+        "range": "Ranged",
+        "targetType": "Single Target",
+        "execution": {
+          "behaviorId": "restraint",
+          "mechanic": "restraint",
+          "motion": "project",
+          "bodyPart": "right-arm",
+          "durationMs": 540,
+          "recoveryMs": 460,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "root",
+            "duration": 1,
+            "value": 2
+          },
+          {
+            "type": "slow",
+            "duration": 2,
+            "value": 20
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 101,
+      "actionId": "p101-hemokinetic-grip",
+      "actionName": "Hemokinetic Grip",
+      "behaviorId": "restraint",
+      "appendIndex": 5,
+      "action": {
+        "id": "p101-hemokinetic-grip",
+        "name": "Hemokinetic Grip",
+        "description": "Seize a target's blood flow to slow and weaken them.",
+        "combatRole": "Control",
+        "activationType": "Action",
+        "range": "Ranged",
+        "targetType": "Single Target",
+        "execution": {
+          "behaviorId": "restraint",
+          "mechanic": "restraint",
+          "motion": "project",
+          "bodyPart": "right-arm",
+          "durationMs": 520,
+          "recoveryMs": 460,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "slow",
+            "duration": 2,
+            "value": 20
+          },
+          {
+            "type": "strength_down",
+            "duration": 2,
+            "value": 15
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 103,
+      "actionId": "p103-suppression-beam",
+      "actionName": "Suppression Beam",
+      "behaviorId": "beam",
+      "appendIndex": 5,
+      "action": {
+        "id": "p103-suppression-beam",
+        "name": "Suppression Beam",
+        "description": "Blunt a target's abilities with a focused suppression beam.",
+        "combatRole": "Control",
+        "activationType": "Instant",
+        "range": "Ranged",
+        "targetType": "Single Target",
+        "execution": {
+          "behaviorId": "beam",
+          "mechanic": "generic",
+          "motion": "project",
+          "bodyPart": "right-arm",
+          "durationMs": 420,
+          "recoveryMs": 380,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "damage_down",
+            "duration": 2,
+            "value": 25
+          },
+          {
+            "type": "strength_down",
+            "duration": 2,
+            "value": 20
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 105,
+      "actionId": "p105-shadow-veil",
+      "actionName": "Shadow Veil",
+      "behaviorId": "stealth",
+      "appendIndex": 5,
+      "action": {
+        "id": "p105-shadow-veil",
+        "name": "Shadow Veil",
+        "description": "Melt into cover and become hard to target.",
+        "combatRole": "Utility",
+        "activationType": "Action",
+        "range": "Self",
+        "targetType": "Self",
+        "execution": {
+          "behaviorId": "stealth",
+          "mechanic": "generic",
+          "motion": "guard",
+          "bodyPart": "whole-body",
+          "durationMs": 380,
+          "recoveryMs": 320,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "invisibility",
+            "duration": 2,
+            "value": 1
+          },
+          {
+            "type": "evasion_up",
+            "duration": 2,
+            "value": 15
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 107,
+      "actionId": "p107-cloak-of-deceit",
+      "actionName": "Cloak of Deceit",
+      "behaviorId": "stealth",
+      "appendIndex": 3,
+      "action": {
+        "id": "p107-cloak-of-deceit",
+        "name": "Cloak of Deceit",
+        "description": "Wrap yourself in a false image and feint away.",
+        "combatRole": "Defensive",
+        "activationType": "Action",
+        "range": "Self",
+        "targetType": "Self",
+        "execution": {
+          "behaviorId": "stealth",
+          "mechanic": "generic",
+          "motion": "guard",
+          "bodyPart": "whole-body",
+          "durationMs": 380,
+          "recoveryMs": 340,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "evasion_up",
+            "duration": 2,
+            "value": 25
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 109,
+      "actionId": "p109-night-bat-form",
+      "actionName": "Night Bat Form",
+      "behaviorId": "stealth",
+      "appendIndex": 7,
+      "action": {
+        "id": "p109-night-bat-form",
+        "name": "Night Bat Form",
+        "description": "Dissolve into a swarm of bats and slip away.",
+        "combatRole": "Utility",
+        "activationType": "Action",
+        "range": "Self",
+        "targetType": "Self",
+        "execution": {
+          "behaviorId": "stealth",
+          "mechanic": "generic",
+          "motion": "guard",
+          "bodyPart": "whole-body",
+          "durationMs": 400,
+          "recoveryMs": 340,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "evasion_up",
+            "duration": 2,
+            "value": 25
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,538 @@
+{
+  "batchId": "Stage2F-catalog",
+  "localOnly": true,
+  "expectedCounts": {
+    "expectedPowerCount": 110,
+    "expectedCharacterCount": 1404,
+    "actionCountBefore": 590,
+    "actionCountAfter": 602
+  },
+  "expectedActionsPerBehavior": {
+    "scan": 12
+  },
+  "expectedUniquePowers": 12,
+  "powerLevels": {
+    "4": {
+      "energyCost": 9,
+      "cooldown": 6
+    },
+    "14": {
+      "energyCost": 16,
+      "cooldown": 7
+    },
+    "16": {
+      "energyCost": 8,
+      "cooldown": 5
+    },
+    "17": {
+      "energyCost": 9,
+      "cooldown": 6
+    },
+    "26": {
+      "energyCost": 8,
+      "cooldown": 5
+    },
+    "28": {
+      "energyCost": 18,
+      "cooldown": 7
+    },
+    "35": {
+      "energyCost": 10,
+      "cooldown": 7
+    },
+    "37": {
+      "energyCost": 8,
+      "cooldown": 6
+    },
+    "53": {
+      "energyCost": 9,
+      "cooldown": 6
+    },
+    "59": {
+      "energyCost": 9,
+      "cooldown": 6
+    },
+    "67": {
+      "energyCost": 12,
+      "cooldown": 8
+    },
+    "75": {
+      "energyCost": 10,
+      "cooldown": 7
+    }
+  },
+  "legacyGuard": {
+    "powerId": 8,
+    "action": {
+      "name": "Rapid Strikes",
+      "description": "Deliver a flurry of hundreds of punches in the span of a single second.",
+      "activationType": "Instant",
+      "range": "Melee",
+      "targetType": "Single Target",
+      "combatRole": "Offensive",
+      "execution": {
+        "mechanic": "strength",
+        "behaviorId": "multi-hit",
+        "motion": "strike",
+        "bodyPart": "both-arms"
+      }
+    }
+  },
+  "legacyJumpGuard": {
+    "powerId": 92,
+    "action": {
+      "name": "Elastic Bounce",
+      "description": "Compress body like a spring to launch yourself across obstacles.",
+      "combatRole": "Utility",
+      "targetType": "Self",
+      "range": "Global",
+      "execution": {
+        "mechanic": "elasticity",
+        "behaviorId": "jump",
+        "motion": "leap",
+        "bodyPart": "whole-body"
+      }
+    }
+  },
+  "actions": [
+    {
+      "powerId": 4,
+      "actionId": "p4-quarry-scan",
+      "actionName": "Quarry Scan",
+      "behaviorId": "scan",
+      "appendIndex": 5,
+      "action": {
+        "id": "p4-quarry-scan",
+        "name": "Quarry Scan",
+        "description": "Cross-reference sightings, warrants and comms to mark a quarry.",
+        "combatRole": "Utility",
+        "activationType": "Action",
+        "range": "Global",
+        "targetType": "Single Target",
+        "execution": {
+          "behaviorId": "scan",
+          "mechanic": "generic",
+          "motion": "project",
+          "bodyPart": "whole-body",
+          "durationMs": 520,
+          "recoveryMs": 360,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "exposed",
+            "duration": 2,
+            "value": 25
+          },
+          {
+            "type": "focus",
+            "duration": 2,
+            "value": 15
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 14,
+      "actionId": "p14-sensor-uplink",
+      "actionName": "Sensor Uplink",
+      "behaviorId": "scan",
+      "appendIndex": 4,
+      "action": {
+        "id": "p14-sensor-uplink",
+        "name": "Sensor Uplink",
+        "description": "Link targeting sensors to expose a target's weak points.",
+        "combatRole": "Utility",
+        "activationType": "Action",
+        "range": "Global",
+        "targetType": "Single Target",
+        "execution": {
+          "behaviorId": "scan",
+          "mechanic": "generic",
+          "motion": "project",
+          "bodyPart": "whole-body",
+          "durationMs": 480,
+          "recoveryMs": 360,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "exposed",
+            "duration": 2,
+            "value": 20
+          },
+          {
+            "type": "focus",
+            "duration": 2,
+            "value": 15
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 16,
+      "actionId": "p16-weak-point-read",
+      "actionName": "Weak-Point Read",
+      "behaviorId": "scan",
+      "appendIndex": 4,
+      "action": {
+        "id": "p16-weak-point-read",
+        "name": "Weak-Point Read",
+        "description": "Read breathing, stance and sound to expose a vulnerability.",
+        "combatRole": "Utility",
+        "activationType": "Action",
+        "range": "Global",
+        "targetType": "Single Target",
+        "execution": {
+          "behaviorId": "scan",
+          "mechanic": "generic",
+          "motion": "project",
+          "bodyPart": "whole-body",
+          "durationMs": 460,
+          "recoveryMs": 340,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "exposed",
+            "duration": 2,
+            "value": 25
+          },
+          {
+            "type": "focus",
+            "duration": 2,
+            "value": 20
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 17,
+      "actionId": "p17-tactical-mark",
+      "actionName": "Tactical Mark",
+      "behaviorId": "scan",
+      "appendIndex": 4,
+      "action": {
+        "id": "p17-tactical-mark",
+        "name": "Tactical Mark",
+        "description": "Call out a priority target and the plan to bring them down.",
+        "combatRole": "Utility",
+        "activationType": "Action",
+        "range": "Global",
+        "targetType": "Single Target",
+        "execution": {
+          "behaviorId": "scan",
+          "mechanic": "generic",
+          "motion": "project",
+          "bodyPart": "whole-body",
+          "durationMs": 460,
+          "recoveryMs": 340,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "exposed",
+            "duration": 2,
+            "value": 25
+          },
+          {
+            "type": "focus",
+            "duration": 2,
+            "value": 15
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 26,
+      "actionId": "p26-read-the-scene",
+      "actionName": "Read the Scene",
+      "behaviorId": "scan",
+      "appendIndex": 4,
+      "action": {
+        "id": "p26-read-the-scene",
+        "name": "Read the Scene",
+        "description": "Scan an area for tracks, residue and hidden details.",
+        "combatRole": "Utility",
+        "activationType": "Action",
+        "range": "Global",
+        "targetType": "Single Target",
+        "execution": {
+          "behaviorId": "scan",
+          "mechanic": "generic",
+          "motion": "project",
+          "bodyPart": "whole-body",
+          "durationMs": 520,
+          "recoveryMs": 360,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "exposed",
+            "duration": 2,
+            "value": 20
+          },
+          {
+            "type": "focus",
+            "duration": 2,
+            "value": 15
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 28,
+      "actionId": "p28-thermal-read",
+      "actionName": "Thermal Read",
+      "behaviorId": "scan",
+      "appendIndex": 6,
+      "action": {
+        "id": "p28-thermal-read",
+        "name": "Thermal Read",
+        "description": "Read heat signatures to reveal a hiding target's position.",
+        "combatRole": "Utility",
+        "activationType": "Action",
+        "range": "Global",
+        "targetType": "Single Target",
+        "execution": {
+          "behaviorId": "scan",
+          "mechanic": "generic",
+          "motion": "project",
+          "bodyPart": "whole-body",
+          "durationMs": 460,
+          "recoveryMs": 340,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "exposed",
+            "duration": 2,
+            "value": 20
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 35,
+      "actionId": "p35-cosmic-sense",
+      "actionName": "Cosmic Sense",
+      "behaviorId": "scan",
+      "appendIndex": 4,
+      "action": {
+        "id": "p35-cosmic-sense",
+        "name": "Cosmic Sense",
+        "description": "Read the flow of events to expose a target's weakness.",
+        "combatRole": "Utility",
+        "activationType": "Action",
+        "range": "Global",
+        "targetType": "Single Target",
+        "execution": {
+          "behaviorId": "scan",
+          "mechanic": "generic",
+          "motion": "project",
+          "bodyPart": "whole-body",
+          "durationMs": 520,
+          "recoveryMs": 380,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "exposed",
+            "duration": 2,
+            "value": 25
+          },
+          {
+            "type": "focus",
+            "duration": 2,
+            "value": 20
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 37,
+      "actionId": "p37-flawless-deduction",
+      "actionName": "Flawless Deduction",
+      "behaviorId": "scan",
+      "appendIndex": 5,
+      "action": {
+        "id": "p37-flawless-deduction",
+        "name": "Flawless Deduction",
+        "description": "Deduce a target's weaknesses and next move from observation.",
+        "combatRole": "Utility",
+        "activationType": "Action",
+        "range": "Global",
+        "targetType": "Single Target",
+        "execution": {
+          "behaviorId": "scan",
+          "mechanic": "generic",
+          "motion": "project",
+          "bodyPart": "whole-body",
+          "durationMs": 480,
+          "recoveryMs": 340,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "exposed",
+            "duration": 2,
+            "value": 25
+          },
+          {
+            "type": "focus",
+            "duration": 2,
+            "value": 20
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 53,
+      "actionId": "p53-combat-prediction",
+      "actionName": "Combat Prediction",
+      "behaviorId": "scan",
+      "appendIndex": 4,
+      "action": {
+        "id": "p53-combat-prediction",
+        "name": "Combat Prediction",
+        "description": "Model an enemy's options and mark the most likely move.",
+        "combatRole": "Utility",
+        "activationType": "Action",
+        "range": "Global",
+        "targetType": "Single Target",
+        "execution": {
+          "behaviorId": "scan",
+          "mechanic": "generic",
+          "motion": "project",
+          "bodyPart": "whole-body",
+          "durationMs": 480,
+          "recoveryMs": 340,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "exposed",
+            "duration": 2,
+            "value": 20
+          },
+          {
+            "type": "focus",
+            "duration": 2,
+            "value": 20
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 59,
+      "actionId": "p59-flaw-analysis",
+      "actionName": "Flaw Analysis",
+      "behaviorId": "scan",
+      "appendIndex": 4,
+      "action": {
+        "id": "p59-flaw-analysis",
+        "name": "Flaw Analysis",
+        "description": "Identify the weak point in a target's stance or plan.",
+        "combatRole": "Utility",
+        "activationType": "Action",
+        "range": "Global",
+        "targetType": "Single Target",
+        "execution": {
+          "behaviorId": "scan",
+          "mechanic": "generic",
+          "motion": "project",
+          "bodyPart": "whole-body",
+          "durationMs": 460,
+          "recoveryMs": 340,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "exposed",
+            "duration": 2,
+            "value": 25
+          },
+          {
+            "type": "focus",
+            "duration": 2,
+            "value": 15
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 67,
+      "actionId": "p67-animal-warning",
+      "actionName": "Animal Warning",
+      "behaviorId": "scan",
+      "appendIndex": 4,
+      "action": {
+        "id": "p67-animal-warning",
+        "name": "Animal Warning",
+        "description": "Ask local animals to scout and reveal a target.",
+        "combatRole": "Utility",
+        "activationType": "Action",
+        "range": "Global",
+        "targetType": "Single Target",
+        "execution": {
+          "behaviorId": "scan",
+          "mechanic": "generic",
+          "motion": "project",
+          "bodyPart": "whole-body",
+          "durationMs": 500,
+          "recoveryMs": 360,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "exposed",
+            "duration": 2,
+            "value": 20
+          },
+          {
+            "type": "focus",
+            "duration": 2,
+            "value": 15
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 75,
+      "actionId": "p75-active-sonar",
+      "actionName": "Active Sonar",
+      "behaviorId": "scan",
+      "appendIndex": 5,
+      "action": {
+        "id": "p75-active-sonar",
+        "name": "Active Sonar",
+        "description": "Send a sonar pulse to map nearby movement.",
+        "combatRole": "Utility",
+        "activationType": "Action",
+        "range": "Global",
+        "targetType": "Single Target",
+        "execution": {
+          "behaviorId": "scan",
+          "mechanic": "generic",
+          "motion": "project",
+          "bodyPart": "whole-body",
+          "durationMs": 480,
+          "recoveryMs": 360,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "exposed",
+            "duration": 2,
+            "value": 20
+          },
+          {
+            "type": "focus",
+            "duration": 2,
+            "value": 10
+          }
+        ]
+      }
+    }
+  ]
+}

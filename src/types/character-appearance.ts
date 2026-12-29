@@ -32,6 +32,8 @@ export type CharacterAttachmentPoint =
     | "left_foot"
     | "right_foot";
 
+import type { CapeDesignConfig } from "@/lib/cape-design";
+
 export type CharacterPartGeometry =
     | "procedural"
     | "glb_asset"
@@ -43,6 +45,7 @@ export type CharacterCapeAnchorConfig = {
     nodeName?: string;
     /** Offset in the selected node's local coordinate space. */
     offset?: [number, number, number];
+    rotation?: [number, number, number];
 };
 
 export type CharacterPartConfig = {
@@ -72,6 +75,14 @@ export type CharacterPartConfig = {
     capeShoulderCoverage?: number;
     capeFoldIntensity?: number;
     curvature?: number;
+    capeTopHorizontalCurvature?: number;
+    capeTopVerticalCurvature?: number;
+    capeCenterHorizontalCurvature?: number;
+    capeCenterVerticalCurvature?: number;
+    capeBottomHorizontalCurvature?: number;
+    capeBottomVerticalCurvature?: number;
+    /** Modular cape construction. Legacy flat cape fields remain supported. */
+    capeDesign?: CapeDesignConfig;
     /** Runtime particle effect settings for renderer-supported VFX parts. */
     effect?: { kind: "fire" | "electricity" | "chaos_magic" | "invisibility"; intensity?: number; emissionRate?: number; minOpacity?: number; pulseSpeed?: number };
     material?: CharacterMaterialConfig;

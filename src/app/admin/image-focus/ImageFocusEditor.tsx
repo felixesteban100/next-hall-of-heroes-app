@@ -26,20 +26,44 @@ function parseFocus(value: string) {
     };
 }
 
-export function ImageFocusEditor({ characters }: { characters: ImageFocusCharacter[] }) {
+const INITIAL_RANDOM_CHARACTERS = 10;
+const CHARACTER_LIST_PAGE_SIZE = 10;
+
+export function ImageFocusEditor({ characters, initialCharacterOrder }: { characters: ImageFocusCharacter[]; initialCharacterOrder: number[] }) {
+    const charactersById = useMemo(() => new Map(characters.map(character => [character.id, character])), [characters]);
+    const orderedCharacters = useMemo(() => {
+        const ordered: ImageFocusCharacter[] = [];
+        const seen = new Set<number>();
+        for (const id of initialCharacterOrder) {
+            const character = charactersById.get(id);
+            if (!character || seen.has(character.id)) continue;
+            seen.add(character.id);
+            ordered.push(character);
+        }
+        for (const character of characters) {
+            if (seen.has(character.id)) continue;
+            seen.add(character.id);
+            ordered.push(character);
+        }
+        return ordered;
+    }, [characters, charactersById, initialCharacterOrder]);
+    const initialSelected = orderedCharacters[0] ?? characters[0] ?? null;
     const [query, setQuery] = useState("");
-    const [selectedId, setSelectedId] = useState<number | null>(characters[0]?.id ?? null);
-    const [draft, setDraft] = useState(() => parseFocus(characters[0]?.imageFocus ?? ""));
+    const [visibleCount, setVisibleCount] = useState(INITIAL_RANDOM_CHARACTERS);
+    const [selectedId, setSelectedId] = useState<number | null>(initialSelected?.id ?? null);
+    const [draft, setDraft] = useState(() => parseFocus(initialSelected?.imageFocus ?? ""));
     const [saving, setSaving] = useState(false);
     const [message, setMessage] = useState("");
     const stageRef = useRef<HTMLDivElement>(null);
 
+    const searchTerm = query.trim().toLowerCase();
     const filtered = useMemo(() => {
-        const term = query.trim().toLowerCase();
-        return term ? characters.filter((character) =>
-            character.name.toLowerCase().includes(term) || String(character.id) === term
-        ) : characters;
-    }, [characters, query]);
+        return searchTerm ? characters.filter((character) =>
+            character.name.toLowerCase().includes(searchTerm) || String(character.id) === searchTerm
+        ) : orderedCharacters;
+    }, [characters, orderedCharacters, searchTerm]);
+    const visibleCharacters = filtered.slice(0, visibleCount);
+    const hasMoreCharacters = visibleCharacters.length < filtered.length;
 
     const selected = characters.find((character) => character.id === selectedId) ?? null;
 
@@ -99,12 +123,12 @@ export function ImageFocusEditor({ characters }: { characters: ImageFocusCharact
                     <div className="border-b p-3">
                         <div className="relative">
                             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                            <Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search name or ID..." className="pl-9" />
+                            <Input value={query} onChange={(event) => { setQuery(event.target.value); setVisibleCount(INITIAL_RANDOM_CHARACTERS); }} placeholder="Search name or ID..." className="pl-9" />
                         </div>
-                        <p className="mt-2 text-xs text-muted-foreground">{filtered.length.toLocaleString()} characters</p>
+                        <p className="mt-2 text-xs text-muted-foreground">Showing {visibleCharacters.length.toLocaleString()} of {filtered.length.toLocaleString()} character{filtered.length === 1 ? "" : "s"}{searchTerm ? " matching" : ""}</p>
                     </div>
                     <div className="max-h-[70vh] overflow-y-auto">
-                        {filtered.map((character) => (
+                        {visibleCharacters.map((character) => (
                             <button key={character.id} type="button" onClick={() => chooseCharacter(character)}
                                 className={`flex w-full items-center gap-3 border-b p-2.5 text-left transition-colors hover:bg-muted ${selectedId === character.id ? "bg-muted" : ""}`}>
                                 <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-md bg-muted">
@@ -117,6 +141,7 @@ export function ImageFocusEditor({ characters }: { characters: ImageFocusCharact
                                 {selectedId === character.id && <Check className="h-4 w-4 text-primary" />}
                             </button>
                         ))}
+                        {hasMoreCharacters && <button type="button" onClick={() => setVisibleCount((count) => count + CHARACTER_LIST_PAGE_SIZE)} className="w-full p-2.5 text-sm text-muted-foreground hover:bg-muted">Load more characters ({filtered.length - visibleCharacters.length} remaining)</button>}
                         {!filtered.length && <p className="p-6 text-center text-sm text-muted-foreground">No matching characters.</p>}
                     </div>
                 </aside>

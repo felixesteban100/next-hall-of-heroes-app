@@ -1,0 +1,240 @@
+{
+  "version": 1,
+  "preset": "starter-classic-batman",
+  "shape": {
+    "silhouette": "bat",
+    "topWidth": 1.9,
+    "bottomWidth": 3,
+    "length": 0.89,
+    "frontLength": 0.98,
+    "rearLength": 1.04,
+    "flare": 1.12,
+    "curvature": 0.56,
+    "foldIntensity": 1.4,
+    "topHorizontalCurvature": 0,
+    "topVerticalCurvature": 0,
+    "centerHorizontalCurvature": 0,
+    "centerVerticalCurvature": 0,
+    "bottomHorizontalCurvature": 0,
+    "bottomVerticalCurvature": 0,
+    "panels": 1,
+    "splitCount": 0,
+    "splitDepth": 0.55,
+    "splitStart": 0.35,
+    "points": 5,
+    "pointDepth": 0.3,
+    "scallopCount": 4,
+    "scallopDepth": 0.2,
+    "asymmetry": 0,
+    "tornEdges": false,
+    "tornAmount": 0.35,
+    "sideExtension": 0,
+    "separateSides": false,
+    "layeredTails": 0
+  },
+  "layers": [
+    {
+      "id": "outer",
+      "name": "Outer fabric",
+      "role": "outer",
+      "visible": true,
+      "color": "#1d212a",
+      "roughness": 0.94,
+      "metallic": 0,
+      "opacity": 1,
+      "textureId": "fabric",
+      "normalStrength": 0.45,
+      "doubleSided": true,
+      "thickness": 0.018,
+      "separation": 0,
+      "widthScale": 1,
+      "lengthScale": 1,
+      "offset": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "lining",
+      "name": "Inner lining",
+      "role": "lining",
+      "visible": true,
+      "color": "#223048",
+      "roughness": 0.9,
+      "metallic": 0,
+      "opacity": 1,
+      "textureId": "fabric",
+      "normalStrength": 0.25,
+      "doubleSided": true,
+      "thickness": 0.008,
+      "separation": 0.008,
+      "widthScale": 0.99,
+      "lengthScale": 0.99,
+      "offset": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "border": {
+    "enabled": false,
+    "color": "#c9a348",
+    "secondaryColor": "#7c5a1b",
+    "width": 0.055,
+    "thickness": 0.008,
+    "roughness": 0.55,
+    "metallic": 0.35,
+    "opacity": 1,
+    "textureId": "fabric",
+    "pattern": "solid",
+    "edgeSides": "all"
+  },
+  "shoulders": {
+    "enabled": true,
+    "style": "mantle",
+    "coverage": 0.75,
+    "widthExtension": 0.9,
+    "rise": 0.06,
+    "thickness": 0.018,
+    "color": "#1d212a",
+    "secondaryColor": "#1c2738",
+    "roughness": 0.94,
+    "metallic": 0,
+    "textureId": "fabric",
+    "left": {
+      "enabled": true,
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    "right": {
+      "enabled": true,
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    "collar": {
+      "enabled": true,
+      "height": 0.03,
+      "thickness": 0.025,
+      "color": "#1d212a",
+      "roughness": 0.93,
+      "metallic": 0
+    },
+    "clasps": {
+      "enabled": false,
+      "count": 2,
+      "size": 0.055,
+      "color": "#c9a348",
+      "metallic": 0.85,
+      "roughness": 0.3,
+      "spread": 0.26
+    },
+    "straps": {
+      "enabled": false,
+      "width": 0.035,
+      "color": "#2a1d16",
+      "metallic": 0.1
+    }
+  },
+  "physics": {
+    "weight": 1.16,
+    "stiffness": 1.06,
+    "damping": 3.4,
+    "windResponse": 0.78,
+    "gravity": 1.05,
+    "movementDrag": 1.12,
+    "runResponse": 1.08,
+    "flightResponse": 1.28,
+    "turnResponse": 1.05,
+    "idleMovement": 0.78,
+    "settling": 1.07,
+    "maxStretch": 1.035
+  },
+  "attachments": [
+    {
+      "id": "attachment-back",
+      "role": "upperBack",
+      "label": "Upper back",
+      "nodeName": "chest",
+      "offset": [
+        0,
+        0.15,
+        -0.1
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "space": "local",
+      "edgePosition": 0,
+      "weight": 1
+    },
+    {
+      "id": "attachment-left",
+      "role": "leftShoulder",
+      "label": "Left shoulder",
+      "nodeName": "chest",
+      "offset": [
+        0.256,
+        0.15,
+        -0.1
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "space": "local",
+      "edgePosition": 1,
+      "weight": 1
+    },
+    {
+      "id": "attachment-right",
+      "role": "rightShoulder",
+      "label": "Right shoulder",
+      "nodeName": "chest",
+      "offset": [
+        -0.256,
+        0.15,
+        -0.1
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "space": "local",
+      "edgePosition": -1,
+      "weight": 1
+    }
+  ],
+  "decorations": []
+}

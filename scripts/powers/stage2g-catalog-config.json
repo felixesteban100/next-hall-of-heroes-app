@@ -1,0 +1,174 @@
+{
+  "batchId": "Stage2G-catalog",
+  "localOnly": true,
+  "expectedCounts": {
+    "expectedPowerCount": 110,
+    "expectedCharacterCount": 1404,
+    "actionCountBefore": 602,
+    "actionCountAfter": 605
+  },
+  "expectedActionsPerBehavior": {
+    "life-drain": 3
+  },
+  "expectedUniquePowers": 3,
+  "powerLevels": {
+    "3": {
+      "energyCost": 20,
+      "cooldown": 8
+    },
+    "45": {
+      "energyCost": 14,
+      "cooldown": 7
+    },
+    "109": {
+      "energyCost": 16,
+      "cooldown": 8
+    }
+  },
+  "legacyGuard": {
+    "powerId": 8,
+    "action": {
+      "name": "Rapid Strikes",
+      "description": "Deliver a flurry of hundreds of punches in the span of a single second.",
+      "activationType": "Instant",
+      "range": "Melee",
+      "targetType": "Single Target",
+      "combatRole": "Offensive",
+      "execution": {
+        "mechanic": "strength",
+        "behaviorId": "multi-hit",
+        "motion": "strike",
+        "bodyPart": "both-arms"
+      }
+    }
+  },
+  "legacyJumpGuard": {
+    "powerId": 92,
+    "action": {
+      "name": "Elastic Bounce",
+      "description": "Compress body like a spring to launch yourself across obstacles.",
+      "combatRole": "Utility",
+      "targetType": "Self",
+      "range": "Global",
+      "execution": {
+        "mechanic": "elasticity",
+        "behaviorId": "jump",
+        "motion": "leap",
+        "bodyPart": "whole-body"
+      }
+    }
+  },
+  "actions": [
+    {
+      "powerId": 3,
+      "actionId": "p3-power-siphon",
+      "actionName": "Power Siphon",
+      "behaviorId": "life-drain",
+      "appendIndex": 4,
+      "action": {
+        "id": "p3-power-siphon",
+        "name": "Power Siphon",
+        "description": "Drain energy from a target through a tether and release it back.",
+        "combatRole": "Offensive",
+        "activationType": "Action",
+        "range": "Ranged",
+        "targetType": "Single Target",
+        "execution": {
+          "behaviorId": "life-drain",
+          "mechanic": "energy-projection",
+          "motion": "project",
+          "bodyPart": "right-arm",
+          "durationMs": 520,
+          "recoveryMs": 480,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "energy_drain",
+            "duration": 2,
+            "value": 15
+          },
+          {
+            "type": "life_drain",
+            "duration": 2,
+            "value": 10
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 45,
+      "actionId": "p45-drain-grasp",
+      "actionName": "Drain Grasp",
+      "behaviorId": "life-drain",
+      "appendIndex": 5,
+      "action": {
+        "id": "p45-drain-grasp",
+        "name": "Drain Grasp",
+        "description": "Drain energy by touch and use it to sustain yourself.",
+        "combatRole": "Offensive",
+        "activationType": "Action",
+        "range": "Melee",
+        "targetType": "Single Target",
+        "execution": {
+          "behaviorId": "life-drain",
+          "mechanic": "energy-projection",
+          "motion": "grab",
+          "bodyPart": "both-arms",
+          "durationMs": 460,
+          "recoveryMs": 420,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "energy_drain",
+            "duration": 2,
+            "value": 20
+          },
+          {
+            "type": "life_drain",
+            "duration": 2,
+            "value": 10
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 109,
+      "actionId": "p109-blood-drink",
+      "actionName": "Blood Drink",
+      "behaviorId": "life-drain",
+      "appendIndex": 8,
+      "action": {
+        "id": "p109-blood-drink",
+        "name": "Blood Drink",
+        "description": "Bite a target and drain life to heal yourself.",
+        "combatRole": "Offensive",
+        "activationType": "Action",
+        "range": "Melee",
+        "targetType": "Single Target",
+        "execution": {
+          "behaviorId": "life-drain",
+          "mechanic": "generic",
+          "motion": "grab",
+          "bodyPart": "torso",
+          "durationMs": 420,
+          "recoveryMs": 400,
+          "maxTargets": 1
+        },
+        "statusEffects": [
+          {
+            "type": "life_drain",
+            "duration": 2,
+            "value": 15
+          },
+          {
+            "type": "bleed",
+            "duration": 2,
+            "value": 8
+          }
+        ]
+      }
+    }
+  ]
+}

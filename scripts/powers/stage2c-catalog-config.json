@@ -1,0 +1,891 @@
+{
+  "batchId": "Stage2C-catalog",
+  "localOnly": true,
+  "expectedCounts": {
+    "expectedPowerCount": 110,
+    "expectedCharacterCount": 1404,
+    "actionCountBefore": 544,
+    "actionCountAfter": 567
+  },
+  "expectedActionsPerBehavior": {
+    "cone-attack": 12,
+    "area-explosion": 10,
+    "chain-attack": 1
+  },
+  "expectedUniquePowers": 23,
+  "powerLevels": {
+    "2": {
+      "energyCost": 18,
+      "cooldown": 6
+    },
+    "6": {
+      "energyCost": 18,
+      "cooldown": 9
+    },
+    "8": {
+      "energyCost": 16,
+      "cooldown": 6
+    },
+    "15": {
+      "energyCost": 18,
+      "cooldown": 8
+    },
+    "27": {
+      "energyCost": 16,
+      "cooldown": 7
+    },
+    "28": {
+      "energyCost": 18,
+      "cooldown": 7
+    },
+    "43": {
+      "energyCost": 12,
+      "cooldown": 6
+    },
+    "48": {
+      "energyCost": 18,
+      "cooldown": 8
+    },
+    "57": {
+      "energyCost": 18,
+      "cooldown": 7
+    },
+    "61": {
+      "energyCost": 18,
+      "cooldown": 7
+    },
+    "63": {
+      "energyCost": 18,
+      "cooldown": 8
+    },
+    "65": {
+      "energyCost": 32,
+      "cooldown": 15
+    },
+    "77": {
+      "energyCost": 18,
+      "cooldown": 9
+    },
+    "81": {
+      "energyCost": 17,
+      "cooldown": 8
+    },
+    "87": {
+      "energyCost": 17,
+      "cooldown": 8
+    },
+    "89": {
+      "energyCost": 20,
+      "cooldown": 10
+    },
+    "90": {
+      "energyCost": 18,
+      "cooldown": 8
+    },
+    "91": {
+      "energyCost": 22,
+      "cooldown": 10
+    },
+    "93": {
+      "energyCost": 11,
+      "cooldown": 6
+    },
+    "96": {
+      "energyCost": 14,
+      "cooldown": 8
+    },
+    "97": {
+      "energyCost": 18,
+      "cooldown": 7
+    },
+    "102": {
+      "energyCost": 14,
+      "cooldown": 7
+    },
+    "106": {
+      "energyCost": 16,
+      "cooldown": 7
+    }
+  },
+  "legacyGuard": {
+    "powerId": 8,
+    "action": {
+      "name": "Rapid Strikes",
+      "description": "Deliver a flurry of hundreds of punches in the span of a single second.",
+      "activationType": "Instant",
+      "range": "Melee",
+      "targetType": "Single Target",
+      "combatRole": "Offensive",
+      "execution": {
+        "mechanic": "strength",
+        "behaviorId": "multi-hit",
+        "motion": "strike",
+        "bodyPart": "both-arms"
+      }
+    }
+  },
+  "actions": [
+    {
+      "powerId": 2,
+      "actionId": "p2-wide-concussion",
+      "actionName": "Wide Concussion",
+      "behaviorId": "cone-attack",
+      "appendIndex": 4,
+      "action": {
+        "id": "p2-wide-concussion",
+        "name": "Wide Concussion",
+        "description": "Push a broad cone of force outward to stagger a group.",
+        "combatRole": "Offensive",
+        "activationType": "Action",
+        "range": "Ranged",
+        "targetType": "Area of Effect (AoE)",
+        "execution": {
+          "behaviorId": "cone-attack",
+          "mechanic": "energy-projection",
+          "motion": "project",
+          "bodyPart": "both-arms",
+          "durationMs": 620,
+          "recoveryMs": 500,
+          "maxTargets": 4
+        },
+        "statusEffects": [
+          {
+            "type": "slow",
+            "duration": 2,
+            "value": 15
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 6,
+      "actionId": "p6-giant-s-stomp",
+      "actionName": "Giant's Stomp",
+      "behaviorId": "area-explosion",
+      "appendIndex": 5,
+      "action": {
+        "id": "p6-giant-s-stomp",
+        "name": "Giant's Stomp",
+        "description": "Expand and stamp down, sending a tremor through the ground.",
+        "combatRole": "Offensive",
+        "activationType": "Action",
+        "range": "Ranged",
+        "targetType": "Area of Effect (AoE)",
+        "execution": {
+          "behaviorId": "area-explosion",
+          "mechanic": "strength",
+          "motion": "sweep",
+          "bodyPart": "both-legs",
+          "durationMs": 680,
+          "recoveryMs": 560,
+          "maxTargets": 4
+        },
+        "statusEffects": [
+          {
+            "type": "slow",
+            "duration": 2,
+            "value": 15
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 8,
+      "actionId": "p8-vortex-sweep",
+      "actionName": "Vortex Sweep",
+      "behaviorId": "area-explosion",
+      "appendIndex": 4,
+      "action": {
+        "id": "p8-vortex-sweep",
+        "name": "Vortex Sweep",
+        "description": "Circle a target at speed to drag them into a small vortex.",
+        "combatRole": "Control",
+        "activationType": "Action",
+        "range": "Ranged",
+        "targetType": "Area of Effect (AoE)",
+        "execution": {
+          "behaviorId": "area-explosion",
+          "mechanic": "generic",
+          "motion": "sweep",
+          "bodyPart": "both-arms",
+          "durationMs": 560,
+          "recoveryMs": 460,
+          "maxTargets": 4
+        },
+        "statusEffects": [
+          {
+            "type": "slow",
+            "duration": 2,
+            "value": 20
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 15,
+      "actionId": "p15-shockwave-clap",
+      "actionName": "Shockwave Clap",
+      "behaviorId": "cone-attack",
+      "appendIndex": 6,
+      "action": {
+        "id": "p15-shockwave-clap",
+        "name": "Shockwave Clap",
+        "description": "Clap both hands together to blast a wide pressure wave.",
+        "combatRole": "Offensive",
+        "activationType": "Action",
+        "range": "Ranged",
+        "targetType": "Area of Effect (AoE)",
+        "execution": {
+          "behaviorId": "cone-attack",
+          "mechanic": "strength",
+          "motion": "sweep",
+          "bodyPart": "both-arms",
+          "durationMs": 560,
+          "recoveryMs": 500,
+          "maxTargets": 4
+        },
+        "statusEffects": [
+          {
+            "type": "stun",
+            "duration": 1,
+            "value": 1
+          },
+          {
+            "type": "slow",
+            "duration": 15,
+            "value": 1
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 27,
+      "actionId": "p27-blinding-flash",
+      "actionName": "Blinding Flash",
+      "behaviorId": "cone-attack",
+      "appendIndex": 4,
+      "action": {
+        "id": "p27-blinding-flash",
+        "name": "Blinding Flash",
+        "description": "Detonate a flare of white light in front of enemies.",
+        "combatRole": "Control",
+        "activationType": "Action",
+        "range": "Ranged",
+        "targetType": "Area of Effect (AoE)",
+        "execution": {
+          "behaviorId": "cone-attack",
+          "mechanic": "energy-projection",
+          "motion": "project",
+          "bodyPart": "both-arms",
+          "durationMs": 460,
+          "recoveryMs": 380,
+          "maxTargets": 4
+        },
+        "statusEffects": [
+          {
+            "type": "blind",
+            "duration": 1,
+            "value": 2
+          },
+          {
+            "type": "slow",
+            "duration": 1,
+            "value": 15
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 28,
+      "actionId": "p28-wide-heat-sweep",
+      "actionName": "Wide Heat Sweep",
+      "behaviorId": "cone-attack",
+      "appendIndex": 5,
+      "action": {
+        "id": "p28-wide-heat-sweep",
+        "name": "Wide Heat Sweep",
+        "description": "Sweep the beam in an arc to ignite several foes.",
+        "combatRole": "Offensive",
+        "activationType": "Action",
+        "range": "Ranged",
+        "targetType": "Area of Effect (AoE)",
+        "execution": {
+          "behaviorId": "cone-attack",
+          "mechanic": "energy-projection",
+          "motion": "project",
+          "bodyPart": "both-arms",
+          "durationMs": 600,
+          "recoveryMs": 480,
+          "maxTargets": 4
+        },
+        "statusEffects": [
+          {
+            "type": "burn",
+            "duration": 2,
+            "value": 8
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 43,
+      "actionId": "p43-shockwave-stomp",
+      "actionName": "Shockwave Stomp",
+      "behaviorId": "area-explosion",
+      "appendIndex": 4,
+      "action": {
+        "id": "p43-shockwave-stomp",
+        "name": "Shockwave Stomp",
+        "description": "Stomp hard enough to knock nearby enemies off balance.",
+        "combatRole": "Control",
+        "activationType": "Action",
+        "range": "Ranged",
+        "targetType": "Area of Effect (AoE)",
+        "execution": {
+          "behaviorId": "area-explosion",
+          "mechanic": "strength",
+          "motion": "sweep",
+          "bodyPart": "both-legs",
+          "durationMs": 540,
+          "recoveryMs": 500,
+          "maxTargets": 3
+        },
+        "statusEffects": [
+          {
+            "type": "root",
+            "duration": 1,
+            "value": 1
+          },
+          {
+            "type": "slow",
+            "duration": 15,
+            "value": 1
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 48,
+      "actionId": "p48-wing-buffet",
+      "actionName": "Wing Buffet",
+      "behaviorId": "cone-attack",
+      "appendIndex": 5,
+      "action": {
+        "id": "p48-wing-buffet",
+        "name": "Wing Buffet",
+        "description": "Beat the wings to stagger and push back nearby enemies.",
+        "combatRole": "Control",
+        "activationType": "Action",
+        "range": "Ranged",
+        "targetType": "Area of Effect (AoE)",
+        "execution": {
+          "behaviorId": "cone-attack",
+          "mechanic": "generic",
+          "motion": "sweep",
+          "bodyPart": "both-arms",
+          "durationMs": 540,
+          "recoveryMs": 460,
+          "maxTargets": 4
+        },
+        "statusEffects": [
+          {
+            "type": "slow",
+            "duration": 2,
+            "value": 20
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 57,
+      "actionId": "p57-flame-cascade",
+      "actionName": "Flame Cascade",
+      "behaviorId": "cone-attack",
+      "appendIndex": 4,
+      "action": {
+        "id": "p57-flame-cascade",
+        "name": "Flame Cascade",
+        "description": "Throw a spreading sheet of fire across a group.",
+        "combatRole": "Offensive",
+        "activationType": "Action",
+        "range": "Ranged",
+        "targetType": "Area of Effect (AoE)",
+        "execution": {
+          "behaviorId": "cone-attack",
+          "mechanic": "energy-projection",
+          "motion": "project",
+          "bodyPart": "both-arms",
+          "durationMs": 600,
+          "recoveryMs": 480,
+          "maxTargets": 4
+        },
+        "statusEffects": [
+          {
+            "type": "burn",
+            "duration": 2,
+            "value": 8
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 61,
+      "actionId": "p61-energy-barrage",
+      "actionName": "Energy Barrage",
+      "behaviorId": "cone-attack",
+      "appendIndex": 5,
+      "action": {
+        "id": "p61-energy-barrage",
+        "name": "Energy Barrage",
+        "description": "Spray a cone of energy bursts across several targets.",
+        "combatRole": "Offensive",
+        "activationType": "Action",
+        "range": "Ranged",
+        "targetType": "Area of Effect (AoE)",
+        "execution": {
+          "behaviorId": "cone-attack",
+          "mechanic": "energy-projection",
+          "motion": "project",
+          "bodyPart": "both-arms",
+          "durationMs": 600,
+          "recoveryMs": 480,
+          "maxTargets": 4
+        }
+      }
+    },
+    {
+      "powerId": 63,
+      "actionId": "p63-elemental-tempest",
+      "actionName": "Elemental Tempest",
+      "behaviorId": "cone-attack",
+      "appendIndex": 4,
+      "action": {
+        "id": "p63-elemental-tempest",
+        "name": "Elemental Tempest",
+        "description": "Blend elements into a staggering swirl of sand and wind.",
+        "combatRole": "Control",
+        "activationType": "Channeled",
+        "range": "Ranged",
+        "targetType": "Area of Effect (AoE)",
+        "execution": {
+          "behaviorId": "cone-attack",
+          "mechanic": "generic",
+          "motion": "sweep",
+          "bodyPart": "both-arms",
+          "durationMs": 640,
+          "recoveryMs": 520,
+          "maxTargets": 4
+        },
+        "statusEffects": [
+          {
+            "type": "blind",
+            "duration": 1,
+            "value": 2
+          },
+          {
+            "type": "slow",
+            "duration": 2,
+            "value": 15
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 65,
+      "actionId": "p65-unmake",
+      "actionName": "Unmake",
+      "behaviorId": "area-explosion",
+      "appendIndex": 6,
+      "action": {
+        "id": "p65-unmake",
+        "name": "Unmake",
+        "description": "Erase a swath of the battlefield's contents in a burst.",
+        "combatRole": "Offensive",
+        "activationType": "Action",
+        "range": "Ranged",
+        "targetType": "Area of Effect (AoE)",
+        "execution": {
+          "behaviorId": "area-explosion",
+          "mechanic": "generic",
+          "motion": "sweep",
+          "bodyPart": "both-arms",
+          "durationMs": 800,
+          "recoveryMs": 700,
+          "maxTargets": 6
+        },
+        "statusEffects": [
+          {
+            "type": "exposed",
+            "duration": 2,
+            "value": 25
+          },
+          {
+            "type": "armor_break",
+            "duration": 2,
+            "value": 25
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 77,
+      "actionId": "p77-metamorphic-shockwave",
+      "actionName": "Metamorphic Shockwave",
+      "behaviorId": "area-explosion",
+      "appendIndex": 5,
+      "action": {
+        "id": "p77-metamorphic-shockwave",
+        "name": "Metamorphic Shockwave",
+        "description": "Burst out of a half-formed shell in a wave of force.",
+        "combatRole": "Offensive",
+        "activationType": "Action",
+        "range": "Ranged",
+        "targetType": "Area of Effect (AoE)",
+        "execution": {
+          "behaviorId": "area-explosion",
+          "mechanic": "generic",
+          "motion": "sweep",
+          "bodyPart": "whole-body",
+          "durationMs": 600,
+          "recoveryMs": 500,
+          "maxTargets": 4
+        },
+        "statusEffects": [
+          {
+            "type": "stun",
+            "duration": 1,
+            "value": 1
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 81,
+      "actionId": "p81-maelstrom",
+      "actionName": "Maelstrom",
+      "behaviorId": "area-explosion",
+      "appendIndex": 4,
+      "action": {
+        "id": "p81-maelstrom",
+        "name": "Maelstrom",
+        "description": "Churn a whirlpool of water that drags and slows enemies.",
+        "combatRole": "Control",
+        "activationType": "Channeled",
+        "range": "Ranged",
+        "targetType": "Area of Effect (AoE)",
+        "execution": {
+          "behaviorId": "area-explosion",
+          "mechanic": "generic",
+          "motion": "sweep",
+          "bodyPart": "both-arms",
+          "durationMs": 600,
+          "recoveryMs": 500,
+          "maxTargets": 4
+        },
+        "statusEffects": [
+          {
+            "type": "slow",
+            "duration": 2,
+            "value": 20
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 87,
+      "actionId": "p87-seismic-stomp",
+      "actionName": "Seismic Stomp",
+      "behaviorId": "area-explosion",
+      "appendIndex": 4,
+      "action": {
+        "id": "p87-seismic-stomp",
+        "name": "Seismic Stomp",
+        "description": "Stomp and send a tremor through the ground.",
+        "combatRole": "Offensive",
+        "activationType": "Action",
+        "range": "Ranged",
+        "targetType": "Area of Effect (AoE)",
+        "execution": {
+          "behaviorId": "area-explosion",
+          "mechanic": "generic",
+          "motion": "sweep",
+          "bodyPart": "both-legs",
+          "durationMs": 620,
+          "recoveryMs": 520,
+          "maxTargets": 4
+        },
+        "statusEffects": [
+          {
+            "type": "stun",
+            "duration": 1,
+            "value": 1
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 89,
+      "actionId": "p89-awakening-shockwave",
+      "actionName": "Awakening Shockwave",
+      "behaviorId": "area-explosion",
+      "appendIndex": 4,
+      "action": {
+        "id": "p89-awakening-shockwave",
+        "name": "Awakening Shockwave",
+        "description": "Release the transformation's power as a burst.",
+        "combatRole": "Offensive",
+        "activationType": "Action",
+        "range": "Ranged",
+        "targetType": "Area of Effect (AoE)",
+        "execution": {
+          "behaviorId": "area-explosion",
+          "mechanic": "generic",
+          "motion": "sweep",
+          "bodyPart": "whole-body",
+          "durationMs": 560,
+          "recoveryMs": 480,
+          "maxTargets": 4
+        },
+        "statusEffects": [
+          {
+            "type": "stun",
+            "duration": 1,
+            "value": 1
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 90,
+      "actionId": "p90-forked-lightning",
+      "actionName": "Forked Lightning",
+      "behaviorId": "chain-attack",
+      "appendIndex": 4,
+      "action": {
+        "id": "p90-forked-lightning",
+        "name": "Forked Lightning",
+        "description": "Arc lightning jumps between several nearby targets.",
+        "combatRole": "Offensive",
+        "activationType": "Action",
+        "range": "Ranged",
+        "targetType": "Area of Effect (AoE)",
+        "execution": {
+          "behaviorId": "chain-attack",
+          "mechanic": "energy-projection",
+          "motion": "project",
+          "bodyPart": "right-arm",
+          "durationMs": 480,
+          "recoveryMs": 420,
+          "maxTargets": 5
+        },
+        "statusEffects": [
+          {
+            "type": "stun",
+            "duration": 1,
+            "value": 1
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 91,
+      "actionId": "p91-thunderclap",
+      "actionName": "Thunderclap",
+      "behaviorId": "cone-attack",
+      "appendIndex": 5,
+      "action": {
+        "id": "p91-thunderclap",
+        "name": "Thunderclap",
+        "description": "Crack thunder and lightning over a wide area.",
+        "combatRole": "Offensive",
+        "activationType": "Channeled",
+        "range": "Ranged",
+        "targetType": "Area of Effect (AoE)",
+        "execution": {
+          "behaviorId": "cone-attack",
+          "mechanic": "energy-projection",
+          "motion": "project",
+          "bodyPart": "both-arms",
+          "durationMs": 640,
+          "recoveryMs": 520,
+          "maxTargets": 4
+        },
+        "statusEffects": [
+          {
+            "type": "stun",
+            "duration": 1,
+            "value": 1
+          },
+          {
+            "type": "slow",
+            "duration": 2,
+            "value": 15
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 93,
+      "actionId": "p93-arrow-storm",
+      "actionName": "Arrow Storm",
+      "behaviorId": "cone-attack",
+      "appendIndex": 5,
+      "action": {
+        "id": "p93-arrow-storm",
+        "name": "Arrow Storm",
+        "description": "Loose a high volley of arrows across an area.",
+        "combatRole": "Offensive",
+        "activationType": "Action",
+        "range": "Ranged",
+        "targetType": "Area of Effect (AoE)",
+        "execution": {
+          "behaviorId": "cone-attack",
+          "mechanic": "generic",
+          "motion": "project",
+          "bodyPart": "right-arm",
+          "durationMs": 520,
+          "recoveryMs": 440,
+          "maxTargets": 3
+        }
+      }
+    },
+    {
+      "powerId": 96,
+      "actionId": "p96-panic-bloom",
+      "actionName": "Panic Bloom",
+      "behaviorId": "cone-attack",
+      "appendIndex": 5,
+      "action": {
+        "id": "p96-panic-bloom",
+        "name": "Panic Bloom",
+        "description": "Spread waking nightmares through a whole area.",
+        "combatRole": "Control",
+        "activationType": "Channeled",
+        "range": "Ranged",
+        "targetType": "Area of Effect (AoE)",
+        "execution": {
+          "behaviorId": "cone-attack",
+          "mechanic": "generic",
+          "motion": "project",
+          "bodyPart": "both-arms",
+          "durationMs": 620,
+          "recoveryMs": 500,
+          "maxTargets": 4
+        },
+        "statusEffects": [
+          {
+            "type": "slow",
+            "duration": 2,
+            "value": 20
+          },
+          {
+            "type": "blind",
+            "duration": 1,
+            "value": 2
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 97,
+      "actionId": "p97-blast-front",
+      "actionName": "Blast Front",
+      "behaviorId": "area-explosion",
+      "appendIndex": 4,
+      "action": {
+        "id": "p97-blast-front",
+        "name": "Blast Front",
+        "description": "Trigger a broad explosion that throws enemies back.",
+        "combatRole": "Offensive",
+        "activationType": "Action",
+        "range": "Ranged",
+        "targetType": "Area of Effect (AoE)",
+        "execution": {
+          "behaviorId": "area-explosion",
+          "mechanic": "energy-projection",
+          "motion": "sweep",
+          "bodyPart": "both-arms",
+          "durationMs": 620,
+          "recoveryMs": 500,
+          "maxTargets": 4
+        },
+        "statusEffects": [
+          {
+            "type": "stun",
+            "duration": 1,
+            "value": 1
+          },
+          {
+            "type": "slow",
+            "duration": 15,
+            "value": 1
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 102,
+      "actionId": "p102-wing-gale",
+      "actionName": "Wing Gale",
+      "behaviorId": "cone-attack",
+      "appendIndex": 5,
+      "action": {
+        "id": "p102-wing-gale",
+        "name": "Wing Gale",
+        "description": "Beat the wings to stagger and push back enemies.",
+        "combatRole": "Control",
+        "activationType": "Action",
+        "range": "Ranged",
+        "targetType": "Area of Effect (AoE)",
+        "execution": {
+          "behaviorId": "cone-attack",
+          "mechanic": "generic",
+          "motion": "sweep",
+          "bodyPart": "both-arms",
+          "durationMs": 500,
+          "recoveryMs": 440,
+          "maxTargets": 4
+        },
+        "statusEffects": [
+          {
+            "type": "slow",
+            "duration": 2,
+            "value": 20
+          }
+        ]
+      }
+    },
+    {
+      "powerId": 106,
+      "actionId": "p106-vibration-ring",
+      "actionName": "Vibration Ring",
+      "behaviorId": "area-explosion",
+      "appendIndex": 5,
+      "action": {
+        "id": "p106-vibration-ring",
+        "name": "Vibration Ring",
+        "description": "Release a ring of vibration that staggers nearby enemies.",
+        "combatRole": "Offensive",
+        "activationType": "Action",
+        "range": "Ranged",
+        "targetType": "Area of Effect (AoE)",
+        "execution": {
+          "behaviorId": "area-explosion",
+          "mechanic": "generic",
+          "motion": "sweep",
+          "bodyPart": "both-arms",
+          "durationMs": 540,
+          "recoveryMs": 460,
+          "maxTargets": 4
+        },
+        "statusEffects": [
+          {
+            "type": "stun",
+            "duration": 1,
+            "value": 1
+          }
+        ]
+      }
+    }
+  ]
+}
