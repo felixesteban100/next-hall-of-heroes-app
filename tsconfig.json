@@ -19,7 +19,9 @@
       }
     ],
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "@heroes3d/level-kit": ["./packages/level-kit/src/index.ts"],
+      "@heroes3d/level-kit/renderer": ["./packages/level-kit/src/babylon/environment.ts"]
     }
   },
   "include": [

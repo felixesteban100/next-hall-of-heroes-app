@@ -124,7 +124,7 @@ export function Navbar() {
                         <Settings2 className="h-5 w-5 shrink-0" />
                         {!collapsed && <span>Character Rig Admin</span>}
                     </Link>
-                    <Link
+                    {/* <Link
                         href="/admin/object-library"
                         onClick={() => setMobileOpen(false)}
                         title="Object Library"
@@ -132,7 +132,7 @@ export function Navbar() {
                     >
                         <span className="flex h-5 w-5 shrink-0 items-center justify-center">◈</span>
                         {!collapsed && <span>Object Library</span>}
-                    </Link>
+                    </Link> */}
                 </div>
 
                 {/* Sidebar footer */}

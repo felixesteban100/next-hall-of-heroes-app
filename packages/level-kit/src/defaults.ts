@@ -1,0 +1,126 @@
+import {
+  REALTIME_ENVIRONMENT_KIND,
+  REALTIME_ENVIRONMENT_SCHEMA_VERSION,
+  type EnvironmentIdentityInput,
+  type RealtimeEnvironmentDefinition,
+  type SceneryCollider,
+} from "./types";
+import { createDefaultMission } from "./mission";
+
+export function createDefaultCollider(): SceneryCollider {
+  return {
+    enabled: false,
+    shape: "circle",
+    offset: [0, 0],
+    radius: 0.75,
+    width: 1,
+    depth: 1,
+    rotation: 0,
+    blocksMovement: false,
+  };
+}
+
+export const DEFAULT_REALTIME_ENVIRONMENT: RealtimeEnvironmentDefinition = {
+  schemaVersion: REALTIME_ENVIRONMENT_SCHEMA_VERSION,
+  kind: REALTIME_ENVIRONMENT_KIND,
+  arena: {
+    ground: {
+      shape: "circle",
+      diameter: 28.8,
+      width: 28.8,
+      depth: 28.8,
+      points: [],
+      thickness: 0.16,
+      color: "#131b29",
+      textureUrl: "",
+      textureScale: 1,
+      metallic: 0.35,
+      roughness: 0.58,
+      emissiveColor: "#000000",
+      emissiveIntensity: 0,
+    },
+    boundary: {
+      radius: 14,
+      stageDiameter: 28.8,
+      trimDiameter: 28.55,
+      innerRingDiameter: 14.4,
+      trimColor: "#0f1c30",
+      trimEmissiveColor: "#14385a",
+      showBoundary: true,
+      showInnerRing: true,
+      showSectorPads: true,
+      sectorPadRadius: 8.6,
+      sectorPadDiameter: 2.6,
+    },
+    bounds: {
+      shape: "circle",
+      center: [0, 0],
+      radius: 14,
+    },
+    surfaces: [],
+    spawns: {
+      centerX: 0,
+      centerZ: 1.2,
+      heroFormationBack: 2.1,
+      heroFormationSide: 2.35,
+      enemySpawnDistance: 4.4,
+      heroPoints: [],
+      enemyPoints: [],
+    },
+  },
+  atmosphere: {
+    sky: {
+      topColor: "#16243d",
+      horizonColor: "#314866",
+      groundColor: "#101827",
+      sunIntensity: 1,
+      cloudiness: 0.15,
+      stars: false,
+      backgroundUrl: "",
+    },
+    fog: {
+      enabled: false,
+      mode: "exponential",
+      color: "#314866",
+      density: 0.008,
+      start: 18,
+      end: 95,
+    },
+  },
+  lighting: {
+    exposure: 1.05,
+    ambientIntensity: 0.72,
+    ambientColor: "#dcecff",
+    ambientGroundColor: "#1c2433",
+    sunAzimuth: 215,
+    sunElevation: 48,
+    sunIntensity: 1.55,
+    sunColor: "#fff2db",
+    fillIntensity: 0.55,
+    fillColor: "#8cb8ff",
+    shadowIntensity: 0.58,
+    shadowsEnabled: true,
+  },
+  lights: [],
+  scenery: [],
+  groups: [],
+  effects: {
+    weather: "clear",
+    intensity: 0.4,
+    wind: 0.1,
+    lightning: false,
+    ambientParticles: "none",
+    ambientParticleDensity: 0.25,
+  },
+  mission: createDefaultMission(),
+};
+
+export const DEFAULT_ENVIRONMENT_IDENTITY: EnvironmentIdentityInput = {
+  name: "Untitled real-time arena",
+  slug: "untitled-realtime-arena",
+  description: "",
+  category: "earth",
+  status: "draft",
+  availability: "hidden",
+  thumbnail: "",
+};

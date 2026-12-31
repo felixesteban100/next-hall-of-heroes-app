@@ -1,0 +1,19 @@
+{
+  "name": "@heroes3d/level-kit",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Shared Heroes 3D level schema, compatibility normalizers, collision helpers and Babylon renderer.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./renderer": "./src/babylon/environment.ts"
+  },
+  "peerDependencies": {
+    "@babylonjs/core": ">=8 <9",
+    "@babylonjs/loaders": ">=8 <9"
+  },
+  "peerDependenciesMeta": {
+    "@babylonjs/core": { "optional": true },
+    "@babylonjs/loaders": { "optional": true }
+  }
+}

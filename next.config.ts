@@ -11,6 +11,7 @@ const nextConfig: NextConfig = {
     ],
   },
   cacheComponents: true,
+  transpilePackages: ["@heroes3d/level-kit"],
   allowedDevOrigins: ['192.168.1.156']
 };
 
