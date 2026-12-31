@@ -15,7 +15,7 @@ export default async function SkillsAdminPage() {
     const [skillDocs, characterDocs, visualProfiles] = await Promise.all([
         collectionSkills.find({}).limit(4000).toArray(),
         collectionCharacters
-            .find({}, { projection: { _id: 0, id: 1, name: 1, skills: 1, skillRefs: 1, skillIds: 1, assignedSkills: 1, modelUrl: 1 } })
+            .find({}, { projection: { _id: 0, id: 1, name: 1, skills: 1, skillRefs: 1, skillIds: 1, assignedSkills: 1, modelUrl: 1, "images.md": 1, "images.sm": 1, imageFocus: 1 } })
             .sort({ name: 1 })
             .limit(4000)
             .toArray(),
@@ -25,12 +25,19 @@ export default async function SkillsAdminPage() {
         .map(document => serializeSkillDocument(document as unknown as Record<string, unknown>))
         .filter((skill): skill is SkillDefinition => Boolean(skill))
         .sort((left, right) => left.name.localeCompare(right.name) || left.id.localeCompare(right.id));
-    const characters: SkillCharacterRow[] = characterDocs.map(character => ({
-        id: String(character.id),
-        name: String(character.name ?? character.id),
-        skills: extractCharacterSkillIds(character as unknown as Record<string, unknown>),
-        has3dModel: character.modelUrl ?? "",
-    }));
+    const characters: SkillCharacterRow[] = characterDocs.map(character => {
+        const image = character.images?.md && character.images.md !== "-"
+            ? character.images.md
+            : character.images?.sm ?? "";
+        return {
+            id: String(character.id),
+            name: String(character.name ?? character.id),
+            skills: extractCharacterSkillIds(character as unknown as Record<string, unknown>),
+            has3dModel: character.modelUrl ?? "",
+            image: image !== "-" ? image : "",
+            imageFocus: character.imageFocus ?? "",
+        };
+    });
 
     return (
         <SkillsAdminClient

@@ -1,10 +1,15 @@
+"use client";
+
 // components/common/CharacterImage.tsx
+import { useState } from "react";
 import Image from "next/image";
 
 interface CharacterImageProps {
     src?: string | null;
     alt: string;
     imageFocus?: string | null;
+    /** Text used for the fallback initial when the portrait is missing or fails to load. */
+    fallbackLabel?: string;
     fill?: boolean;
     width?: number;
     height?: number;
@@ -39,6 +44,7 @@ export function CharacterImage({
     src,
     alt,
     imageFocus,
+    fallbackLabel,
     fill = false,
     width = 800,
     height = 800,
@@ -47,14 +53,33 @@ export function CharacterImage({
     unoptimized = true, // Default true for Pinterest/external hotlinks
 }: CharacterImageProps) {
     const { objectPosition, scale } = parseImageFocus(imageFocus);
+    const [failedSrc, setFailedSrc] = useState<string | null>(null);
 
-    const fallbackSrc = "/placeholder-character.png"; // Replace with your default placeholder path if desired
-    const imageSrc = src && src !== "-" && src.trim() !== "" ? src : fallbackSrc;
+    const normalizedSrc = src && src !== "-" && src.trim() !== "" ? src.trim() : "";
+    const imageSrc = normalizedSrc && failedSrc !== normalizedSrc ? normalizedSrc : "";
+    const fallbackInitial = (fallbackLabel || alt || "?").trim().charAt(0).toUpperCase() || "?";
+
+    if (!imageSrc) {
+        return (
+            <span
+                className={`relative block overflow-hidden ${className}`}
+                role={alt ? "img" : undefined}
+                aria-label={alt || undefined}
+            >
+                <span
+                    className="flex h-full w-full items-center justify-center bg-muted text-xl font-semibold uppercase text-muted-foreground"
+                    aria-hidden="true"
+                >
+                    {fallbackInitial}
+                </span>
+            </span>
+        );
+    }
 
     return (
-        <div className={`relative overflow-hidden ${className}`}>
-            <div
-                className="relative w-full h-full transition-transform duration-200 bg-background"
+        <span className={`relative block overflow-hidden ${className}`}>
+            <span
+                className="relative block w-full h-full transition-transform duration-200 bg-background"
                 style={{
                     transform: scale > 1 ? `scale(${scale})` : undefined,
                     transformOrigin: objectPosition,
@@ -68,10 +93,11 @@ export function CharacterImage({
                     height={!fill ? height : undefined}
                     priority={priority}
                     unoptimized={unoptimized}
+                    onError={() => setFailedSrc(normalizedSrc)}
                     className="object-cover w-full h-full"
                     style={{ objectPosition }}
                 />
-            </div>
-        </div>
+            </span>
+        </span>
     );
 }

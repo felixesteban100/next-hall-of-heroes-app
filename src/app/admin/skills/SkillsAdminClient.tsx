@@ -1,10 +1,11 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { CharacterImage } from "@/components/shared/CharacterImage";
 import { POWER_BEHAVIOR_LIBRARY } from "@/lib/power-behaviors";
 import { MAX_SKILLS_PER_CHARACTER, validateSkillPayload, type SkillDefinition, type SkillExecutionStep, type SkillStatusEffect } from "@/lib/skills/types";
 
-export type SkillCharacterRow = { id: string; name: string; skills: string[], has3dModel: string };
+export type SkillCharacterRow = { id: string; name: string; skills: string[], has3dModel: string; image?: string; imageFocus?: string };
 type VisualProfileOption = { id: string; name: string; type: string; primaryColor: string };
 
 const BUFF_BEHAVIOR_PRESETS = [
@@ -522,9 +523,18 @@ export function SkillsAdminClient({ initialSkills, characters: initialCharacters
                             <input value={characterQuery} onChange={event => setCharacterQuery(event.target.value)} placeholder="Search characters…" className="w-full rounded-lg border bg-background px-3 py-2 text-sm" />
                             <div className="max-h-80 space-y-1 overflow-y-auto rounded-lg border p-2">
                                 {filteredCharacters.map(character => (
-                                    <button type="button" key={character.id} onClick={() => chooseCharacter(character.id)} className={`w-full rounded-md px-3 py-2 text-left text-sm ${selectedCharacterId === character.id ? "bg-primary text-primary-foreground" : "hover:bg-muted"}`}>
-                                        <span className="block font-medium">{character.name}</span>
-                                        <span className="text-xs opacity-70">#{character.id} · {character.skills.length} skill{character.skills.length === 1 ? "" : "s"}</span>
+                                    <button type="button" key={character.id} onClick={() => chooseCharacter(character.id)} className={`flex w-full items-center gap-3 rounded-md px-3 py-2 text-left text-sm ${selectedCharacterId === character.id ? "bg-primary text-primary-foreground" : "hover:bg-muted"}`}>
+                                        <CharacterImage
+                                            src={character.image}
+                                            alt=""
+                                            fallbackLabel={character.name}
+                                            imageFocus={character.imageFocus}
+                                            className="size-10 shrink-0 rounded-lg border bg-background"
+                                        />
+                                        <span className="min-w-0">
+                                            <span className="block truncate font-medium">{character.name}</span>
+                                            <span className="block text-xs opacity-70">#{character.id} · {character.skills.length} skill{character.skills.length === 1 ? "" : "s"}</span>
+                                        </span>
                                     </button>
                                 ))}
                                 {filteredCharacters.length === 0 && <p className="p-3 text-sm text-muted-foreground">No matching characters.</p>}
@@ -534,9 +544,18 @@ export function SkillsAdminClient({ initialSkills, characters: initialCharacters
                             {selectedCharacter ? (
                                 <>
                                     <div className="flex flex-wrap items-center justify-between gap-2">
-                                        <div>
-                                            <h3 className="font-semibold">{selectedCharacter.name}</h3>
-                                            <p className="text-xs text-muted-foreground">Assigned skills: {assignmentDraft.length} / {MAX_SKILLS_PER_CHARACTER}</p>
+                                        <div className="flex min-w-0 items-center gap-3">
+                                            <CharacterImage
+                                                src={selectedCharacter.image}
+                                                alt=""
+                                                fallbackLabel={selectedCharacter.name}
+                                                imageFocus={selectedCharacter.imageFocus}
+                                                className="size-12 shrink-0 rounded-lg border bg-background"
+                                            />
+                                            <div className="min-w-0">
+                                                <h3 className="truncate font-semibold">{selectedCharacter.name}</h3>
+                                                <p className="text-xs text-muted-foreground">Assigned skills: {assignmentDraft.length} / {MAX_SKILLS_PER_CHARACTER}</p>
+                                            </div>
                                         </div>
                                         <button type="button" onClick={() => void saveAssignments()} disabled={assignmentSaving} className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-50">{assignmentSaving ? "Saving…" : "Save assignments"}</button>
                                     </div>

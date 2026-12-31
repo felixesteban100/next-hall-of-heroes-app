@@ -28,9 +28,14 @@ export const metadata: Metadata = {
     default: "Next.js Hall of Heroes — Cinematic Universe Explorer",
   },
   description: "Explore characters, powers, universes, and teams in an immersive mobile-native cinematic feed.",
+  manifest: "/manifest.webmanifest",
   icons: {
-    icon: "/icon.png", // Points automatically to your app/icon.png file
-    apple: "/icon.png",
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/favicon.svg", type: "image/svg+xml" },
+      { url: "/icon.png", type: "image/png", sizes: "512x512" },
+    ],
+    apple: [{ url: "/apple-icon.png", type: "image/png", sizes: "180x180" }],
   },
 };
 
