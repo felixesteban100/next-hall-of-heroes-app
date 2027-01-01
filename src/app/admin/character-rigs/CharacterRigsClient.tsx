@@ -329,7 +329,7 @@ function PreviewRigInspector({ character, draft, hasCustomModel, onUpdateDraft, 
 type Props = { characters: RigCharacter[]; query: string };
 const HEROES_3D_COMBAT_URL = (
     process.env.NEXT_PUBLIC_HEROES_3D_COMBAT_URL ||
-    (process.env.NODE_ENV === "development" ? "http://localhost:3001"/* "http://localhost:5173" */ : "https://heroes-3d-combat.vercel.app")
+    (process.env.NODE_ENV === "development" ? "http://localhost:3001"/* "http://localhost:5173" */ : /* "https://heroes-3d-combat.vercel.app" */"https://heroes-3d-combat-api.netlify.app")
 ).replace(/\/+$/, "");
 const HEROES_3D_COMBAT_ORIGIN = HEROES_3D_COMBAT_URL ? new URL(HEROES_3D_COMBAT_URL).origin : "";
 type Draft = { bodyType: string; bodySize: string; proportions: Proportions; floorOffset: number };
